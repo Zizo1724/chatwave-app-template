@@ -1,12 +1,317 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
-<style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
-</style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة الثعبان</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: Tahoma, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        header {
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+        }
+        h1 {
+            margin: 0 0 5px 0;
+            font-size: 22px;
+            color: #4CAF50;
+        }
+        .score-board {
+            font-size: 18px;
+            background: #2a2a2a;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .game-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            background: #111;
+            border: 4px solid #4CAF50;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+        .game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            display: none;
+        }
+        .game-over-screen h2 {
+            color: #ff5252;
+            font-size: 28px;
+            margin: 0 0 10px 0;
+        }
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: 0.2s;
+        }
+        .btn:active {
+            transform: scale(0.95);
+            background-color: #45a049;
+        }
+        .controls {
+            width: 100%;
+            max-width: 320px;
+            padding: 15px 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            justify-items: center;
+            align-items: center;
+            background: #222;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+        .ctrl-btn {
+            background-color: #333;
+            color: white;
+            border: 2px solid #555;
+            font-size: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .ctrl-btn:active {
+            background-color: #4CAF50;
+            border-color: #45a049;
+        }
+        .up { grid-column: 2; }
+        .left { grid-column: 1; }
+        .right { grid-column: 3; }
+        .down { grid-column: 2; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ثعبان آكل التفاح 🎯</h1>
+        <div class="score-board">
+            التفاح المأكول: <span id="score">0</span>
+        </div>
+    </header>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="320" height="320"></canvas>
+        <div id="gameOverScreen" class="game-over-screen">
+            <h2>Game Over 🎯</h2>
+            <p style="margin: 0 0 15px 0; font-size: 16px;">التفاح المأكول: <span id="finalScore">0</span></p>
+            <button class="btn" onclick="resetGame()">إعادة المحاولة</button>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="ctrl-btn up" onclick="changeDir('UP')">⬆️</button>
+        <button class="ctrl-btn left" onclick="changeDir('LEFT')">⬅️</button>
+        <button class="ctrl-btn right" onclick="changeDir('RIGHT')">➡️</button>
+        <button class="ctrl-btn down" onclick="changeDir('DOWN')">⬇️</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const finalScoreElement = document.getElementById('finalScore');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+
+        const tileSize = 20;
+        const tileCount = canvas.width / tileSize;
+
+        let snake = [];
+        let food = { x: 0, y: 0 };
+        let dx = tileSize;
+        let dy = 0;
+        let score = 0;
+        let isGameOver = false;
+        let gameInterval;
+        let changingDirection = false;
+
+        function resetGame() {
+            snake = [
+                { x: 160, y: 160 },
+                { x: 140, y: 160 },
+                { x: 120, y: 160 }
+            ];
+            score = 0;
+            scoreElement.innerText = score;
+            dx = tileSize;
+            dy = 0;
+            isGameOver = false;
+            gameOverScreen.style.display = 'none';
+            generateFood();
+            clearInterval(gameInterval);
+            gameInterval = setInterval(main, 120);
+        }
+
+        function main() {
+            if (hasGameEnded()) {
+                isGameOver = true;
+                finalScoreElement.innerText = score;
+                gameOverScreen.style.display = 'flex';
+                clearInterval(gameInterval);
+                return;
+            }
+
+            changingDirection = false;
+            clearCanvas();
+            drawFood();
+            moveSnake();
+            drawSnake();
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = "#111";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawSnake() {
+            snake.forEach((part, index) => {
+                ctx.fillStyle = index === 0 ? '#4CAF50' : '#81C784';
+                ctx.strokeStyle = '#111';
+                ctx.fillRect(part.x, part.y, tileSize, tileSize);
+                ctx.strokeRect(part.x, part.y, tileSize, tileSize);
+            });
+        }
+
+        function moveSnake() {
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            snake.unshift(head);
+
+            const hasEatenFood = snake[0].x === food.x && snake[0].y === food.y;
+            if (hasEatenFood) {
+                score++;
+                scoreElement.innerText = score;
+                generateFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        function randomFood(min, max) {
+            return Math.floor((Math.random() * (max - min) + min) / tileSize) * tileSize;
+        }
+
+        function generateFood() {
+            food.x = randomFood(0, canvas.width);
+            food.y = randomFood(0, canvas.height);
+
+            snake.forEach(part => {
+                const hasEaten = part.x === food.x && part.y === food.y;
+                if (hasEaten) generateFood();
+            });
+        }
+
+        function drawFood() {
+            ctx.fillStyle = '#FF5252';
+            ctx.beginPath();
+            ctx.arc(food.x + tileSize / 2, food.y + tileSize / 2, tileSize / 2 - 2, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        function hasGameEnded() {
+            // الاصطدام بالحائط (Game Over)
+            const hitLeftWall = snake[0].x < 0;
+            const hitRightWall = snake[0].x >= canvas.width;
+            const hitToptWall = snake[0].y < 0;
+            const hitBottomWall = snake[0].y >= canvas.height;
+
+            if (hitLeftWall || hitRightWall || hitToptWall || hitBottomWall) {
+                return true;
+            }
+
+            // الاصطدام بالنفس
+            for (let i = 4; i < snake.length; i++) {
+                if (snake[i].x === snake[0].x && snake[i].y === snake[0].y) return true;
+            }
+            return false;
+        }
+
+        function changeDir(direction) {
+            if (changingDirection) return;
+
+            const goingUp = dy === -tileSize;
+            const goingDown = dy === tileSize;
+            const goingRight = dx === tileSize;
+            const goingLeft = dx === -tileSize;
+
+            if (direction === 'LEFT' && !goingRight) {
+                dx = -tileSize;
+                dy = 0;
+                changingDirection = true;
+            }
+            if (direction === 'UP' && !goingDown) {
+                dx = 0;
+                dy = -tileSize;
+                changingDirection = true;
+            }
+            if (direction === 'RIGHT' && !goingLeft) {
+                dx = tileSize;
+                dy = 0;
+                changingDirection = true;
+            }
+            if (direction === 'DOWN' && !goingUp) {
+                dx = 0;
+                dy = tileSize;
+                changingDirection = true;
+            }
+        }
+
+        // التحكم بلوحة المفاتيح لو زاد الاستخدام على الكمبيوتر
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") changeDir('LEFT');
+            if (event.key === "ArrowUp") changeDir('UP');
+            if (event.key === "ArrowRight") changeDir('RIGHT');
+            if (event.key === "ArrowDown") changeDir('DOWN');
+        });
+
+        // بدء اللعبة لأول مرة
+        resetGame();
+    </script>
+</body>
+</html>

@@ -9,199 +9,194 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            background-color: #121212;
             color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .phone-container {
-            width: 100%;
-            max-width: 400px;
-            height: 100%;
-            max-height: 800px;
-            background: #0f172a;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
+            height: 100vh;
+            height: 100dvh;
             padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            position: relative;
+            overflow: hidden;
         }
 
-        @media (min-width: 401px) {
-            .phone-container {
-                border-radius: 40px;
-                height: 90vh;
-                border: 8px solid #334155;
-            }
-        }
-
-        .header {
+        header {
             text-align: center;
-            margin-top: 20px;
+            margin-top: 10px;
         }
 
-        .header h1 {
+        h1 {
             font-size: 1.5rem;
-            color: #38bdf8;
+            color: #00ffcc;
             font-weight: 500;
         }
 
-        .clock-display {
-            background: rgba(30, 41, 59, 0.7);
-            border: 2px solid #334155;
+        .clock-container {
+            background-color: #1e1e1e;
+            border: 2px solid #333;
             border-radius: 20px;
             padding: 30px 20px;
             text-align: center;
             width: 100%;
-            box-shadow: inset 0 4px 6px rgba(0,0,0,0.3);
+            max-width: 400px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
 
         .time {
             font-size: 3.5rem;
             font-weight: bold;
             letter-spacing: 2px;
-            color: #f8fafc;
-            font-family: monospace;
-            margin-bottom: 10px;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
         }
 
         .date {
             font-size: 1.2rem;
-            color: #94a3b8;
+            color: #aaaaaa;
+        }
+
+        .seconds-ring {
+            font-size: 1rem;
+            color: #00ffcc;
         }
 
         .controls {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            width: 100%;
-            margin-bottom: 20px;
-        }
-
-        .btn {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 15px;
-            border-radius: 12px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 400px;
         }
 
-        .btn:active {
-            transform: scale(0.95);
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
         }
 
-        .btn-alarm {
-            background: #059669;
+        button:active {
+            opacity: 0.7;
         }
 
-        .btn-stopwatch {
-            background: #d97706;
+        #formatBtn {
+            background-color: #333;
+            color: #fff;
         }
 
-        .status-bar {
-            font-size: 0.9rem;
-            color: #64748b;
-            margin-bottom: 10px;
+        #themeBtn {
+            background-color: #00ffcc;
+            color: #121212;
+        }
+
+        /* الثيم الفاتح */
+        body.light-theme {
+            background-color: #f4f4f9;
+            color: #333333;
+        }
+
+        body.light-theme .clock-container {
+            background-color: #ffffff;
+            border-color: #dddddd;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        body.light-theme .time {
+            color: #111111;
+        }
+
+        body.light-theme .date {
+            color: #666666;
+        }
+
+        body.light-theme h1 {
+            color: #007755;
+        }
+
+        body.light-theme #formatBtn {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        body.light-theme #themeBtn {
+            background-color: #007755;
+            color: #ffffff;
         }
     </style>
 </head>
 <body>
 
-    <div class="phone-container">
-        <div class="header">
-            <h1>ساعة رقمية</h1>
-        </div>
+    <header>
+        <h1>⏱️ ساعة رقمية</h1>
+    </header>
 
-        <div class="clock-display">
-            <div class="time" id="clockTime">00:00:00</div>
-            <div class="date" id="clockDate">التحميل...</div>
-        </div>
+    <div class="clock-container">
+        <div id="timeDisplay" class="time">00:00:00</div>
+        <div id="dateDisplay" class="date">التاريخ يظهر هنا</div>
+        <div id="ampmDisplay" class="seconds-ring"></div>
+    </div>
 
-        <div class="status-bar" id="statusBar">الحالة: تعمل بشكل طبيعي</div>
-
-        <div class="controls">
-            <button class="btn btn-alarm" onclick="triggerAction('UP')">
-                <span>⏰</span> تنبيه UP
-            </button>
-            <button class="btn btn-stopwatch" onclick="triggerAction('DOWN')">
-                <span>⏱️</span> مؤقت DOWN
-            </button>
-            <button class="btn" onclick="triggerAction('LEFT')">
-                <span>◀️</span> سحب LEFT
-            </button>
-            <button class="btn" onclick="triggerAction('RIGHT')">
-                <span>▶️</span> سحب RIGHT
-            </button>
-        </div>
+    <div class="controls">
+        <button id="formatBtn" onclick="toggleFormat()">تغيير النظام (12/24)</button>
+        <button id="themeBtn" onclick="toggleTheme()">تغيير المظهر</button>
     </div>
 
     <script>
+        let is24HourFormat = true;
+        let isDarkTheme = true;
+
         function updateClock() {
             const now = new Date();
-            
-            // الوقت
             let hours = now.getHours();
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
-            const ampm = hours >= 12 ? 'مساءً' : 'صباحاً';
             
-            hours = hours % 12;
-            hours = hours ? hours : 12; // الساعة 12
+            let ampm = '';
+
+            if (!is24HourFormat) {
+                ampm = hours >= 12 ? 'مساءً (PM)' : 'صباحاً (AM)';
+                hours = hours % 12;
+                hours = hours ? hours : 12; // الساعة 12 بدلاً من 0
+            }
+
             const formattedHours = String(hours).padStart(2, '0');
             
-            document.getElementById('clockTime').textContent = `${formattedHours}:${minutes}:${seconds}`;
+            // عرض الوقت
+            document.getElementById('timeDisplay').innerText = `${formattedHours}:${minutes}:${seconds}`;
+            document.getElementById('ampmDisplay').innerText = ampm;
 
-            // التاريخ
+            // عرض التاريخ بالعربي
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('clockDate').textContent = now.toLocaleDateString('ar-SA', options) + ` (${ampm})`;
+            document.getElementById('dateDisplay').innerText = now.toLocaleDateString('ar-SA', options);
+        }
+
+        function toggleFormat() {
+            is24HourFormat = !is24HourFormat;
+            updateClock();
+        }
+
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            document.body.classList.toggle('light-theme', !isDarkTheme);
         }
 
         // تحديث الساعة كل ثانية
         setInterval(updateClock, 1000);
-        updateClock();
 
-        // دالة التحكم المطلوبة التي تستقبل الاتجاهات بدقة
-        function triggerAction(direction) {
-            const status = document.getElementById('statusBar');
-            
-            switch(direction) {
-                -1: // احتياطي لو رقم
-                case 'UP':
-                    status.textContent = "تم استدعاء الأمر: UP (تنبيه)";
-                    alert("تم الضغط على UP - منبه الساعة نشط!");
-                    break;
-                case 'DOWN':
-                    status.textContent = "تم استدعاء الأمر: DOWN (مؤقت)";
-                    alert("تم الضغط على DOWN - بدء مؤقت جديد!");
-                    break;
-                case 'LEFT':
-                    status.textContent = "تم استدعاء الأمر: LEFT (إرجاع)";
-                    break;
-                case 'RIGHT':
-                    status.textContent = "تم استدعاء الأمر: RIGHT (تقدم)";
-                    break;
-                default:
-                    status.textContent = "اتجاه غير معروف: " + direction;
-            }
-        }
+        // تشغيل الدالة فوراً عند فتح الصفحة
+        updateClock();
     </script>
 </body>
 </html>

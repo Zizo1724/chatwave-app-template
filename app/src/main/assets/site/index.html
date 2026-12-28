@@ -6,21 +6,21 @@
     <title>تحديث الكوميت 422d63d - مسار التطبيق وحارس الأخطاء</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --success: #10b981;
+            --border: #e2e8f0;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
@@ -36,285 +36,230 @@
             max-width: 400px;
             background: var(--card-bg);
             border-radius: 32px;
-            border: 4px solid var(--border);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
             overflow: hidden;
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5);
             display: flex;
             flex-direction: column;
-            min-height: 700px;
+            border: 8px solid #1e293b;
         }
 
         .status-bar {
-            background: #090d16;
-            padding: 12px 20px;
+            background: #1e293b;
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 14px;
-            font-weight: bold;
-            border-bottom: 1px solid var(--border);
         }
 
         .header {
+            background: var(--primary);
+            color: white;
             padding: 20px;
-            background: linear-gradient(to bottom, #1e293b, #0f172a);
-            border-bottom: 1px solid var(--border);
             text-align: center;
         }
 
         .header h1 {
             font-size: 18px;
-            margin-bottom: 6px;
-            color: #60a5fa;
+            margin-bottom: 4px;
         }
 
-        .commit-badge {
-            display: inline-block;
-            background: #1d4ed8;
-            color: white;
-            padding: 4px 10px;
-            border-radius: 12px;
+        .header p {
             font-size: 12px;
-            font-family: monospace;
+            opacity: 0.9;
         }
 
         .content {
             padding: 16px;
             flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
             overflow-y: auto;
+            max-height: 500px;
         }
 
         .card {
-            background: rgba(15, 23, 42, 0.6);
+            background: var(--bg);
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 14px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
         }
 
         .card h3 {
             font-size: 14px;
-            margin-bottom: 8px;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
         .card p {
-            font-size: 13px;
-            color: var(--text-muted);
+            font-size: 12px;
+            color: var(--text-light);
             line-height: 1.5;
             margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .sim-section {
+            margin-top: 16px;
+            border-top: 2px dashed var(--border);
+            padding-top: 16px;
         }
 
         .btn {
             background: var(--primary);
             color: white;
             border: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
             width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
             cursor: pointer;
             transition: background 0.2s;
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             gap: 8px;
         }
 
         .btn:active {
-            transform: scale(0.98);
+            background: var(--primary-dark);
         }
 
-        .btn-success {
-            background: var(--success);
-        }
-
-        .terminal {
-            background: #000;
-            border-radius: 8px;
-            padding: 10px;
+        .console {
+            background: #0f172a;
+            color: #38bdf8;
             font-family: monospace;
-            font-size: 12px;
-            color: #4ade80;
-            min-height: 100px;
-            max-height: 150px;
+            font-size: 11px;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            min-height: 80px;
+            max-height: 120px;
             overflow-y: auto;
-            border: 1px solid var(--border);
             text-align: left;
             direction: ltr;
         }
 
-        .terminal-log {
+        .console-line {
             margin-bottom: 4px;
-            opacity: 0;
-            animation: fadeIn 0.3s forwards;
         }
 
-        @keyframes fadeIn {
-            to { opacity: 1; }
-        }
-
-        .error-text {
-            color: #f87171;
-        }
-
-        .warning-text {
-            color: #fbbf24;
-        }
-
-        .flow-steps {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .step {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            background: var(--border);
-            padding: 8px 12px;
-            border-radius: 6px;
-        }
-
-        .step.active {
-            border-right: 4px solid var(--primary);
-            background: #1e3a8a;
-        }
-
-        .step.done {
-            border-right: 4px solid var(--success);
-        }
-
-        .step.failed {
-            border-right: 4px solid var(--danger);
-        }
+        .console-success { color: #4ade80; }
+        .console-error { color: #f87171; }
+        .console-warn { color: #fbbf24; }
 
         .footer {
-            padding: 12px;
+            padding: 10px;
             text-align: center;
-            font-size: 11px;
-            color: var(--text-muted);
+            font-size: 10px;
+            color: var(--text-light);
+            background: var(--bg);
             border-top: 1px solid var(--border);
-            background: #090d16;
         }
     </style>
 </head>
 <body>
 
-<div class="phone-frame">
-    <div class="status-bar">
-        <span>10:42</span>
-        <span>📱 محاكي 422d63d</span>
-    </div>
-
-    <div class="header">
-        <h1>إصلاح مسار التطبيق والحارس</h1>
-        <span class="commit-badge">Commit: 422d63d</span>
-    </div>
-
-    <div class="content">
-        <!-- الحالة الأولى: بناء قبل الموديل -->
-        <div class="card">
-            <h3>🏗️ مسار البناء الفوري</h3>
-            <p>السطر اللي بيطلب أبلكيشن بيروح للبناء على طول، مش للموديل يقرر.</p>
-            <button class="btn" id="buildBtn" onclick="runAppFlow()">
-                <span>⚡ تشغيل طلب التطبيق</span>
-            </button>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋 100%</span>
         </div>
 
-        <!-- الحالة الثانية: حارس الأخطاء والدورة -->
-        <div class="card">
-            <h3>🛡️ حارس دورة Pachat</h3>
-            <p>قاعدة موحدة: مفيش جملة عن شغل إلا لو أداة عملته، والفشل يتسمى بدقة.</p>
-            <div class="flow-steps" id="flowSteps">
-                <div class="step" id="step1">1. إرسال الطلب للبناء مباشرة</div>
-                <div class="step" id="step2">2. تنفيذ الأداة (Pachat Guard)</div>
-                <div class="step" id="step3">3. النتيجة أو تسمية الفشل</div>
+        <div class="header">
+            <h1>🛡️ مراجعة الكوميت 422d63d</h1>
+            <p>تحديث مسار التطبيق وحارس الأخطاء الموحد</p>
+        </div>
+
+        <div class="content">
+            <!-- Point 1 -->
+            <div class="card">
+                <h3><span>🔒</span> حارس دورة Pachat الموحد</h3>
+                <p>الجملة كانت في مكان واحد بس. دلوقتي القاعدة بقت في ملف واحد والمسارين بيستخدموها: مفيش جملة عن شغل إلا لو أداة في نفس الدورة عملته.</p>
+                <span class="badge">قاعدة موحدة</span>
+            </div>
+
+            <!-- Point 2 -->
+            <div class="card">
+                <h3><span>⚡</span> البناء يسبق الموديل</h3>
+                <p>مسار التطبيق بقى يبني قبل ما الموديل يتكلم. الطلب بيروح للبناء على طول، مش للموديل يقرر.</p>
+                <span class="badge">أداء أسرع</span>
+            </div>
+
+            <!-- Point 3 -->
+            <div class="card">
+                <h3><span>🏷️</span> تسمية أخطاء الأدوات</h3>
+                <p>لو أي أداة فشلت، الفشل بيتسمى بوضوح عشان نعرف السبب بدقة من أول محاولة.</p>
+                <span class="badge">تتبع الأخطاء</span>
+            </div>
+
+            <!-- Simulator Section -->
+            <div class="sim-section">
+                <button class="btn" onclick="runPipeline()">
+                    <span>🚀</span> تشغيل محاكي مسار التطبيق
+                </button>
+                <div class="console" id="consoleBox">
+                    <div class="console-line">> جاهز للاختبار... اضغط الزر بالأسفل.</div>
+                </div>
             </div>
         </div>
 
-        <!-- الشاشة السوداء للتجربة -->
-        <div class="card">
-            <h3>💻 سجل المخرجات الحية</h3>
-            <div class="terminal" id="terminal">
-                <div class="terminal-log">> النظام جاهز لاختبار الكوميت...</div>
-            </div>
+        <div class="footer">
+            تم التطوير برمجياً لمطابقة التحديثات الأخيرة ✨
         </div>
     </div>
 
-    <div class="footer">
-        تم تطبيق التعديلات بنجاح وتعمل القاعدة في ملف واحد
-    </div>
-</div>
-
-<script>
-    function logToTerminal(text, type = '') {
-        const term = document.getElementById('terminal');
-        const div = document.createElement('div');
-        div.className = 'terminal-log ' + type;
-        div.textContent = `> ${text}`;
-        term.appendChild(div);
-        term.scrollTop = term.scrollHeight;
-    }
-
-    function setStepStatus(stepId, status) {
-        const step = document.getElementById(stepId);
-        step.className = 'step ' + status;
-    }
-
-    async function runAppFlow() {
-        const btn = document.getElementById('buildBtn');
-        btn.disabled = true;
-        
-        // إعادة تعيين الخطوات
-        setStepStatus('step1', '');
-        setStepStatus('step2', '');
-        setStepStatus('step3', '');
-        
-        document.getElementById('terminal').innerHTML = '';
-        logToTerminal('بدء تشغيل المسار...');
-
-        // الخطوة الأولى: التوجيه المباشر للبناء
-        await sleep(400);
-        setStepStatus('step1', 'active');
-        logToTerminal('تم توجيه طلب الأبلكيشن للبناء فوراً (تجاوز قرارات الموديل)');
-        
-        await sleep(600);
-        setStepStatus('step1', 'done');
-        setStepStatus('step2', 'active');
-        logToTerminal('فحص دورة Pachat والحارس الموحد...');
-
-        await sleep(700);
-        
-        // محاكاة نجاح أو فشل بـ 80% نجاح
-        const isSuccess = Math.random() > 0.2;
-
-        if (isSuccess) {
-            setStepStatus('step2', 'done');
-            setStepStatus('step3', 'done');
-            logToTerminal('الأداة قامت بالشغل المطلوب بنجاح تام.', '');
-            logToTerminal('BUILD SUCCESSFUL 🚀', 'warning-text');
-        } else {
-            setStepStatus('step2', 'failed');
-            setStepStatus('step3', 'failed');
-            logToTerminal('فشلت الأداة في إتمام الشغل.', 'error-text');
-            logToTerminal('خطأ مسمى: ToolExecutionFailedException ❌', 'error-text');
+    <script>
+        function log(message, type = '') {
+            const consoleBox = document.getElementById('consoleBox');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = `> ${message}`;
+            consoleBox.appendChild(line);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
         }
 
-        btn.disabled = false;
-    }
+        function clearConsole() {
+            document.getElementById('consoleBox').innerHTML = '';
+        }
 
-    function sleep(ms) {
-        return new Promise(resolve => setTimeout(ms, ms));
-    }
-</script>
+        async function runPipeline() {
+            clearConsole();
+            log("بدء تنفيذ مسار التطبيق (App Pipeline)...", "console-warn");
+            
+            await new Promise(r => setTimeout(r, 600));
+            log("⚡ السطر طلب البناء مباشرة (تجاوز انتظار الموديل).");
 
+            await new Promise(r => setTimeout(r, 800));
+            log("🛡️ تفعيل حارس دورة Pachat (الملف الموحد).");
+
+            await new Promise(r => setTimeout(r, 700));
+            const toolSuccess = Math.random() > 0.3; // 70% success rate
+
+            if (toolSuccess) {
+                log("🛠️ أداة الدورة عملت الشغل بنجاح.", "console-success");
+                await new Promise(r => setTimeout(r, 500));
+                log("✨ تم إتمام بناء التطبيق بنجاح تام!", "console-success");
+            } else {
+                log("❌ فشلت الأداة في تنفيذ المهمة.", "console-error");
+                await new Promise(r => setTimeout(r, 400));
+                log("🏷️ تم تسمية الفشل: [Tool_Execution_Timeout_Error]", "console-error");
+            }
+        }
+    </script>
 </body>
 </html>

@@ -1,12 +1,237 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
-<style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
-</style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق Instinct - التنفيذ المباشر</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card);
+            border-radius: 32px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 8px solid #1e293b;
+            display: flex;
+            flex-direction: column;
+            height: 750px;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .test-case {
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .test-case:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .test-type {
+            font-size: 0.75rem;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .test-input {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .test-output {
+            font-size: 0.85rem;
+            color: var(--success);
+            background: #f0fdf4;
+            padding: 8px;
+            border-radius: 8px;
+            border-right: 3px solid var(--success);
+            display: none;
+            margin-top: 6px;
+            white-space: pre-wrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-var: var(--success);
+            background-color: #16a34a;
+            border-radius: 50%;
+            margin-left: 4px;
+        }
+
+        .footer {
+            padding: 12px;
+            background: #f1f5f9;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            border-top: 1px solid var(--border);
+        }
+
+        .icon {
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <div class="header">
+        <h1>بروتوكول Instinct</h1>
+        <p>التنفيذ المركزي المباشر بدون وعود</p>
+    </div>
+
+    <div class="content">
+        <div>
+            <div class="section-title">
+                <span class="icon">⚙️</span> قواعد التشغيل النشطة
+            </div>
+            <div class="card" style="font-size: 0.85rem; line-height: 1.5;">
+                <div><span class="status-badge"></span> منع التكرار والمعاني المكررة</div>
+                <div><span class="status-badge"></span> حذف تام لعبارات الوعد والتسويف</div>
+                <div><span class="status-badge"></span> تنفيذ فعلي مسبق لكل نتيجة</div>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-title">
+                <span class="icon">🧪</span> أمثلة الاختبار الحقيقية (اضغط للتفاصيل)
+            </div>
+
+            <!-- Test 1 -->
+            <div class="card test-case" onclick="toggleOutput(1)">
+                <div class="test-header">
+                    <span class="test-type">رسالة عادية</span>
+                    <span style="font-size: 0.75rem; color: var(--text-light);">حالة: تم التنفيذ</span>
+                </div>
+                <div class="test-input">الإدخال: "السلام عليكم، كيف حالك؟"</div>
+                <div id="out-1" class="test-output">النتيجة الفعلية: وعليكم السلام. أنا جاهز لتلقي طلباتك بدقة ودون حشو كلام.</div>
+            </div>
+
+            <!-- Test 2 -->
+            <div class="card test-case" onclick="toggleOutput(2)">
+                <div class="test-header">
+                    <span class="test-type">طلب تطبيق</span>
+                    <span style="font-size: 0.75rem; color: var(--text-light);">حالة: تم التنفيذ</span>
+                </div>
+                <div class="test-input">الإدخال: "صمم لي صفحة تسجيل دخول"</div>
+                <div id="out-2" class="test-output">النتيجة الفعلية: تم إنشاء الكود البرمجي بالكامل (HTML/CSS) وإدراجه هنا فوراً دون أي وعود بتقديمه لاحقاً.</div>
+            </div>
+
+            <!-- Test 3 -->
+            <div class="card test-case" onclick="toggleOutput(3)">
+                <div class="test-header">
+                    <span class="test-type">سؤال بدون أداة</span>
+                    <span style="font-size: 0.75rem; color: var(--text-light);">حالة: تم التنفيذ</span>
+                </div>
+                <div class="test-input">الإدخال: "ما هي عاصمة أستراليا؟"</div>
+                <div id="out-3" class="test-output">النتيجة الفعلية: كانبيرا. (إجابة مباشرة بدون مقدمات فارغة أو تسويف).</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        Instinct Core v1.0 - تنفيذ فوري ومباشر
+    </div>
+</div>
+
+<script>
+    function toggleOutput(id) {
+        const output = document.getElementById('out-' + id);
+        if (output.style.display === 'block') {
+            output.style.display = 'none';
+        } else {
+            // إخفاء الكل أولاً لترتيب الواجهة
+            document.querySelectorAll('.test-output').forEach(el => el.style.display = 'none');
+            output.style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>

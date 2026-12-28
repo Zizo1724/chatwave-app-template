@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+// The store key lives outside the repo: keystore.properties in CI, or the same file locally.
+def props = new Properties()
+def propsFile = rootProject.file("keystore.properties")
+if (propsFile.exists()) props.load(new FileInputStream(propsFile))
+
+android {
+    namespace 'app.wavy.generated'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.wavy.generated"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        release {
+            if (propsFile.exists()) {
+                storeFile rootProject.file(props.getProperty("storeFile", "store.keystore"))
+                storePassword props.getProperty("storePassword", "")
+                keyAlias props.getProperty("keyAlias", "chatwave")
+                keyPassword props.getProperty("keyPassword", "")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // A build with no key still produces an installable debug-signed APK rather than failing.
+            signingConfig propsFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

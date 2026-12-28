@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>آلة حاسبة</title>
+    <title>آلة حاسبة بسيطة</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
         body {
@@ -21,71 +21,59 @@
             padding: 10px;
         }
 
-        .phone-container {
+        .phone-frame {
             width: 100%;
             max-width: 380px;
             background-color: #ffffff;
-            border-radius: 36px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            border: 8px solid #2d3748;
+            border: 8px solid #333;
         }
 
         .status-bar {
-            background-color: #2d3748;
-            color: white;
-            padding: 8px 20px;
+            background-color: #333;
+            color: #fff;
+            padding: 8px 16px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            font-size: 14px;
-        }
-
-        .app-header {
-            background-color: #ffffff;
-            padding: 15px 20px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #2d3748;
-            border-bottom: 1px solid #edf2f7;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            font-size: 12px;
         }
 
         .calculator {
-            padding: 20px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            background-color: #fff;
+            padding: 20px;
+            background-color: #fafafa;
+            flex-grow: 1;
         }
 
-        .display {
-            background-color: #f7fafc;
-            border-radius: 16px;
+        .display-container {
+            background-color: #222;
+            color: #fff;
             padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            min-height: 120px;
             display: flex;
             flex-direction: column;
-            align-items: flex-end;
             justify-content: flex-end;
-            min-height: 120px;
-            border: 1px solid #e2e8f0;
             word-break: break-all;
             word-wrap: break-word;
         }
 
         .previous-operand {
-            color: #a0aec0;
-            font-size: 18px;
+            color: #888;
+            font-size: 1rem;
             min-height: 24px;
         }
 
         .current-operand {
-            color: #2d3748;
-            font-size: 36px;
+            color: #fff;
+            font-size: 2.2rem;
             font-weight: bold;
         }
 
@@ -96,193 +84,225 @@
         }
 
         button {
+            background-color: #fff;
             border: none;
-            outline: none;
-            background-color: #f7fafc;
-            color: #2d3748;
-            font-size: 20px;
+            border-radius: 12px;
+            font-size: 1.3rem;
             font-weight: 600;
-            padding: 20px 0;
-            border-radius: 16px;
+            padding: 18px 0;
             cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
             transition: background-color 0.2s, transform 0.1s;
-            user-select: none;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         button:active {
             transform: scale(0.95);
         }
 
-        button:hover {
-            background-color: #edf2f7;
-        }
-
-        .btn-operation {
-            background-color: #ebf8ff;
-            color: #3182ce;
-        }
-
-        .btn-operation:hover {
-            background-color: #bee3f8;
-        }
-
-        .btn-action {
-            background-color: #fff5f5;
-            color: #e53e3e;
-        }
-
-        .btn-action:hover {
-            background-color: #fed7d7;
-        }
-
-        .btn-equals {
-            background-color: #3182ce;
-            color: white;
+        button.span-two {
             grid-column: span 2;
         }
 
+        .btn-action {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+
+        .btn-operator {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .btn-equals {
+            background-color: #4caf50;
+            color: white;
+        }
+
         .btn-equals:hover {
-            background-color: #2b6cb0;
+            background-color: #43a047;
+        }
+
+        .history-toggle {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .history-list {
+            max-height: 100px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 10px;
+            border-top: 1px solid #ddd;
+            padding-top: 5px;
+            display: none;
+        }
+
+        .history-list.active {
+            display: block;
+        }
+
+        .history-item {
+            padding: 2px 0;
+            text-align: left;
+            direction: ltr;
         }
     </style>
 </head>
 <body>
 
-    <div class="phone-container">
+    <div class="phone-frame">
         <div class="status-bar">
             <span>12:30</span>
-            <span>🔋 100%</span>
+            <span>🔋 100% 📱</span>
         </div>
         
-        <div class="app-header">
-            <span>📱</span> آلة حاسبة
-        </div>
-
         <div class="calculator">
-            <div class="display">
-                <div class="previous-operand" id="previous"></div>
-                <div class="current-operand" id="current">0</div>
+            <div class="display-container">
+                <div class="previous-operand" id="previous-operand"></div>
+                <div class="current-operand" id="current-operand">0</div>
             </div>
 
             <div class="buttons-grid">
                 <button class="btn-action" onclick="clearAll()">AC</button>
                 <button class="btn-action" onclick="deleteDigit()">⌫</button>
-                <button class="btn-operation" onclick="appendOperation('%')">%</button>
-                <button class="btn-operation" onclick="appendOperation('÷')">÷</button>
+                <button class="btn-operator" onclick="appendOperator('%')">%</button>
+                <button class="btn-operator" onclick="appendOperator('/')">÷</button>
 
                 <button onclick="appendNumber('7')">7</button>
                 <button onclick="appendNumber('8')">8</button>
                 <button onclick="appendNumber('9')">9</button>
-                <button class="btn-operation" onclick="appendOperation('×')">×</button>
+                <button class="btn-operator" onclick="appendOperator('*')">×</button>
 
                 <button onclick="appendNumber('4')">4</button>
                 <button onclick="appendNumber('5')">5</button>
                 <button onclick="appendNumber('6')">6</button>
-                <button class="btn-operation" onclick="appendOperation('-')">-</button>
+                <button class="btn-operator" onclick="appendOperator('-')">-</button>
 
                 <button onclick="appendNumber('1')">1</button>
                 <button onclick="appendNumber('2')">2</button>
                 <button onclick="appendNumber('3')">3</button>
-                <button class="btn-operation" onclick="appendOperation('+')">+</button>
+                <button class="btn-operator" onclick="appendOperator('+')">+</button>
 
-                <button onclick="appendNumber('00')">00</button>
-                <button onclick="appendNumber('0')">0</button>
+                <button onclick="appendNumber('0')" class="span-two">0</button>
                 <button onclick="appendNumber('.')">.</button>
                 <button class="btn-equals" onclick="compute()">=</button>
             </div>
+
+            <div class="history-toggle" onclick="toggleHistory()">السجل 📜</div>
+            <div class="history-list" id="history-list"></div>
         </div>
     </div>
 
     <script>
-        const previousOperandElement = document.getElementById('previous');
-        const currentOperandElement = document.getElementById('current');
-        
-        let currentOperand = '0';
-        let previousOperand = '';
-        let operation = undefined;
+        let currentOperandText = '0';
+        let previousOperandText = '';
+        let operation = null;
         let resetScreen = false;
 
+        const currentOperandElement = document.getElementById('current-operand');
+        const previousOperandElement = document.getElementById('previous-operand');
+        const historyListElement = document.getElementById('history-list');
+
         function appendNumber(number) {
-            if (currentOperand === '0' || resetScreen) {
-                currentOperand = number;
+            if (currentOperandText === '0' || resetScreen) {
+                currentOperandText = number;
                 resetScreen = false;
             } else {
-                if (number === '.' && currentOperand.includes('.')) return;
-                currentOperand += number;
+                if (number === '.' && currentOperandText.includes('.')) return;
+                currentOperandText += number;
             }
             updateDisplay();
         }
 
-        function appendOperation(op) {
-            if (currentOperand === '') return;
-            if (previousOperand !== '') {
-                compute();
-            }
+        function appendOperator(op) {
+            if (operation !== null) compute();
+            previousOperandText = currentOperandText + ' ' + op;
             operation = op;
-            previousOperand = currentOperand + ' ' + op;
-            currentOperand = '';
+            resetScreen = true;
             updateDisplay();
         }
 
         function compute() {
             let computation;
-            const prev = parseFloat(previousOperand);
-            const current = parseFloat(currentOperand);
-            
+            const prev = parseFloat(previousOperandText);
+            const current = parseFloat(currentOperandText);
             if (isNaN(prev) || isNaN(current)) return;
 
-            switch (operation) {
+            const op = previousOperandText.slice(-1);
+
+            switch (op) {
                 case '+':
                     computation = prev + current;
                     break;
                 case '-':
                     computation = prev - current;
                     break;
-                case '×':
+                case '*':
                     computation = prev * current;
                     break;
-                case '÷':
-                    if (current === 0) {
-                        alert('لا يمكن القسمة على الصفر');
-                        clearAll();
-                        return;
-                    }
-                    computation = prev / current;
+                case '/':
+                    computation = prev === 0 ? 'خطأ' : prev / current;
                     break;
                 case '%':
-                    computation = (prev * current) / 100;
+                    computation = prev % current;
                     break;
                 default:
                     return;
             }
 
-            currentOperand = Math.round(computation * 1000000) / 1000000;
-            operation = undefined;
-            previousOperand = '';
+            const historyItemText = `${previousOperandText} ${currentOperandText} = ${computation}`;
+            addHistory(historyItemText);
+
+            currentOperandText = computation.toString();
+            operation = null;
+            previousOperandText = '';
             resetScreen = true;
             updateDisplay();
         }
 
         function clearAll() {
-            currentOperand = '0';
-            previousOperand = '';
-            operation = undefined;
+            currentOperandText = '0';
+            previousOperandText = '';
+            operation = null;
             updateDisplay();
         }
 
         function deleteDigit() {
             if (resetScreen) return;
-            if (currentOperand.length === 1) {
-                currentOperand = '0';
+            if (currentOperandText.length === 1) {
+                currentOperandText = '0';
             } else {
-                currentOperand = currentOperand.slice(0, -1);
+                currentOperandText = currentOperandText.slice(0, -1);
             }
             updateDisplay();
         }
 
         function updateDisplay() {
-            currentOperandElement.innerText = currentOperand;
-            previousOperandElement.innerText = previousOperand;
+            currentOperandElement.innerText = currentOperandText;
+            previousOperandElement.innerText = previousOperandText;
+        }
+
+        function addHistory(text) {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerText = text;
+            historyListElement.prepend(div);
+            if (historyListElement.children.length > 5) {
+                historyListElement.removeChild(historyListElement.lastChild);
+            }
+        }
+
+        function toggleHistory() {
+            historyListElement.classList.toggle('active');
         }
     </script>
 </body>

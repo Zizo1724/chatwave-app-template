@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق إدارة المهام التلقائية - نظام مازن</title>
+    <title>تطبيق تنظيم إرسال الروابط - نظام مازن</title>
     <style>
         * {
             box-sizing: border-box;
@@ -20,215 +20,210 @@
             min-height: 100vh;
             padding: 15px;
         }
-        .phone-frame {
+        .phone-container {
             width: 100%;
-            max-width: 400px;
+            max-width: 380px;
             background: #ffffff;
-            border-radius: 30px;
+            border-radius: 35px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             overflow: hidden;
-            border: 8px solid #2d3748;
+            border: 8px solid #2c3e50;
             display: flex;
             flex-direction: column;
-            height: 750px;
+            height: 700px;
         }
-        .header {
-            background: #2b6cb0;
+        .notch {
+            background: #2c3e50;
+            height: 25px;
+            width: 120px;
+            margin: 0 auto;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+        .app-header {
+            background: #1e293b;
             color: white;
-            padding: 20px;
+            padding: 15px;
             text-align: center;
-            position: relative;
         }
-        .header h1 {
-            font-size: 1.2rem;
+        .app-header h1 {
+            font-size: 1.1rem;
             margin-bottom: 5px;
         }
-        .header p {
+        .app-header p {
             font-size: 0.8rem;
-            opacity: 0.9;
+            color: #94a3b8;
         }
-        .badge {
-            display: inline-block;
-            background: #e53e3e;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.7rem;
-            margin-top: 5px;
-        }
-        .content {
-            flex: 1;
+        .app-body {
             padding: 15px;
+            flex-grow: 1;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 15px;
+            background: #f8fafc;
         }
         .card {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            background: white;
             padding: 12px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-right: 4px solid #3b82f6;
+        }
+        .card.error {
+            border-right-color: #ef4444;
+            background: #fef2f2;
+        }
+        .card.success {
+            border-right-color: #10b981;
+            background: #f0fdf4;
         }
         .card h3 {
-            font-size: 0.95rem;
-            color: #2d3748;
-            margin-bottom: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
             display: flex;
             align-items: center;
             gap: 5px;
         }
-        .rule-box {
-            background: #fff5f5;
-            border-right: 4px solid #e53e3e;
-            padding: 10px;
-            font-size: 0.85rem;
-            color: #c53030;
-            border-radius: 4px;
-            margin-bottom: 10px;
+        .card p {
+            font-size: 0.8rem;
+            color: #64748b;
+            line-height: 1.4;
         }
-        .success-box {
-            background: #f0fff4;
-            border-right: 4px solid #38a169;
-            padding: 10px;
-            font-size: 0.85rem;
-            color: #276749;
-            border-radius: 4px;
-            display: none;
+        .action-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
         .btn {
-            background: #3182ce;
+            background: #3b82f6;
             color: white;
             border: none;
-            width: 100%;
             padding: 12px;
             border-radius: 8px;
             font-size: 0.95rem;
             font-weight: bold;
             cursor: pointer;
             transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            text-align: center;
         }
         .btn:hover {
-            background: #2b6cb0;
+            background: #2563eb;
         }
-        .btn:disabled {
-            background: #cbd5e0;
-            cursor: not-allowed;
+        .btn:active {
+            transform: scale(0.98);
         }
-        .link-output {
-            background: #edf2f7;
-            border: 1px dashed #cbd5e0;
-            padding: 10px;
-            border-radius: 8px;
+        .status-box {
+            font-size: 0.8rem;
+            padding: 8px;
+            border-radius: 6px;
+            background: #e2e8f0;
             text-align: center;
-            font-family: monospace;
-            font-size: 0.85rem;
-            margin-top: 10px;
-            word-break: break-all;
+            color: #475569;
+        }
+        .modal {
             display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
         }
-        .log-area {
-            background: #1a202c;
-            color: #68d391;
-            font-family: monospace;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            height: 100px;
-            overflow-y: auto;
-            direction: ltr;
-            text-align: left;
-        }
-        .footer-nav {
-            background: #f7fafc;
-            padding: 10px;
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
             text-align: center;
-            font-size: 0.75rem;
-            color: #718096;
-            border-top: 1px solid #e2e8f0;
+            max-width: 320px;
+            width: 100%;
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .link-box {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: monospace;
+            word-break: break-all;
+            color: #2563eb;
+            font-size: 0.85rem;
+            border: 1px dashed #cbd5e1;
         }
     </style>
 </head>
 <body>
 
-<div class="phone-frame">
-    <div class="header">
-        <h1>🛡️ تطبيق الالتزام التلقائي</h1>
-        <p>بناءً على توجيهات الأستاذ مازن @Mazen</p>
-        <div class="badge">قاعدة: لا تكرار - إرسال فوري</div>
+<div class="phone-container">
+    <div class="notch"></div>
+    <div class="app-header">
+        <h1>🛠️ نظام مازن الذكي</h1>
+        <p>إرسال مباشر بدون شروط أو تكرار</p>
     </div>
 
-    <div class="content">
-        <div class="card">
-            <h3>⚠️ المخالفة المرصودة (ويفي)</h3>
-            <div class="rule-box">
-                تكرار الطلب، وطلب إرسال كلمة «لينك» للحصول على التطبيق، بالمخالفة لقواعد مازن الصارمة.
-            </div>
+    <div class="app-body">
+        <div class="card error">
+            <h3>❌ المخالفة السابقة (ويفي)</h3>
+            <p>تكرار الطلب، طلب كلمة "لينك"، وإطالة الخطوات بدون داعٍ.</p>
+        </div>
+
+        <div class="card success">
+            <h3>✅ القاعدة الجديدة</h3>
+            <p>طلب واحد، تنفيذ واحد، <strong>لينك واحد يتبعت تلقائيًا</strong> أول ما يخلص الشغل فوراً.</p>
         </div>
 
         <div class="card">
-            <h3>⚙️ الإصلاح والتنفيذ المباشر</h3>
-            <p style="font-size: 0.85rem; color: #4a5568; margin-bottom: 12px;">
-                اضغط على الزر أدناه لتنفيذ الطلب وتوليد الرابط تلقائياً بدون شروط أو انتظار.
-            </p>
-            
-            <button id="processBtn" class="btn" onclick="executeTask()">
-                <span>⚡</span> تنفيذ الطلب وإرسال الرابط فوراً
-            </button>
-
-            <div id="successBox" class="success-box">
-                ✅ تم إنجاز المهمة بنجاح، ولن يتم طلب كلمة "لينك" مجدداً.
-            </div>
-
-            <div id="linkOutput" class="link-output">
-                https://mazen-system.app/download/instant-delivery-v1
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>📋 سجل النظام التلقائي (Logs)</h3>
-            <div id="logArea" class="log-area">
-[System] Ready...
-[Rule] Direct execution mode active.
-[Rule] No manual keyword triggers allowed.
-            </div>
+            <h3>📱 محاكاة التطبيق</h3>
+            <p>اضغط الزر أدناه لتجربة إكمال المهمة وإرسال الرابط مباشرة كما أمر مازن.</p>
         </div>
     </div>
 
-    <div class="footer-nav">
-        تصميم موجه لغرفة العمليات - اتجاه RTL فعال
+    <div class="action-area">
+        <div class="status-box" id="statusText">جاهز للتنفيذ...</div>
+        <button class="btn" onclick="executeTask()">إتمام التطبيق وإرسال الرابط تلقائياً 🚀</button>
+    </div>
+</div>
+
+<div class="modal" id="linkModal">
+    <div class="modal-content">
+        <h3>🎉 تم إنجاز التطبيق!</h3>
+        <p>حسب توجيهات مازن: الرابط يظهر فوراً وبدون طلب كلمات سرية أو تكرار:</p>
+        <div class="link-box" id="generatedLink">https://mazen-system.app/download/v1</div>
+        <button class="btn" onclick="closeModal()" style="width: 100%;">تم النسخ / إغلاق</button>
     </div>
 </div>
 
 <script>
-    function logMessage(msg) {
-        const logArea = document.getElementById('logArea');
-        const time = new Date().toLocaleTimeString();
-        logArea.innerHTML += `\n[${time}] ${msg}`;
-        logArea.scrollTop = logArea.scrollHeight;
-    }
-
     function executeTask() {
-        const btn = document.getElementById('processBtn');
-        const successBox = document.getElementById('successBox');
-        const linkOutput = document.getElementById('linkOutput');
-
-        btn.disabled = true;
-        btn.innerHTML = "<span>⏳</span> جاري المعالجة الفورية...";
-        logMessage("Task initiated by Instinct/Mazen directive.");
+        const statusText = document.getElementById('statusText');
+        const modal = document.getElementById('linkModal');
+        
+        statusText.innerHTML = "⏳ جاري بناء التطبيق وفحصه...";
+        statusText.style.background = "#fef3c7";
+        statusText.style.color = "#d97706";
 
         setTimeout(() => {
-            btn.style.display = 'none';
-            successBox.style.display = 'block';
-            linkOutput.style.display = 'block';
-            logMessage("Task completed successfully.");
-            logMessage("Link generated and sent automatically without requesting 'link' keyword.");
-        }, 1000);
+            statusText.innerHTML = "✅ تم الانتهاء بنجاح وإرسال الرابط!";
+            statusText.style.background = "#dcfce7";
+            statusText.style.color = "#15803d";
+            
+            // إظهار اللينك تلقائياً وبشكل فوري كما طلب مازن
+            modal.style.display = 'flex';
+        }, 1200);
+    }
+
+    function closeModal() {
+        document.getElementById('linkModal').style.display = 'none';
+        document.getElementById('statusText').innerHTML = "جاهز للتنفيذ...";
+        document.getElementById('statusText').style.background = "#e2e8f0";
+        document.getElementById('statusText').style.color = "#475569";
     }
 </script>
 

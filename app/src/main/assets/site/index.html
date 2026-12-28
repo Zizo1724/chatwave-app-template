@@ -1,12 +1,380 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
-<style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
-</style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تطبيق اللعبة - Wavy</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            max-height: 800px;
+            background-color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        @media (min-width: 401px) {
+            .phone-frame {
+                border-radius: 40px;
+                height: 90vh;
+                border: 8px solid #334155;
+            }
+        }
+
+        .status-bar {
+            height: 30px;
+            background-color: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .app-header {
+            padding: 15px;
+            background: #1e293b;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .app-header h1 {
+            font-size: 1.2rem;
+            color: #38bdf8;
+            margin-bottom: 5px;
+        }
+
+        .app-header p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Home Screen */
+        .btn {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+            transition: transform 0.1s, opacity 0.1s;
+            margin: 10px 0;
+            width: 80%;
+            max-width: 200px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            opacity: 0.9;
+        }
+
+        .logo-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Game Screen */
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            background: #334155;
+            padding: 10px 15px;
+            border-radius: 12px;
+        }
+
+        .target-box {
+            flex: 1;
+            background: #0f172a;
+            border: 2px dashed #475569;
+            border-radius: 16px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .item {
+            font-size: 3.5rem;
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.1s;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .message-box {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+            height: 40px;
+            text-align: center;
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            height: 60px;
+            background-color: #0f172a;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #334155;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .nav-item span {
+            font-size: 0.6rem;
+        }
+
+        .nav-item.active {
+            color: #38bdf8;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span>12:42</span>
+            <span>📶 🔋 100%</span>
+        </div>
+
+        <!-- Header -->
+        <div class="app-header">
+            <h1>لعبة صيد الإيموجي</h1>
+            <p>تطوير Wavy - جاهز للتجربة</p>
+        </div>
+
+        <!-- Screens Container -->
+        <div style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+
+            <!-- Home Screen -->
+            <div id="home-screen" class="screen">
+                <div class="logo-emoji">🎯</div>
+                <h2 style="margin-bottom: 10px;">أهلاً بك يا Mazen</h2>
+                <p style="color: #94a3b8; text-align: center; margin-bottom: 30px; font-size: 0.9rem;">
+                    اضغط على الأزرار الصحيحة بأسرع ما يمكن لتجمع النقاط!
+                </p>
+                <button class="btn" onclick="startGame()">ابدأ اللعب</button>
+                <button class="btn" style="background: #334155;" onclick="showScreen('about-screen')">عن التطبيق</button>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="game-screen" class="screen hidden">
+                <div class="game-info">
+                    <div>النطاق: <span id="score">0</span></div>
+                    <div>الوقت: <span id="timer">30</span>ث</div>
+                </div>
+                
+                <div class="target-box" id="game-board">
+                    <!-- Item will spawn here -->
+                </div>
+
+                <div class="message-box" id="game-msg">اجمع الأهداف!</div>
+                
+                <button class="btn" style="background: #ef4444; width: auto; padding: 8px 20px; font-size: 0.9rem;" onclick="endGame()">إنهاء</button>
+            </div>
+
+            <!-- Scoreboard Screen -->
+            <div id="score-screen" class="screen hidden">
+                <h2>🏆 انتهت اللعبة!</h2>
+                <div style="font-size: 4rem; margin: 20px 0;" id="final-score">0</div>
+                <p style="color: #94a3b8; margin-bottom: 20px;">النتيجة النهائية</p>
+                <button class="btn" onclick="startGame()">العب مرة أخرى</button>
+                <button class="btn" style="background: #334155;" onclick="showScreen('home-screen')">الرئيسية</button>
+            </div>
+
+            <!-- About Screen -->
+            <div id="about-screen" class="screen hidden">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📱</div>
+                <h2>تطبيق تجريبي</h2>
+                <p style="color: #94a3b8; text-align: center; margin: 20px 0; line-height: 1.6; font-size: 0.9rem;">
+                    تم بناء هذا التطبيق كنموذج أولي لطلبات فريق العمل. يعمل بالكامل بلغة HTML5 و CSS و JavaScript ضمن ملف واحد متوافق مع كافة الهواتف.
+                </p>
+                <button class="btn" onclick="showScreen('home-screen')">رجوع</button>
+            </div>
+
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="nav-bar">
+            <button class="nav-item active" onclick="showScreen('home-screen'); setActiveNav(this)">
+                🏠
+                <span>الرئيسية</span>
+            </button>
+            <button class="nav-item" onclick="startGame(); setActiveNav(this)">
+                🎮
+                <span>اللعبة</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('about-screen'); setActiveNav(this)">
+                ℹ️
+                <span>عن التطبيق</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const emojis = ['🍎', '⭐', '🚀', '🐱', '⚽', '💎', '🍕', '🎯'];
+        let score = 0;
+        let timeLeft = 30;
+        let gameTimer = null;
+        let spawnTimer = null;
+
+        function showScreen(screenId) {
+            // Stop game if leaving game screen
+            if(screenId !== 'game-screen') {
+                clearInterval(gameTimer);
+                clearTimeout(spawnTimer);
+            }
+
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function setActiveNav(element) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        function startGame() {
+            showScreen('game-screen');
+            // Update bottom nav
+            document.querySelectorAll('.nav-item').forEach((item, idx) => {
+                if(idx === 1) item.classList.add('active');
+                else item.classList.remove('active');
+            });
+
+            score = 0;
+            timeLeft = 30;
+            document.getElementById('score').innerText = score;
+            document.getElementById('timer').innerText = timeLeft;
+            document.getElementById('game-msg').innerText = 'ابدأ الصيد!';
+
+            clearInterval(gameTimer);
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            spawnItem();
+        }
+
+        function spawnItem() {
+            if (timeLeft <= 0) return;
+
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+
+            // Random position inside the board
+            const maxX = board.clientWidth - 70;
+            const maxY = board.clientHeight - 70;
+            const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+
+            item.style.left = randomX + 'px';
+            item.style.top = randomY + 'px';
+
+            item.onclick = () => {
+                score += 10;
+                document.getElementById('score').innerText = score;
+                document.getElementById('game-msg').innerText = 'رائع! +10';
+                spawnItem();
+            };
+
+            board.appendChild(item);
+
+            // Next spawn speed
+            clearTimeout(spawnTimer);
+            spawnTimer = setTimeout(spawnItem, 1200);
+        }
+
+        function endGame() {
+            clearInterval(gameTimer);
+            clearTimeout(spawnTimer);
+            document.getElementById('final-score').innerText = score;
+            showScreen('score-screen');
+        }
+    </script>
+</body>
+</html>

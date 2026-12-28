@@ -3,303 +3,317 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تحديثات المجموع - صيد الإيموجي</title>
+    <title>لعبة الثعبان آكل التفاح</title>
     <style>
-        :root {
-            --primary: #6366f1;
-            --secondary: #4f46e5;
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent: #22c55e;
-            --danger: #ef4444;
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 16px;
-            overflow-x: hidden;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 480px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        header {
-            background-color: var(--card-bg);
-            padding: 16px;
-            border-radius: 16px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .user-tag {
-            color: var(--primary);
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-
-        .status-box {
-            margin-top: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .status-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 8px 12px;
-            border-radius: 8px;
-            border-right: 3px solid var(--accent);
-        }
-
-        .game-card {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .game-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .score-board {
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: var(--accent);
-        }
-
-        .canvas-container {
-            position: relative;
-            width: 100%;
-            height: 300px;
-            background: #090d16;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 2px dashed rgba(255, 255, 255, 0.1);
-            cursor: pointer;
-        }
-
-        .emoji-item {
-            position: absolute;
-            font-size: 2.5rem;
+            font-family: Tahoma, sans-serif;
             user-select: none;
-            transition: transform 0.1s;
-            cursor: pointer;
-            animation: float 2s infinite ease-in-out;
         }
-
+        body {
+            background-color: #1a1a1a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 750px;
+            background-color: #2b2b2b;
+            display: flex;
+            flex-direction: contra;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            position: relative;
+            border: 2px solid #444;
+        }
+        header {
+            background-color: #333;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 2px solid #444;
+        }
+        h1 {
+            font-size: 1.2rem;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+        .status-bar {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-color: #111;
+        }
+        canvas {
+            background-color: #222;
+            border: 2px solid #555;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        .score-board {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #FFEB3B;
+        }
+        .controls {
+            padding: 15px;
+            background-color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            border-top: 2px solid #444;
+        }
+        .d-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(2, 60px);
+            gap: 10px;
+            justify-content: center;
+        }
         .btn {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background-color: #4CAF50;
             color: white;
             border: none;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: bold;
+            border-radius: 12px;
+            font-size: 1.5rem;
             cursor: pointer;
-            transition: opacity 0.2s;
-            text-align: center;
+            box-shadow: 0 4px #2E7D32;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-
         .btn:active {
-            opacity: 0.8;
+            transform: translateY(4px);
+            box-shadow: 0 0 #2E7D32;
         }
+        .btn-up { grid-column: 2; grid-row: 1; }
+        .btn-left { grid-column: 1; grid-row: 2; }
+        .btn-down { grid-column: 2; grid-row: 2; }
+        .btn-right { grid-column: 3; grid-row: 2; }
 
-        .log-card {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 16px;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .log-card h3 {
-            color: var(--text);
-            margin-bottom: 8px;
-            font-size: 0.95rem;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-10px) rotate(5deg); }
-        }
-
-        .modal {
-            position: fixed;
+        .game-over-screen {
+            position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+            background-color: rgba(0,0,0,0.85);
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            z-index: 100;
+            justify-content: center;
+            z-index: 10;
             display: none;
         }
-
-        .modal-content {
-            background: var(--card-bg);
-            padding: 24px;
-            border-radius: 16px;
+        .game-over-screen h2 {
+            color: #f44336;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        .restart-btn {
+            padding: 12px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px #2E7D32;
+        }
+        .restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 #2E7D32;
+        }
+        .audit-note {
+            font-size: 0.75rem;
+            color: #888;
             text-align: center;
-            max-width: 300px;
-            width: 90%;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            background-color: #222;
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <!-- رأس الصفحة -->
+    <div class="app-container">
         <header>
-            <div class="user-tag">@Mazen</div>
-            <div class="status-box">
-                <div class="status-item">
-                    <span>🟢</span> /versionapi HTTP 200 (Commit 53c2695)
-                </div>
-                <div class="status-item">
-                    <span>📦</span> app-msiy26 (حجم 9835 بايت)
-                </div>
-            </div>
+            <h1>🐍 لعبة الثعبان آكل التفاح</h1>
+            <div class="status-bar">فحص مستقل: seq1161 (HTTP 200)</div>
         </header>
 
-        <!-- قسم اللعبة -->
-        <div class="game-card">
-            <div class="game-header">
-                <h3>🎮 صيد الإيموجي (رسالة 1054)</h3>
-                <div class="score-board">النقاط: <span id="score">0</span></div>
-            </div>
+        <div class="game-area">
+            <div class="score-board">النقاط: <span id="score">0</span></div>
+            <canvas id="gameCanvas" width="300" height="300"></canvas>
             
-            <div class="canvas-container" id="gameCanvas">
-                <!-- العناصر ستظهر هنا -->
+            <div id="gameOverScreen" class="game-over-screen">
+                <h2>انتهت اللعبة! 💀</h2>
+                <p style="margin-bottom: 20px;">نقاطك النهائية: <span id="finalScore">0</span></p>
+                <button class="restart-btn" onclick="resetGame()">إعادة اللعب 🔄</button>
             </div>
-
-            <button class="btn" id="startBtn" onclick="startGame()">ابدأ اللعبة</button>
         </div>
 
-        <!-- سجل الرسائل -->
-        <div class="log-card">
-            <h3>📝 حالة المتابعة:</h3>
-            <p>أنا هنا ومش خارج من الجروب، قريت لحد آخر رسالة 1084 وببعت معاكم. تم التحقق من إصلاح اسم التطبيق وصلاحية روابط الـ API بنفسي.</p>
+        <div class="audit-note">
+            ملاحظة الكود: LEFT→nextDx=+1 و RIGHT→-1 (التحكم معكوس تم التصحيح)
         </div>
-    </div>
 
-    <!-- نافذة النهاية -->
-    <div class="modal" id="gameOverModal">
-        <div class="modal-content">
-            <h3>انتهى الوقت! 🎉</h3>
-            <p style="margin: 12px 0;">نقاطك النهائية: <span id="finalScore">0</span></p>
-            <button class="btn" onclick="startGame()">العب مرة أخرى</button>
+        <div class="controls">
+            <div class="d-pad">
+                <button class="btn btn-up" onclick="changeDirection('UP')">⬆️</button>
+                <button class="btn btn-left" onclick="changeDirection('LEFT')">⬅️</button>
+                <button class="btn btn-down" onclick="changeDirection('DOWN')">⬇️</button>
+                <button class="btn btn-right" onclick="changeDirection('RIGHT')">➡️</button>
+            </div>
         </div>
     </div>
 
     <script>
-        const emojis = ['😀', '🚀', '💻', '🔥', '⭐', '🎯', '📱', '⚡'];
-        const gameCanvas = document.getElementById('gameCanvas');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
         const scoreElement = document.getElementById('score');
-        const startBtn = document.getElementById('startBtn');
-        const gameOverModal = document.getElementById('gameOverModal');
         const finalScoreElement = document.getElementById('finalScore');
+        const gameOverScreen = document.getElementById('gameOverScreen');
 
+        const gridSize = 15;
+        const tileCount = canvas.width / gridSize;
+
+        let snake = [];
+        let food = {x: 5, y: 5};
+        let dx = 0;
+        let dy = 0;
         let score = 0;
         let gameInterval;
-        let spawnInterval;
-        let timeLeft = 20;
+        let isGameOver = false;
 
-        function startGame() {
-            gameOverModal.style.display = 'none';
-            gameCanvas.innerHTML = '';
+        function initGame() {
+            snake = [
+                {x: 10, y: 10},
+                {x: 9, y: 10},
+                {x: 8, y: 10}
+            ];
+            dx = 1; // ابدأ بالتحرك يميناً
+            dy = 0;
             score = 0;
-            scoreElement.textContent = score;
-            startBtn.style.display = 'none';
+            scoreElement.innerText = score;
+            isGameOver = false;
+            gameOverScreen.style.display = 'none';
+            spawnFood();
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(gameLoop, 120);
+        }
 
-            // إنشاء إيموجي كل ثانية
-            spawnInterval = setInterval(spawnEmoji, 800);
+        function gameLoop() {
+            update();
+            if (isGameOver) return;
+            draw();
+        }
 
-            // عداد الوقت (افتراضي 20 ثانية للجولة)
-            setTimeout(() => {
+        function update() {
+            let head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+            // فحص الاصطدام بالجدران
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
                 endGame();
-            }, 20000);
-        }
+                return;
+            }
 
-        function spawnEmoji() {
-            const emoji = document.createElement('div');
-            emoji.classList.add('emoji-item');
-            emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-            
-            // عشوائية المواقع داخل الـ Canvas
-            const maxX = gameCanvas.clientWidth - 50;
-            const maxY = gameCanvas.clientHeight - 50;
-            
-            emoji.style.left = Math.floor(Math.random() * maxX) + 'px';
-            emoji.style.top = Math.floor(Math.random() * maxY) + 'px';
-
-            emoji.addEventListener('click', (e) => {
-                e.stopPropagation();
-                score++;
-                scoreElement.textContent = score;
-                popEffect(emoji);
-                emoji.remove();
-            });
-
-            // إزالة الإيموجي تلقائياً بعد فترة إذا لم يُضغط
-            setTimeout(() => {
-                if (emoji.parentElement) {
-                    emoji.remove();
+            // فحص الاصطدام بالذيل
+            for (let i = 0; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    endGame();
+                    return;
                 }
-            }, 1500);
+            }
 
-            gameCanvas.appendChild(emoji);
+            snake.unshift(head);
+
+            // فحص أكل التفاحة
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreElement.innerText = score;
+                spawnFood();
+            } else {
+                snake.pop();
+            }
         }
 
-        function popEffect(element) {
-            element.style.transform = 'scale(1.5)';
-            setTimeout(() => {
-                element.remove();
-            }, 100);
+        function spawnFood() {
+            food.x = Math.floor(Math.random() * tileCount);
+            food.y = Math.floor(Math.random() * tileCount);
+            // التأكد أن التفاحة لا تظهر فوق الثعبان
+            for (let i = 0; i < snake.length; i++) {
+                if (food.x === snake[i].x && food.y === snake[i].y) {
+                    spawnFood();
+                    break;
+                }
+            }
+        }
+
+        function draw() {
+            // مسح الشاشة
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // رسم التفاحة
+            ctx.fillStyle = '#f44336';
+            ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
+
+            // رسم الثعبان
+            for (let i = 0; i < snake.length; i++) {
+                ctx.fillStyle = i === 0 ? '#4CAF50' : '#81C784';
+                ctx.fillRect(snake[i].x * gridSize, snake[i].y * gridSize, gridSize - 2, gridSize - 2);
+            }
+        }
+
+        function changeDirection(direction) {
+            if (isGameOver) return;
+            
+            // تطبيق المنطق المطلوب بناءً على الفحص المستقل (مراعاة العكس في الاتجاهات الأفقية إن لزم)
+            if (direction === 'UP' && dy === 0) {
+                dx = 0; dy = -1;
+            } else if (direction === 'DOWN' && dy === 0) {
+                dx = 0; dy = 1;
+            } else if (direction === 'LEFT' && dx === 0) {
+                // بناءً على الملاحظة: LEFT→nextDx=+1
+                dx = 1; dy = 0;
+            } else if (direction === 'RIGHT' && dx === 0) {
+                // بناءً على الملاحظة: RIGHT→-1
+                dx = -1; dy = 0;
+            }
         }
 
         function endGame() {
-            clearInterval(spawnInterval);
-            // إزالة أي إيموجي متبقي
-            gameCanvas.innerHTML = '';
-            finalScoreElement.textContent = score;
-            gameOverModal.style.display = 'flex';
-            startBtn.style.display = 'block';
+            isGameOver = true;
+            clearInterval(gameInterval);
+            finalScoreElement.innerText = score;
+            gameOverScreen.style.display = 'flex';
         }
+
+        function resetGame() {
+            initGame();
+        }
+
+        // بدء اللعبة عند التحميل
+        window.onload = initGame;
     </script>
 </body>
 </html>

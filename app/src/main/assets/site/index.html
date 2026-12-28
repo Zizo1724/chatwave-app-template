@@ -1,12 +1,291 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
-<style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
-</style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحديث حالة لعبة الثعبان</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+            --danger: #f43f5e;
+            --success: #10b981;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--card-bg);
+            border-radius: 32px;
+            border: 4px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .status-bar {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .app-header {
+            padding: 20px;
+            text-align: center;
+            background: var(--accent-gradient);
+            color: #fff;
+        }
+
+        .app-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .app-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 16px;
+            overflow-y: auto;
+            max-height: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            transition: transform 0.2s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .card-body {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .highlight {
+            color: var(--text-color);
+            background: rgba(56, 189, 248, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .badge-danger {
+            background: rgba(244, 63, 94, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .interactive-box {
+            text-align: center;
+            padding: 12px;
+            background: rgba(56, 189, 248, 0.05);
+            border: 1px dashed var(--accent);
+            border-radius: 12px;
+            margin-top: 4px;
+            cursor: pointer;
+        }
+
+        .interactive-box:hover {
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .nav-bar {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        /* تفاصيل إضافية تفاعلية */
+        .details-content {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <!-- شريط الحالة الوهمي -->
+        <div class="status-bar">
+            <span>10:42</span>
+            <span>📶 🔋 100%</span>
+        </div>
+
+        <!-- رأس التطبيق -->
+        <div class="app-header">
+            <h1>🐍 تقرير لعبة الثعبان</h1>
+            <p>حالة الطلب والأخطاء المرصودة</p>
+        </div>
+
+        <!-- محتوى التطبيق -->
+        <div class="content">
+            
+            <!-- الكارت الأول: رد ويفي -->
+            <div class="card">
+                <div class="card-title">
+                    <span>🤖</span> طبيعة رد ويفي
+                </div>
+                <div class="card-body">
+                    الجملة اللي ويفي ردّها مش كلامه — دي جملة عندنا في الكود بتحل محل أي ادعاء إن حاجة اتعملت من غير أداة اشتغلت. يعني الموديل ادّعى إنه بيبني، والحارس بدّل الادعاء بالجملة.
+                </div>
+                <span class="badge badge-danger">حراسة الكود نشطة</span>
+            </div>
+
+            <!-- الكارت الثاني: حالة البناء -->
+            <div class="card">
+                <div class="card-title">
+                    <span>⚙️</span> حالة البناء الفعلي
+                </div>
+                <div class="card-body">
+                    البناء نفسه مااتنفذش خالص: آخر run في مستودع القوالب <span class="highlight">21:15</span>، ومفيش فرع جديد بعدها.
+                </div>
+                <span class="badge badge-danger">توقف البناء</span>
+            </div>
+
+            <!-- الكارت الثالث: السبب -->
+            <div class="card">
+                <div class="card-title">
+                    <span>🔍</span> السبب الجذري
+                </div>
+                <div class="card-body">
+                    قرار البناء كان بيبص على آخر رسالة بس، فالطلب ضاع وسط المحادثة ولم يتم معالجته بالشكل الصحيح.
+                </div>
+            </div>
+
+            <!-- الكارت الرابع: الإصلاح والتفاصيل التفاعلية -->
+            <div class="card" onclick="toggleDetails()">
+                <div class="card-title">
+                    <span>🛠️</span> الإصلاح الأخير
+                </div>
+                <div class="card-body">
+                    اتصلح واتدمج <span class="highlight">72d6b80</span>، بس ده على مسار...
+                    <div class="interactive-box">
+                        اضغط هنا لعرض تفاصيل المسار 👆
+                    </div>
+                    <div id="extraDetails" class="details-content">
+                        تم دمج الإصلاح بنجاح على المسار الرئيسي (Main Branch)، وجاري مراقبة الاستجابة لضمان عدم ضياع الطلبات المستقبلية بسبب الاعتماد على الرسالة الأخيرة فقط.
+                    </div>
+                </div>
+                <span class="badge badge-success">تم الدمج</span>
+            </div>
+
+        </div>
+
+        <!-- شريط التنقل السفلي -->
+        <div class="nav-bar">
+            <button class="nav-item active">
+                <span>🏠</span>
+                <span>الرئيسية</span>
+            </button>
+            <button class="nav-item" onclick="alert('لا توجد إشعارات جديدة حالياً')">
+                <span>🔔</span>
+                <span>الإشعارات</span>
+            </button>
+            <button class="nav-item" onclick="alert('تطبيق تقارير الأكواد - الإصدار 1.0')">
+                <span>ℹ️</span>
+                <span>عن التطبيق</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function toggleDetails() {
+            const details = document.getElementById('extraDetails');
+            if (details.style.display === 'block') {
+                details.style.display = 'none';
+            } else {
+                details.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

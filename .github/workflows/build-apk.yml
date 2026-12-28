@@ -1,7 +1,8 @@
 name: build-apk
+# Dispatch only. A push used to start a build too, and since a build is three writes (package
+# name, app label, page) the first write started a build that checked out the branch before the
+# others landed: it published a placeholder over the real one and still reported success.
 on:
-  push:
-    branches: ['app/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -51,16 +52,22 @@ jobs:
         run: |
           set -e
           APP="${APP#app/}"
+          # The build's own id, written beside the page before this run was dispatched. The object path
+          # carries it, so the link the person gets belongs to this build and no earlier one can answer
+          # for it — that is what makes «ready» a fact instead of a hope.
+          ID=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]')
+          if [ -z "$ID" ]; then echo "::error::no build-id.txt — the link would point at an older build"; exit 1; fi
+          echo "build id: $ID"
           if [ -z "$SUPABASE_URL" ] || [ -z "$SERVICE_KEY" ]; then echo "::error::missing storage secrets"; exit 1; fi
           CODE=$(curl -s -o /tmp/up.json -w '%{http_code}' -X POST \
-            "$SUPABASE_URL/storage/v1/object/apks/apps/$APP/wavy-app.apk" \
+            "$SUPABASE_URL/storage/v1/object/apks/apps/$APP/$ID/wavy-app.apk" \
             -H "Authorization: Bearer $SERVICE_KEY" \
             -H "x-upsert: true" \
             -H "content-type: application/vnd.android.package-archive" \
             --data-binary @wavy-app.apk)
           echo "upload: $CODE"; cat /tmp/up.json || true
           test "$CODE" = "200"
-          LINK="$SUPABASE_URL/storage/v1/object/public/apks/apps/$APP/wavy-app.apk"
+          LINK="$SUPABASE_URL/storage/v1/object/public/apks/apps/$APP/$ID/wavy-app.apk"
           echo "link: $LINK"
           # The link is checked from here before anybody is told it works.
           for i in 1 2 3 4 5; do

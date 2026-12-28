@@ -7,14 +7,14 @@
     <style>
         :root {
             --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --accent-red: #ef4444;
-            --accent-green: #22c55e;
-            --border: #e2e8f0;
+            --primary-dark: #4338ca;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
         }
 
         * {
@@ -25,32 +25,30 @@
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
+            background-color: var(--bg);
+            color: var(--text);
             padding: 16px;
             display: flex;
             justify-content: center;
         }
 
-        .phone-container {
+        .phone-frame {
             width: 100%;
             max-width: 480px;
             background: var(--card-bg);
             border-radius: 24px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             overflow: hidden;
-            border: 1px solid var(--border);
+            border: 1px solid #334155;
             display: flex;
             flex-direction: column;
             min-height: 90vh;
         }
 
         header {
-            background: var(--primary);
-            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             padding: 20px;
             text-align: center;
-            position: relative;
         }
 
         header h1 {
@@ -60,16 +58,7 @@
 
         header p {
             font-size: 0.85rem;
-            opacity: 0.9;
-        }
-
-        .badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            margin-top: 8px;
+            color: #e0e7ff;
         }
 
         .content {
@@ -78,230 +67,221 @@
             overflow-y: auto;
         }
 
-        .card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-        }
-
-        .card-title {
-            font-weight: bold;
-            font-size: 0.95rem;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .card-desc {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            line-height: 1.4;
-        }
-
         .alert-box {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 0.85rem;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 10px;
+            align-items: start;
+        }
+
+        .alert-box span {
+            font-size: 1.2rem;
+        }
+
+        .section-title {
+            font-size: 1rem;
             margin-bottom: 12px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #334155;
             display: flex;
             align-items: center;
-            gap: 8px;
-        }
-
-        .steps-list {
-            list-style: none;
-        }
-
-        .steps-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.85rem;
-        }
-
-        .steps-list li:last-child {
-            border-bottom: none;
-        }
-
-        .step-checkbox {
-            margin-top: 2px;
-            accent-color: var(--primary);
-            width: 16px;
-            height: 16px;
+            gap: 12px;
             cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .completed {
+        .task-item:hover {
+            border-color: var(--primary);
+        }
+
+        .task-item.completed {
+            border-color: var(--accent);
+            opacity: 0.7;
+        }
+
+        .task-item.completed .task-text {
             text-decoration: line-through;
             color: var(--text-muted);
         }
 
-        .action-area {
-            margin-top: 16px;
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
-        .btn {
-            width: 100%;
-            background: var(--primary);
+        .task-item.completed .checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
             color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
         }
 
-        .btn:hover {
-            background: var(--primary-hover);
+        .task-text {
+            font-size: 0.95krem;
+            flex: 1;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: #334155;
+            color: #cbd5e1;
+        }
+
+        .badge.active {
+            background: var(--warning);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .stats {
+            background: #0f172a;
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .stat-num {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
         }
 
         footer {
-            text-align: center;
             padding: 12px;
+            text-align: center;
             font-size: 0.75rem;
             color: var(--text-muted);
-            border-top: 1px solid var(--border);
-            background: #fafafa;
-        }
-
-        /* Modal/Popup */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            padding: 20px;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 20px;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 320px;
-            text-align: center;
-        }
-
-        .modal-content h3 {
-            margin-bottom: 10px;
-            font-size: 1.1rem;
-        }
-
-        .modal-content p {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 15px;
-        }
-
-        .close-btn {
-            background: var(--text-muted);
-            margin-top: 8px;
+            border-top: 1px solid #334155;
         }
     </style>
 </head>
 <body>
 
-    <div class="phone-container">
-        <header>
-            <h1>متابعة مهام ويفي</h1>
-            <p>بناءً على توجيهات مازن المباشرة</p>
-            <div class="badge">بند موس 1069 معتمد</div>
-        </header>
+<div class="phone-frame">
+    <header>
+        <h1>🎮 لوحة متابعة مازن & ويفي</h1>
+        <p>بند موس 1069 وتطبيق القواعد الصارمة</p>
+    </header>
 
-        <div class="content">
-            <div class="alert-box">
-                <span>🚫</span>
-                <span><strong>قاعدة صارمة:</strong> التكرار والكذب والوعد ممنوعين منعًا باتًا (على كل الرسائل).</span>
-            </div>
-
-            <div class="card">
-                <div class="card-title">
-                    <span>🎮</span> الحالة الحالية: لعبة الثعبان
-                </div>
-                <div class="card-desc">
-                    لعبة الثعبان يجب أن تخلص وتتجرب الأول، وبعدها يتم تطبيق القاعدة على باقي المسارات.
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">
-                    <span>📋</span> مسارات الاختبار الحقيقي
-                </div>
-                <ul class="steps-list">
-                    <li>
-                        <input type="checkbox" class="step-checkbox" id="s1" onchange="toggleStep(this)">
-                        <label for="s1">إنهاء لعبة الثعبان واختبارها محلياً بالكامل</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" class="step-checkbox" id="s2" onchange="toggleStep(this)">
-                        <label for="s2">تفعيل بند موس 1069 (تأكيد صاحب المشروع)</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" class="step-checkbox" id="s3" onchange="toggleStep(this)">
-                        <label for="s3">تطبيق القاعدة على الشات العادي</label>
-                    </li>
-                    <li>
-                        <input type="checkbox" class="step-checkbox" id="s4" onchange="toggleStep(this)">
-                        <label for="s4">تطبيق القاعدة على طلبات البناء والأدوات غير المتاحة</label>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="action-area">
-                <button class="btn" onclick="triggerAlert()">إرسال تقرير الحالة</button>
+    <div class="content">
+        <div class="alert-box">
+            <span>🚨</span>
+            <div>
+                <strong>قرار مباشر من مازن:</strong> ممنوع التكرار، الكذب، والوعود منعًا باتًا (على كل الرسائل). بند موس في 1069 مؤكد بعد لعبة الثعبان!
             </div>
         </div>
 
-        <footer>
-            التطبيق يعمل محلياً وبدون ملفات خارجية
-        </footer>
-    </div>
-
-    <!-- نافذة منبثقة للتنبيه -->
-    <div class="modal" id="myModal">
-        <div class="modal-content">
-            <h3>تم التحديث بنجاح</h3>
-            <p>التطبيقات التي أنشأها ويفي نالت الإعجاب، مع الالتزام التام بعدم الوعود أو التكرار.</p>
-            <button class="btn" onclick="closeModal()">حسناً</button>
+        <div class="stats">
+            <div>
+                <div class="stat-num" id="totalTasks">4</div>
+                <div class="stat-label">المسارات</div>
+            </div>
+            <div>
+                <div class="stat-num" id="completedTasks">1</div>
+                <div class="stat-label">المكتمل</div>
+            </div>
+            <div>
+                <div class="stat-num">1069</div>
+                <div class="stat-label">بند موس</div>
+            </div>
         </div>
+
+        <div class="section-title">
+            <span>مسارات الاختبار والتنفيذ</span>
+            <span id="progressText">25%</span>
+        </div>
+
+        <ul class="task-list" id="taskList">
+            <li class="task-item completed" onclick="toggleTask(this)">
+                <div class="checkbox">✓</div>
+                <div class="task-text">لعبة الثعبان (تخلص وتتجرب الأول)</div>
+                <span class="badge">منتهي</span>
+            </li>
+            <li class="task-item" onclick="toggleTask(this)">
+                <div class="checkbox"></div>
+                <div class="task-text">الشات العادي (اختبار حقيقي ضد التكرار والكذب)</div>
+                <span class="badge active">جاري</span>
+            </li>
+            <li class="task-item" onclick="toggleTask(this)">
+                <div class="checkbox"></div>
+                <div class="task-text">طلبات البناء (بدون وعود كاذبة)</div>
+                <span class="badge">قادم</span>
+            </li>
+            <li class="task-item" onclick="toggleTask(this)">
+                <div class="checkbox"></div>
+                <div class="task-text">الأدوات غير المتاحة (تعامل واقعي)</div>
+                <span class="badge">قادم</span>
+            </li>
+        </ul>
     </div>
 
-    <script>
-        function toggleStep(checkbox) {
-            const label = checkbox.nextElementSibling;
-            if (checkbox.checked) {
-                label.classList.add('completed');
-            } else {
-                label.classList.remove('completed');
-            }
-        }
+    <footer>
+        تطبيق أندرويد مصغر - متوافق بالكامل - تصميم نظيف
+    </footer>
+</div>
 
-        function triggerAlert() {
-            const modal = document.getElementById('myModal');
-            modal.style.display = 'flex';
+<script>
+    function toggleTask(element) {
+        element.classList.toggle('completed');
+        const checkbox = element.querySelector('.checkbox');
+        
+        if (element.classList.contains('completed')) {
+            checkbox.innerHTML = '✓';
+        } else {
+            checkbox.innerHTML = '';
         }
+        
+        updateStats();
+    }
 
-        function closeModal() {
-            const modal = document.getElementById('myModal');
-            modal.style.display = 'none';
-        }
-    </script>
+    function updateStats() {
+        const tasks = document.querySelectorAll('.task-item');
+        const completed = document.querySelectorAll('.task-item.completed');
+        
+        document.getElementById('completedTasks').innerText = completed.length;
+        document.getElementById('totalTasks').innerText = tasks.length;
+        
+        const percentage = Math.round((completed.length / tasks.length) * 100);
+        document.getElementById('progressText').innerText = percentage + '%';
+    }
+</script>
+
 </body>
 </html>

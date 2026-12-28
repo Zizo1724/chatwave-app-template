@@ -1,7 +1,8 @@
 name: build-apk
+# Dispatch only. A push used to start a build too, and since a build is three writes (package
+# name, app label, page) the first write started a build that checked out the branch before the
+# others landed: it published a placeholder over the real one and still reported success.
 on:
-  push:
-    branches: ['app/**']
   workflow_dispatch:
 permissions:
   contents: write

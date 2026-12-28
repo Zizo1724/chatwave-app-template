@@ -3,326 +3,318 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تحديث الكوميت 422d63d - مسار البناء والحارس</title>
+    <title>تحديث الكوميت 422d63d - مسار التطبيق وحارس الأخطاء</title>
     <style>
         :root {
-            --bg-color: #0f172a;
+            --primary: #2563eb;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #0f172a;
             --card-bg: #1e293b;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent: #38bdf8;
-            --accent-glow: rgba(56, 189, 248, 0.2);
-            --danger: #f43f5e;
-            --success: #10b981;
-            --warning: #f59e0b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: system-ui, -apple-system, sans-serif;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-primary);
+            background-color: var(--bg);
+            color: var(--text);
             padding: 16px;
             display: flex;
             justify-content: center;
-            align-items: center;
-            min-height: 100vh;
         }
 
         .phone-frame {
             width: 100%;
             max-width: 400px;
-            background-color: var(--card-bg);
-            border-radius: 36px;
-            border: 4px solid #334155;
+            background: var(--card-bg);
+            border-radius: 32px;
+            border: 4px solid var(--border);
             overflow: hidden;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5);
             display: flex;
             flex-direction: column;
-            height: 85vh;
-            max-height: 800px;
+            min-height: 700px;
         }
 
-        .phone-header {
-            background-color: #0f172a;
-            padding: 16px;
+        .status-bar {
+            background: #090d16;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header {
+            padding: 20px;
+            background: linear-gradient(to bottom, #1e293b, #0f172a);
+            border-bottom: 1px solid var(--border);
             text-align: center;
-            border-bottom: 1px solid #334155;
         }
 
-        .phone-header h1 {
-            font-size: 1.1rem;
-            color: var(--accent);
-            margin-bottom: 4px;
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 6px;
+            color: #60a5fa;
         }
 
         .commit-badge {
             display: inline-block;
-            background-color: #334155;
-            color: var(--text-secondary);
-            font-size: 0.75rem;
-            padding: 2px 8px;
+            background: #1d4ed8;
+            color: white;
+            padding: 4px 10px;
             border-radius: 12px;
+            font-size: 12px;
             font-family: monospace;
         }
 
-        .phone-body {
-            flex: 1;
-            overflow-y: auto;
+        .content {
             padding: 16px;
+            flex: 1;
             display: flex;
             flex-direction: column;
             gap: 16px;
+            overflow-y: auto;
         }
 
-        .section-title {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
+        .card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .card h3 {
+            font-size: 14px;
             margin-bottom: 8px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
-        .card {
-            background-color: #0f172a;
-            border-radius: 16px;
-            padding: 14px;
-            border: 1px solid #334155;
-            transition: all 0.3s ease;
-        }
-
-        .card.active {
-            border-color: var(--accent);
-            box-shadow: 0 0 15px var(--accent-glow);
-        }
-
-        .pipeline-step {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px;
-            background-color: #1e293b;
-            border-radius: 10px;
-            margin-bottom: 8px;
-            font-size: 0.85rem;
-            border-right: 4px solid var(--text-secondary);
-        }
-
-        .pipeline-step.success {
-            border-right-color: var(--success);
-        }
-
-        .pipeline-step.running {
-            border-right-color: var(--warning);
-            animation: pulse 1.5s infinite;
-        }
-
-        .pipeline-step.failed {
-            border-right-color: var(--danger);
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.6; }
-            100% { opacity: 1; }
-        }
-
-        .controls {
-            padding: 16px;
-            background-color: #0f172a;
-            border-top: 1px solid #334155;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 10px;
         }
 
         .btn {
-            background-color: var(--accent);
-            color: #0f172a;
+            background: var(--primary);
+            color: white;
             border: none;
-            padding: 12px;
-            border-radius: 12px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
             font-weight: bold;
-            font-size: 0.95rem;
+            width: 100%;
             cursor: pointer;
-            transition: opacity 0.2s;
+            transition: background 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
         }
 
-        .btn:hover {
-            opacity: 0.9;
+        .btn:active {
+            transform: scale(0.98);
         }
 
-        .btn:disabled {
-            background-color: #334155;
-            color: var(--text-secondary);
-            cursor: not-allowed;
+        .btn-success {
+            background: var(--success);
         }
 
-        .log-box {
-            background-color: #050505;
+        .terminal {
+            background: #000;
             border-radius: 8px;
             padding: 10px;
             font-family: monospace;
-            font-size: 0.75rem;
-            color: #38bdf8;
-            height: 100px;
+            font-size: 12px;
+            color: #4ade80;
+            min-height: 100px;
+            max-height: 150px;
             overflow-y: auto;
-            direction: ltr;
+            border: 1px solid var(--border);
             text-align: left;
+            direction: ltr;
         }
 
-        .rule-item {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
+        .terminal-log {
+            margin-bottom: 4px;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .error-text {
+            color: #f87171;
+        }
+
+        .warning-text {
+            color: #fbbf24;
+        }
+
+        .flow-steps {
             display: flex;
-            align-items: flex-start;
-            gap: 6px;
-            line-height: 1.4;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            background: var(--border);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .step.active {
+            border-right: 4px solid var(--primary);
+            background: #1e3a8a;
+        }
+
+        .step.done {
+            border-right: 4px solid var(--success);
+        }
+
+        .step.failed {
+            border-right: 4px solid var(--danger);
+        }
+
+        .footer {
+            padding: 12px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            background: #090d16;
         }
     </style>
 </head>
 <body>
 
-    <div class="phone-frame">
-        <div class="phone-header">
-            <h1>محاكي مسار التطبيق</h1>
-            <span class="commit-badge">Commit: 422d63d</span>
-        </div>
+<div class="phone-frame">
+    <div class="status-bar">
+        <span>10:42</span>
+        <span>📱 محاكي 422d63d</span>
+    </div>
 
-        <div class="phone-body">
-            <!-- الشرح والقواعد الجديدة -->
-            <div>
-                <div class="section-title">🛡️ حارس مسار التطبيق</div>
-                <div class="card">
-                    <div class="rule-item">
-                        <span>🔒</span>
-                        <span>القاعدة في ملف واحد: مفيش جملة عن شغل إلا لو أداة في نفس الدورة عملته.</span>
-                    </div>
-                    <div class="rule-item">
-                        <span>⚡</span>
-                        <span>المسار بيبني الأول قبل ما الموديل يتكلم (تخطي تدخل الموديل في الطلب المباشر).</span>
-                    </div>
-                    <div class="rule-item">
-                        <span>⚠️</span>
-                        <span>إذا فشلت الأداة، يتم تسمية الفشل بوضوح.</span>
-                    </div>
-                </div>
-            </div>
+    <div class="header">
+        <h1>إصلاح مسار التطبيق والحارس</h1>
+        <span class="commit-badge">Commit: 422d63d</span>
+    </div>
 
-            <!-- محاكي المسار -->
-            <div>
-                <div class="section-title">⚙️ خطوات التنفيذ الحالية</div>
-                <div class="card" id="pipelineCard">
-                    <div class="pipeline-step" id="step1">
-                        <span>1. طلب التطبيق (مباشر للبناء)</span>
-                        <span id="icon1">⏳</span>
-                    </div>
-                    <div class="pipeline-step" id="step2">
-                        <span>2. دورة Pachat (تفعيل الحارس)</span>
-                        <span id="icon2">⏳</span>
-                    </div>
-                    <div class="pipeline-step" id="step3">
-                        <span>3. تنفيذ الأداة / التحقق من الفشل</span>
-                        <span id="icon3">⏳</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- سجل الأحداث -->
-            <div>
-                <div class="section-title">📜 سجل النظام (Logs)</div>
-                <div class="log-box" id="logBox">
-                    [System] Ready. Waiting for action...
-                </div>
-            </div>
-        </div>
-
-        <div class="controls">
-            <button class="btn" id="runBtn" onclick="startPipeline()">
-                <span>🚀</span> تشغيل مسار التطبيق الجديد
+    <div class="content">
+        <!-- الحالة الأولى: بناء قبل الموديل -->
+        <div class="card">
+            <h3>🏗️ مسار البناء الفوري</h3>
+            <p>السطر اللي بيطلب أبلكيشن بيروح للبناء على طول، مش للموديل يقرر.</p>
+            <button class="btn" id="buildBtn" onclick="runAppFlow()">
+                <span>⚡ تشغيل طلب التطبيق</span>
             </button>
+        </div>
+
+        <!-- الحالة الثانية: حارس الأخطاء والدورة -->
+        <div class="card">
+            <h3>🛡️ حارس دورة Pachat</h3>
+            <p>قاعدة موحدة: مفيش جملة عن شغل إلا لو أداة عملته، والفشل يتسمى بدقة.</p>
+            <div class="flow-steps" id="flowSteps">
+                <div class="step" id="step1">1. إرسال الطلب للبناء مباشرة</div>
+                <div class="step" id="step2">2. تنفيذ الأداة (Pachat Guard)</div>
+                <div class="step" id="step3">3. النتيجة أو تسمية الفشل</div>
+            </div>
+        </div>
+
+        <!-- الشاشة السوداء للتجربة -->
+        <div class="card">
+            <h3>💻 سجل المخرجات الحية</h3>
+            <div class="terminal" id="terminal">
+                <div class="terminal-log">> النظام جاهز لاختبار الكوميت...</div>
+            </div>
         </div>
     </div>
 
-    <script>
-        const logBox = document.getElementById('logBox');
-        const runBtn = document.getElementById('runBtn');
-        const pipelineCard = document.getElementById('pipelineCard');
+    <div class="footer">
+        تم تطبيق التعديلات بنجاح وتعمل القاعدة في ملف واحد
+    </div>
+</div>
+
+<script>
+    function logToTerminal(text, type = '') {
+        const term = document.getElementById('terminal');
+        const div = document.createElement('div');
+        div.className = 'terminal-log ' + type;
+        div.textContent = `> ${text}`;
+        term.appendChild(div);
+        term.scrollTop = term.scrollHeight;
+    }
+
+    function setStepStatus(stepId, status) {
+        const step = document.getElementById(stepId);
+        step.className = 'step ' + status;
+    }
+
+    async function runAppFlow() {
+        const btn = document.getElementById('buildBtn');
+        btn.disabled = true;
         
-        const step1 = document.getElementById('step1');
-        const step2 = document.getElementById('step2');
-        const step3 = document.getElementById('step3');
+        // إعادة تعيين الخطوات
+        setStepStatus('step1', '');
+        setStepStatus('step2', '');
+        setStepStatus('step3', '');
         
-        const icon1 = document.getElementById('icon1');
-        const icon2 = document.getElementById('icon2');
-        const icon3 = document.getElementById('icon3');
+        document.getElementById('terminal').innerHTML = '';
+        logToTerminal('بدء تشغيل المسار...');
 
-        function addLog(message) {
-            const time = new Date().toLocaleTimeString();
-            logBox.innerHTML += `[${time}] ${message}<br>`;
-            logBox.scrollTop = logBox.scrollHeight;
+        // الخطوة الأولى: التوجيه المباشر للبناء
+        await sleep(400);
+        setStepStatus('step1', 'active');
+        logToTerminal('تم توجيه طلب الأبلكيشن للبناء فوراً (تجاوز قرارات الموديل)');
+        
+        await sleep(600);
+        setStepStatus('step1', 'done');
+        setStepStatus('step2', 'active');
+        logToTerminal('فحص دورة Pachat والحارس الموحد...');
+
+        await sleep(700);
+        
+        // محاكاة نجاح أو فشل بـ 80% نجاح
+        const isSuccess = Math.random() > 0.2;
+
+        if (isSuccess) {
+            setStepStatus('step2', 'done');
+            setStepStatus('step3', 'done');
+            logToTerminal('الأداة قامت بالشغل المطلوب بنجاح تام.', '');
+            logToTerminal('BUILD SUCCESSFUL 🚀', 'warning-text');
+        } else {
+            setStepStatus('step2', 'failed');
+            setStepStatus('step3', 'failed');
+            logToTerminal('فشلت الأداة في إتمام الشغل.', 'error-text');
+            logToTerminal('خطأ مسمى: ToolExecutionFailedException ❌', 'error-text');
         }
 
-        async function resetPipeline() {
-            [step1, step2, step3].forEach(s => s.className = "pipeline-step");
-            [icon1, icon2, icon3].forEach(i => i.textContent = "⏳");
-            pipelineCard.classList.remove('active');
-        }
+        btn.disabled = false;
+    }
 
-        async function startPipeline() {
-            runBtn.disabled = true;
-            await resetPipeline();
-            pipelineCard.classList.add('active');
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(ms, ms));
+    }
+</script>
 
-            // الخطوة الأولى: البناء قبل الموديل
-            addLog("-> مسار التطبيق يرسل الطلب للبناء مباشرة (تخطي كلام الموديل)");
-            step1.classList.add('running');
-            icon1.textContent = "🔄";
-            await new Promise(r => setTimeout(r, 1000));
-            
-            step1.classList.remove('running');
-            step1.classList.add('success');
-            icon1.textContent = "✅";
-            addLog("<- تم البناء الأولي بنجاح عبر المسار المباشر.");
-
-            // الخطوة الثانية: دورة Pachat والحارس
-            addLog("-> تفعيل دورة Pachat والقاعدة الموحدة للحارس");
-            step2.classList.add('running');
-            icon2.textContent = "🔄";
-            await new Promise(r => setTimeout(r, 1200));
-
-            step2.classList.remove('running');
-            step2.classList.add('success');
-            icon2.textContent = "✅";
-            addLog("<- تم التحقق من القاعدة: لا ش شغل إلا بأداة معتمدة.");
-
-            // الخطوة الثالثة: الأداة والفشل المسَمَّى
-            addLog("-> تنفيذ الأداة ومراقبة حالة الفشل...");
-            step3.classList.add('running');
-            icon3.textContent = "🔄";
-            await new Promise(r => setTimeout(r, 1200));
-
-            // محاكاة نجاح الأداة بناءً على الكوميت
-            step3.classList.remove('running');
-            step3.classList.add('success');
-            icon3.textContent = "✅";
-            addLog("<- تمت العملية بنجاح وتسمية أي فشل محتمل بدقة.");
-
-            addLog("[System] Pipeline execution completed safely via Commit 422d63d rules.");
-            runBtn.disabled = false;
-            pipelineCard.classList.remove('active');
-        }
-    </script>
 </body>
 </html>

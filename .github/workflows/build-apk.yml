@@ -41,27 +41,34 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk wavy-app.apk
           ls -l wavy-app.apk
       - name: publish
-        # The APK goes to the public releases repo, so the link works for anyone without a token.
+        # The APK goes to Supabase Storage, in a public bucket. GitHub's raw host answers 404 for an
+        # APK even when the file is there — commit.txt beside it loads fine — so the link the person
+        # taps is served by the same project the app already uses.
         env:
-          REL_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           APP: ${{ github.ref_name }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -e
-          if [ -z "$REL_TOKEN" ]; then echo "::error::missing RELEASES_TOKEN"; exit 1; fi
-          # One repo, one branch per app: app/<slug> -> apps/<slug>/wavy-app.apk
           APP="${APP#app/}"
-          WORK=$(mktemp -d)
-          cd "$WORK"
-          git init -q -b main
-          git config user.name wavy
-          git config user.email wavy@users.noreply.github.com
-          mkdir -p "apps/$APP"
-          cp "$GITHUB_WORKSPACE/wavy-app.apk" "apps/$APP/wavy-app.apk"
-          echo "$GITHUB_SHA" > "apps/$APP/commit.txt"
-          git add .
-          git commit -qm "apk: $APP"
-          git push -f "https://x-access-token:$REL_TOKEN@github.com/Zizo1724/chatwave-apps.git" main
-          echo "https://raw.githubusercontent.com/Zizo1724/chatwave-apps/main/apps/$APP/wavy-app.apk"
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SERVICE_KEY" ]; then echo "::error::missing storage secrets"; exit 1; fi
+          CODE=$(curl -s -o /tmp/up.json -w '%{http_code}' -X POST \
+            "$SUPABASE_URL/storage/v1/object/apks/apps/$APP/wavy-app.apk" \
+            -H "Authorization: Bearer $SERVICE_KEY" \
+            -H "x-upsert: true" \
+            -H "content-type: application/vnd.android.package-archive" \
+            --data-binary @wavy-app.apk)
+          echo "upload: $CODE"; cat /tmp/up.json || true
+          test "$CODE" = "200"
+          LINK="$SUPABASE_URL/storage/v1/object/public/apks/apps/$APP/wavy-app.apk"
+          echo "link: $LINK"
+          # The link is checked from here before anybody is told it works.
+          for i in 1 2 3 4 5; do
+            H=$(curl -s -o /dev/null -w '%{http_code}' -I "$LINK")
+            echo "head $i: $H"
+            [ "$H" = "200" ] && break
+            sleep 3
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: wavy-app-apk

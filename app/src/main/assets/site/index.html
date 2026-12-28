@@ -1,11 +1,480 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تطبيق الأندرويد</title>
-<style>
-body { font-family: Tahoma, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; text-align: right; }
-.card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
-h3 { color: #333; margin-top: 0; }
-p { color
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحليل حزمة APK - تقرير الفحص</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-yellow: #eab308;
+            --accent-blue: #3b82f6;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            padding-bottom: 70px;
+        }
+
+        .header {
+            background-color: var(--card-bg);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 16px;
+            display: flex;
+            flex-direction: flex-column;
+            gap: 16px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Timeline Styles */
+        .timeline {
+            position: relative;
+            padding-right: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            right: -20px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--border-color);
+        }
+
+        .timeline-item.error .timeline-dot {
+            background-color: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+        }
+
+        .timeline-item.success .timeline-dot {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .timeline-content {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .timeline-status {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Metrics Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-box {
+            background: rgba(15, 23, 42, 0.4);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .metric-val {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-top: 4px;
+        }
+
+        .metric-lbl {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Inspection List */
+        .inspect-list {
+            list-style: none;
+        }
+
+        .inspect-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+        }
+
+        .inspect-item:last-child {
+            border-bottom: none;
+        }
+
+        .inspect-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .tag-danger { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+        .tag-success { background: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+
+        /* Report Text Area */
+        .report-box {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-right: 3px solid var(--accent-yellow);
+            padding: 12px;
+            border-radius: 4px 8px 8px 4px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .report-box p {
+            margin-bottom: 8px;
+        }
+        
+        .report-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 20;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 33%;
+        }
+
+        .nav-item.active {
+            color: var(--accent-blue);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .alert-banner {
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid var(--accent-yellow);
+            color: var(--accent-yellow);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📱 فاحص APK المستقل</h1>
+            <span class="status-badge">فشل الاختبار</span>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="content">
+
+            <!-- TAB 1: OVERVIEW -->
+            <div id="tab-overview" class="tab-content active">
+                
+                <div class="alert-banner">
+                    <span style="font-size: 1.2rem;">⚠️</span>
+                    <div>
+                        <strong>النتيجة ليست نجاحاً:</strong> تم العثور على الملف ولكن المحتوى لا يطابق المواصفات المطلوبة (لعبة الثعبان مفقودة).
+                    </div>
+                </div>
+
+                <!-- Timeline Card -->
+                <div class="card">
+                    <div class="card-title">⏱️ الاستجابة والتأخير</div>
+                    <div class="timeline">
+                        <div class="timeline-item error">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-time">أول 30 ثانية</span>
+                                <div class="timeline-status" style="color: var(--accent-red);">HTTP 400 Object not found</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">الملف بيتأخر في الظهور على السيرفر</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item success">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-time">بعد 30 ثانية</span>
+                                <div class="timeline-status" style="color: var(--accent-green);">HTTP 200 OK</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">تم تحميل الحزمة بنجاح</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Package Info Card -->
+                <div class="card">
+                    <div class="card-title">📦 مواصفات الحزمة (APK)</div>
+                    <div class="grid-2">
+                        <div class="metric-box">
+                            <div class="metric-lbl">حجم الملف</div>
+                            <div class="metric-val">9,251</div>
+                            <div class="metric-lbl">بايت</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-lbl">عدد الملفات</div>
+                            <div class="metric-val">5</div>
+                            <div class="metric-lbl">ملفات داخلية</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px;" class="metric-box">
+                        <div class="metric-lbl">حالة التوقيع الرقمي</div>
+                        <div class="metric-val" style="color: var(--accent-green); font-size: 1rem; margin-top: 2px;">
+                            ✓ متوفّر (v2 Signature)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: INSPECTION -->
+            <div id="tab-inspect" class="tab-content">
+                <div class="card">
+                    <div class="card-title">🔍 فحص المكونات البرمجية</div>
+                    <ul class="inspect-list">
+                        <li class="inspect-item">
+                            <div class="inspect-label">
+                                <span>🎨 عنصر Canvas الرسم</span>
+                            </div>
+                            <span class="tag tag-danger">غير موجود</span>
+                        </li>
+                        <li class="inspect-item">
+                            <div class="inspect-label">
+                                <span>⌨️ مستمع الأحداث Keydown</span>
+                            </div>
+                            <span class="tag tag-danger">غير موجود</span>
+                        </li>
+                        <li class="inspect-item">
+                            <div class="inspect-label">
+                                <span>🔄 حلقة الحركة (Game Loop)</span>
+                            </div>
+                            <span class="tag tag-danger">غير موجود</span>
+                        </li>
+                        <li class="inspect-item">
+                            <div class="inspect-label">
+                                <span>📄 عنوان الصفحة الداخلي</span>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--accent-yellow);">"تحديث حالة لعبة الثعبان"</span>
+                        </li>
+                        <li class="inspect-item">
+                            <div class="inspect-label">
+                                <span>🐍 كود اللعبة الفعلي</span>
+                            </div>
+                            <span class="tag tag-danger">مفقود بالكامل</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📊 التقييم البرمجي</div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+                        الحزمة عبارة عن غلاف (Wrapper) يعرض نصاً استاتيكياً فقط، وتفتقر لأي مقومات برمجية خاصة بألعاب الفيديو مثل محرك الرسوميات أو التعامل مع المدخلات.
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: REPORT -->
+            <div id="tab-report" class="tab-content">
+                <div class="card">
+                    <div class="card-title">📝 نص التقرير المستخرج</div>
+                    <div class="report-box">
+                        <p><strong>محتوى الصفحة الداخلي:</strong></p>
+                        <p>"نص الصفحة عبارة عن كلام مستخرج من المشاركة رقم 1038 تم نسخه وإعادة ترتيبة في شكل تقرير:"</p>
+                        <p style="margin-top: 8px; font-style: italic; color: #94a3b8;">
+                            «الجمل والتقرير المنسوخ مأخوذ مباشرة من الإدخال السابق رقم 1038 دون إضافة أي منطق تفاعلي أو عناصر لعبة حقيقية.»
+                        </p>
+                    </div>
+                </div>
+
+                <button onclick="triggerReScan()" style="width: 100%; padding: 12px; background: var(--accent-blue); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                    🔄 إعادة فحص الرابط (1042)
+                </button>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="switchTab('overview', this)">
+                <span class="nav-icon">📊</span>
+                <span>الملخص</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('inspect', this)">
+                <span class="nav-icon">🔍</span>
+                <span>فحص الكود</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('report', this)">
+                <span class="nav-icon">📄</span>
+                <span>التقرير</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        function switchTab(tabId, btn) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Deactivate all buttons
+            const buttons = document.querySelectorAll('.nav-item');
+            buttons.forEach(b => b.classList.remove('active'));
+
+            // Show selected tab & activate button
+            document.getElementById('tab-' + tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function triggerReScan() {
+            alert('جاري إعادة اختبار اللينك من المشاركة 1042...\nالنتيجة الحالية: الملف لا يزال يحتوي على التقرير المنسوخ فقط.');
+        }
+    </script>
+</body>
+</html>

@@ -3,397 +3,298 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق أندرويد مصغر</title>
+    <title>لعبة الثعبان</title>
     <style>
-        :root {
-            --primary: #6200ee;
-            --primary-variant: #3700b3;
-            --secondary: #03dac6;
-            --background: #f5f5f5;
-            --surface: #ffffff;
-            --on-surface: #212121;
-            --gray: #757575;
-            --border: #e0e0e0;
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             font-family: system-ui, -apple-system, sans-serif;
+            touch-action: manipulation;
         }
-
         body {
-            background-color: var(--background);
-            color: var(--on-surface);
+            background-color: #0f172a;
+            color: #f8fafc;
             display: flex;
             flex-direction: column;
-            height: 100vh;
-            max-width: 480px;
-            margin: 0 auto;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            align-items: center;
+            justify-content: space-between;
+            min-height: 100vh;
+            padding: 15px;
+            overflow: hidden;
         }
-
         header {
-            background-color: var(--primary);
-            color: white;
-            padding: 16px;
             text-align: center;
-            font-size: 1.2rem;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            width: 100%;
+            padding: 10px 0;
         }
-
-        .status-bar {
-            background-color: var(--primary-variant);
-            color: #cfbcff;
-            font-size: 0.8rem;
-            padding: 6px 16px;
-            display: flex;
-            justify-content: space-between;
+        h1 {
+            font-size: 1.5rem;
+            color: #38bdf8;
+            margin-bottom: 5px;
         }
-
-        main {
-            flex: 1;
-            padding: 16px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+        .score-board {
+            font-size: 1.1rem;
+            background: #1e293b;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid #334155;
         }
-
-        .card {
-            background-color: var(--surface);
+        .game-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            background: #1e293b;
+            border: 3px solid #334155;
             border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border: 1px solid var(--border);
-        }
-
-        .commit-info {
-            font-family: monospace;
-            background: #eee;
-            padding: 2px 6px;
-            border-radius: 4px;
-            color: #d32f2f;
-        }
-
-        .app-selector {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .app-btn {
-            background: var(--background);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px;
-            text-align: center;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.2s;
-        }
-
-        .app-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        /* Snake Game */
-        #snake-container {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
         }
         canvas {
-            background: #222;
-            border-radius: 8px;
+            display: block;
+            background: #0f172a;
         }
-
-        /* Tasbeeh Counter */
-        #tasbeeh-container {
-            display: none;
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 15px;
-            text-align: center;
+            transition: opacity 0.3s;
         }
-        .counter-display {
-            font-size: 3rem;
-            font-weight: bold;
-            color: var(--primary);
+        .hidden {
+            display: none !important;
         }
-
-        /* Calculator */
-        #calc-container {
-            display: none;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .calc-screen {
-            background: #222;
-            color: #03dac6;
-            font-size: 1.5rem;
-            padding: 10px;
-            border-radius: 6px;
-            text-align: left;
-            direction: ltr;
-            min-height: 45px;
-        }
-        .calc-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-        }
-        .calc-btn {
-            padding: 12px;
-            font-size: 1.1rem;
-            background: #e0e0e0;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        .calc-btn.op {
-            background: var(--secondary);
-            font-weight: bold;
-        }
-
-        .btn {
-            background-color: var(--primary);
+        button {
+            background: #0ea5e9;
             color: white;
             border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
             cursor: pointer;
-            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            transition: background 0.2s, transform 0.1s;
         }
-
-        .btn:active {
-            opacity: 0.8;
+        button:active {
+            transform: scale(0.95);
+            background: #0284c7;
         }
-
-        footer {
-            padding: 12px;
-            background: var(--surface);
-            border-top: 1px solid var(--border);
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 70px);
+            grid-template-rows: repeat(2, 60px);
+            gap: 10px;
+            justify-content: center;
+            padding: 10px 0;
+        }
+        .ctrl-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .ctrl-btn:active {
+            background: #475569;
+        }
+        .btn-up { grid-column: 2; grid-row: 1; }
+        .btn-left { grid-column: 1; grid-row: 2; }
+        .btn-down { grid-column: 2; grid-row: 2; }
+        .btn-right { grid-column: 3; grid-row: 2; }
+        
+        .msg {
+            font-size: 1.2rem;
+            color: #cbd5e1;
             text-align: center;
-            font-size: 0.8rem;
-            color: var(--gray);
         }
     </style>
 </head>
 <body>
 
     <header>
-        <span>📱 محاكي التطبيقات</span>
-        <span id="app-title-header" style="font-size: 0.9rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">الرئيسية</span>
+        <h1>🐍 لعبة الثعبان</h1>
+        <div class="score-board">النقاط: <span id="score">0</span> | الأفضل: <span id="highScore">0</span></div>
     </header>
-    
-    <div class="status-bar">
-        <span>التحديث: <span class="commit-info">53c2695</span></span>
-        <span>الحالة: متصل 200 OK</span>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="320" height="320"></canvas>
+        <div id="startScreen" class="overlay">
+            <div class="msg">جاهز للعب؟</div>
+            <button id="startBtn">ابدأ اللعب</button>
+        </div>
+        <div id="gameOverScreen" class="overlay hidden">
+            <div class="msg" style="color: #ef4444;">انتهت اللعبة! 😢</div>
+            <div class="msg" style="font-size: 1rem;">نقاطك: <span id="finalScore">0</span></div>
+            <button id="restartBtn">العب مرة أخرى</button>
+        </div>
     </div>
 
-    <main>
-        <div class="card">
-            <h3>اختر التطبيق المطلوب:</h3>
-            <div class="app-selector">
-                <div class="app-btn active" onclick="switchApp('home')">🏠 الرئيسية</div>
-                <div class="app-btn" onclick="switchApp('snake')">🐍 الثعبان</div>
-                <div class="app-btn" onclick="switchApp('tasbeeh')">📿 تسبيح</div>
-                <div class="app-btn" onclick="switchApp('calc')">🔢 حاسبة</div>
-            </div>
-        </div>
-
-        <!-- Home / Request View -->
-        <div id="home-container" class="card">
-            <h3 style="margin-bottom: 8px;">محتوى الطلب الحالي:</h3>
-            <p style="line-height: 1.6; color: #444;" id="request-text">
-                التطبيق اتصلح كمان — الكوميت 53c2695. بقى اسم أو مفيش: «لعبة الثعبان»، «عداد تسبيح»، «آلة حاسبة» بتطلع صح، و«نص الطلب نفسه» و«وقواعدها — من غير…» و«هو» بقوا مفيش اسم خالص، والجملة بتيجي من غير اسم بدل اسم غلط. فالحالة دلوقتي: البناء متثبت بملف حقيقي فتحته، واللينك مبيطلعش غير لما يرد 200، والصفحة بتتكتب من الطلب مش من المحادثة، والاسم مبقى مقصوص من جملة. فاضل تجربة واحدة من سطر حقيقي. وأنا ا
-            </p>
-        </div>
-
-        <!-- Snake Game -->
-        <div id="snake-container" class="card">
-            <h3>لعبة الثعبان</h3>
-            <canvas id="snakeCanvas" width="280" height="280"></canvas>
-            <div style="display: flex; gap: 10px;">
-                <button class="btn" onclick="changeDirection('UP')">⬆️</button>
-                <button class="btn" onclick="changeDirection('DOWN')">⬇️</button>
-                <button class="btn" onclick="changeDirection('LEFT')">⬅️</button>
-                <button class="btn" onclick="changeDirection('RIGHT')">➡️</button>
-            </div>
-        </div>
-
-        <!-- Tasbeeh Counter -->
-        <div id="tasbeeh-container" class="card">
-            <h3>عداد التسبيح</h3>
-            <div class="counter-display" id="counterVal">0</div>
-            <button class="btn" onclick="incrementTasbeeh()" style="width: 100%; padding: 15px; font-size: 1.2rem;">اضغط للتسبيح</button>
-            <button class="app-btn" onclick="resetTasbeeh()" style="margin-top: 5px; width: 100%;">تصفير</button>
-        </div>
-
-        <!-- Calculator -->
-        <div id="calc-container" class="card">
-            <h3>آلة حاسبة</h3>
-            <div class="calc-screen" id="calcScreen">0</div>
-            <div class="calc-grid">
-                <button class="calc-btn" onclick="calcAppend('7')">7</button>
-                <button class="calc-btn" onclick="calcAppend('8')">8</button>
-                <button class="calc-btn" onclick="calcAppend('9')">9</button>
-                <button class="calc-btn op" onclick="calcAppend('/')">÷</button>
-                <button class="calc-btn" onclick="calcAppend('4')">4</button>
-                <button class="calc-btn" onclick="calcAppend('5')">5</button>
-                <button class="calc-btn" onclick="calcAppend('6')">6</button>
-                <button class="calc-btn op" onclick="calcAppend('*')">×</button>
-                <button class="calc-btn" onclick="calcAppend('1')">1</button>
-                <button class="calc-btn" onclick="calcAppend('2')">2</button>
-                <button class="calc-btn" onclick="calcAppend('3')">3</button>
-                <button class="calc-btn op" onclick="calcAppend('-')">-</button>
-                <button class="calc-btn" onclick="calcAppend('0')">0</button>
-                <button class="calc-btn" onclick="calcClear()">C</button>
-                <button class="calc-btn op" onclick="calcCalculate()">=</button>
-                <button class="calc-btn op" onclick="calcAppend('+')">+</button>
-            </div>
-        </div>
-
-    </main>
-
-    <footer>
-        جاهز للتشغيل الفوري بدون مكتبات خارجية
-    </footer>
+    <div class="controls">
+        <button class="ctrl-btn btn-up" id="upBtn">⬆️</button>
+        <button class="ctrl-btn btn-left" id="leftBtn">⬅️</button>
+        <button class="ctrl-btn btn-down" id="downBtn">⬇️</button>
+        <button class="ctrl-btn btn-right" id="rightBtn">➡️</button>
+    </div>
 
     <script>
-        function switchApp(appName) {
-            // Hide all
-            document.getElementById('home-container').style.display = 'none';
-            document.getElementById('snake-container').style.display = 'none';
-            document.getElementById('tasbeeh-container').style.display = 'none';
-            document.getElementById('calc-container').style.display = 'none';
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('highScore');
+        const finalScoreEl = document.getElementById('finalScore');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
 
-            // Deactivate buttons
-            document.querySelectorAll('.app-btn').forEach(b => b.classList.remove('active'));
-            event.target.classList.add('active');
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
 
-            let title = "الرئيسية";
-            if(appName === 'home') {
-                document.getElementById('home-container').style.display = 'block';
-                title = "الرئيسية";
-            } else if(appName === 'snake') {
-                document.getElementById('snake-container').style.display = 'flex';
-                title = "لعبة الثعبان";
-                initSnake();
-            } else if(appName === 'tasbeeh') {
-                document.getElementById('tasbeeh-container').style.display = 'flex';
-                title = "عداد تسبيح";
-            } else if(appName === 'calc') {
-                document.getElementById('calc-container').style.display = 'flex';
-                title = "آلة حاسبة";
-            }
-            document.getElementById('app-title-header').innerText = title;
+        let snake = [];
+        let food = {x: 0, y: 0};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        let highScore = 0;
+        let gameInterval = null;
+        let changingDirection = false;
+
+        function resetGame() {
+            snake = [
+                {x: 8, y: 10},
+                {x: 7, y: 10},
+                {x: 6, y: 10}
+            ];
+            dx = 1;
+            dy = 0;
+            score = 0;
+            scoreEl.textContent = score;
+            createFood();
         }
 
-        // Tasbeeh Logic
-        let count = 0;
-        function incrementTasbeeh() {
-            count++;
-            document.getElementById('counterVal').innerText = count;
-        }
-        function resetTasbeeh() {
-            count = 0;
-            document.getElementById('counterVal').innerText = count;
-        }
-
-        // Calculator Logic
-        let calcVal = "";
-        function calcAppend(val) {
-            if(calcVal === "خطأ") calcVal = "";
-            calcVal += val;
-            document.getElementById('calcScreen').innerText = calcVal || "0";
-        }
-        function calcClear() {
-            calcVal = "";
-            document.getElementById('calcScreen').innerText = "0";
-        }
-        function calcCalculate() {
-            try {
-                let res = eval(calcVal.replace('×', '*').replace('÷', '/'));
-                document.getElementById('calcScreen').innerText = res;
-                calcVal = res.toString();
-            } catch(e) {
-                document.getElementById('calcScreen').innerText = "خطأ";
-                calcVal = "";
-            }
+        function createFood() {
+            food.x = Math.floor(Math.random() * tileCount);
+            food.y = Math.floor(Math.random() * tileCount);
+            snake.forEach(part => {
+                if (part.x === food.x && part.y === food.y) {
+                    createFood();
+                }
+            });
         }
 
-        // Snake Logic
-        let snakeCanvas = document.getElementById("snakeCanvas");
-        let ctx = snakeCanvas.getContext("2d");
-        let snake = [{x: 10, y: 10}];
-        let food = {x: 5, y: 5};
-        let dx = 1, dy = 0;
-        let snakeInterval = null;
-
-        function initSnake() {
-            if(snakeInterval) clearInterval(snakeInterval);
-            snake = [{x: 10, y: 10}];
-            dx = 1; dy = 0;
-            spawnFood();
-            snakeInterval = setInterval(drawSnake, 150);
-        }
-
-        function spawnFood() {
-            food = {
-                x: Math.floor(Math.random() * 28),
-                y: Math.floor(Math.random() * 28)
-            };
-        }
-
-        function changeDirection(dir) {
-            if(dir === 'UP' && dy === 0) { dx = 0; dy = -1; }
-            if(dir === 'DOWN' && dy === 0) { dx = 0; dy = 1; }
-            if(dir === 'LEFT' && dx === 0) { dx = -1; dy = 0; }
-            if(dir === 'RIGHT' && dx === 0) { dx = 1; dy = 0; }
-        }
-
-        function drawSnake() {
-            ctx.fillStyle = "#222";
-            ctx.fillRect(0, 0, 280, 280);
-
-            // Draw Food
-            ctx.fillStyle = "#ff5722";
-            ctx.fillRect(food.x * 10, food.y * 10, 10, 10);
-
-            // Move Snake
-            let head = {x: snake[0].x + dx, y: snake[0].y + dy};
-
-            // Wall collision
-            if(head.x < 0 || head.x >= 28 || head.y < 0 || head.y >= 28) {
-                initSnake();
+        function main() {
+            if (hasGameEnded()) {
+                clearInterval(gameInterval);
+                finalScoreEl.textContent = score;
+                gameOverScreen.classList.remove('hidden');
                 return;
             }
 
+            changingDirection = false;
+            clearCanvas();
+            drawFood();
+            moveSnake();
+            drawSnake();
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawSnake() {
+            snake.forEach((part, index) => {
+                ctx.fillStyle = index === 0 ? '#38bdf8' : '#0ea5e9';
+                ctx.fillRect(part.x * gridSize, part.y * gridSize, gridSize - 2, gridSize - 2);
+            });
+        }
+
+        function moveSnake() {
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
             snake.unshift(head);
 
-            // Eat Food
-            if(head.x === food.x && head.y === food.y) {
-                spawnFood();
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreEl.textContent = score;
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreEl.textContent = highScore;
+                }
+                createFood();
             } else {
                 snake.pop();
             }
-
-            // Draw Snake
-            ctx.fillStyle = "#03dac6";
-            snake.forEach(part => {
-                ctx.fillRect(part.x * 10, part.y * 10, 9, 9);
-            });
         }
+
+        function hasGameEnded() {
+            const head = snake[0];
+            
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                return true;
+            }
+
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function drawFood() {
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
+        }
+
+        function changeDirection(event) {
+            if (changingDirection) return;
+
+            const keyPressed = event.keyCode;
+            const goingUp = dy === -1;
+            const goingDown = dy === 1;
+            const goingRight = dx === 1;
+            const goingLeft = dx === -1;
+
+            if (keyPressed === 37 && !goingRight) { dx = -1; dy = 0; changingDirection = true; }
+            if (keyPressed === 38 && !goingDown) { dx = 0; dy = -1; changingDirection = true; }
+            if (keyPressed === 39 && !goingLeft) { dx = 1; dy = 0; changingDirection = true; }
+            if (keyPressed === 40 && !goingUp) { dx = 0; dy = 1; changingDirection = true; }
+        }
+
+        // تحكم الأزرار
+        document.getElementById('upBtn').addEventListener('click', () => { if (dy === 0) { dx = 0; dy = -1; changingDirection = true; } });
+        document.getElementById('downBtn').addEventListener('click', () => { if (dy === 0) { dx = 0; dy = 1; changingDirection = true; } });
+        document.getElementById('leftBtn').addEventListener('click', () => { if (dx === 0) { dx = -1; dy = 0; changingDirection = true; } });
+        document.getElementById('rightBtn').addEventListener('click', () => { if (dx === 0) { dx = 1; dy = 0; changingDirection = true; } });
+
+        document.addEventListener('keydown', changeDirection);
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            resetGame();
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(main, 120);
+        }
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
     </script>
 </body>
 </html>

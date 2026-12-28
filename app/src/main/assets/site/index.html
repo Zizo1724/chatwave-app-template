@@ -14,14 +14,13 @@
             margin: 0;
             padding: 0;
             background-color: #1a1a1a;
+            font-family: Tahoma, sans-serif;
             color: #ffffff;
-            font-family: Tahoma, Arial, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
             height: 100vh;
-            height: 100dvh;
             overflow: hidden;
         }
         header {
@@ -31,202 +30,179 @@
         }
         h1 {
             margin: 0 0 5px 0;
-            font-size: 1.5rem;
+            font-size: 22px;
             color: #4CAF50;
         }
         .score-board {
-            font-size: 1.1rem;
-            background: #2a2a2a;
+            font-size: 18px;
+            background: #2c2c2c;
             padding: 5px 15px;
             border-radius: 20px;
             display: inline-block;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
         }
         .game-container {
             position: relative;
-            width: 90vw;
-            max-width: 360px;
-            height: 90vw;
-            max-height: 360px;
-            border: 4px solid #333;
-            border-radius: 12px;
+            width: 320px;
+            height: 320px;
             background-color: #111;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            overflow: hidden;
+            border: 4px solid #4CAF50;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
         canvas {
             display: block;
-            width: 100%;
-            height: 100%;
+            background-color: #222;
         }
-        .overlay {
+        .game-over-screen {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.85);
+            background: rgba(0, 0, 0, 0.85);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            padding: 20px;
-            transition: opacity 0.3s;
+            display: none;
         }
-        .overlay.hidden {
-            opacity: 0;
-            pointer-events: none;
+        .game-over-screen h2 {
+            color: #ff5252;
+            margin: 0 0 10px 0;
+            font-size: 28px;
+        }
+        .game-over-screen p {
+            margin: 0 0 20px 0;
+            font-size: 18px;
         }
         .btn {
             background-color: #4CAF50;
             color: white;
             border: none;
-            padding: 12px 30px;
-            font-size: 1.2rem;
+            padding: 10px 25px;
+            font-size: 18px;
             border-radius: 25px;
             cursor: pointer;
-            margin-top: 15px;
-            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
-            font-family: inherit;
-            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
         .btn:active {
             transform: scale(0.95);
         }
         .controls {
-            width: 100%;
-            max-width: 360px;
-            padding: 15px;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, 70px);
+            grid-template-rows: repeat(2, 60px);
             gap: 10px;
-            justify-items: center;
-            margin-bottom: 10px;
+            padding: 15px;
+            justify-content: center;
+            width: 100%;
+            background: #1a1a1a;
         }
-        .ctrl-btn {
+        .control-btn {
             background-color: #333;
             color: white;
-            border: none;
-            width: 65px;
-            height: 65px;
-            border-radius: 50%;
-            font-size: 1.5rem;
+            border: 2px solid #555;
+            font-size: 24px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
             cursor: pointer;
         }
-        .ctrl-btn:active {
+        .control-btn:active {
             background-color: #4CAF50;
+            border-color: #4CAF50;
         }
-        .ctrl-up { grid-column: 2; }
-        .ctrl-left { grid-column: 1; }
-        .ctrl-down { grid-column: 2; }
-        .ctrl-right { grid-column: 3; }
-        
-        .instructions {
-            font-size: 0.8rem;
-            color: #888;
-            margin-bottom: 5px;
-        }
+        .btn-up { grid-column: 2; grid-row: 1; }
+        .btn-left { grid-column: 1; grid-row: 2; }
+        .btn-down { grid-column: 2; grid-row: 2; }
+        .btn-right { grid-column: 3; grid-row: 2; }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>🐍 لعبة الثعبان</h1>
-        <div class="score-board">النقاط: <span id="score">0</span> | الألعاب المحفوظة: <span id="highScore">0</span></div>
+        <h1>لعبة الثعبان</h1>
+        <div class="score-board">التفاحات المأکولة: <span id="score">0</span></div>
     </header>
 
     <div class="game-container">
-        <canvas id="gameCanvas" width="400" height="400"></canvas>
-        <div id="startScreen" class="overlay">
-            <h2 style="color: #4CAF50; margin-top:0;">مرحباً بك!</h2>
-            <p style="color: #ccc; font-size: 0.9rem;">اجمع التفاح وابقَ بعيداً عن الجدران وذيلك.</p>
-            <button class="btn" onclick="startGame()">ابدأ اللعب</button>
-        </div>
-        <div id="gameOverScreen" class="overlay hidden">
-            <h2 style="color: #f44336; margin-top:0;">انتهت اللعبة!</h2>
-            <p style="font-size: 1.1rem; margin: 10px 0;">نقاطك: <span id="finalScore">0</span></p>
-            <button class="btn" onclick="startGame()">العب مرة أخرى</button>
+        <canvas id="gameCanvas" width="312" height="312"></canvas>
+        <div class="game-over-screen" id="gameOverScreen">
+            <h2>انتهت اللعبة</h2>
+            <p>عدد التفاحات: <span id="finalScore">0</span></p>
+            <button class="btn" onclick="resetGame()">إعادة المحاولة</button>
         </div>
     </div>
 
-    <div class="instructions">استخدم الأزرار بالأسفل أو اسحب بإصبعك على الشاشة</div>
-
     <div class="controls">
-        <button class="ctrl-btn ctrl-up" onclick="changeDirection('UP')">⬆️</button>
-        <button class="ctrl-btn ctrl-left" onclick="changeDirection('LEFT')">⬅️</button>
-        <button class="ctrl-btn ctrl-down" onclick="changeDirection('DOWN')">⬇️</button>
-        <button class="ctrl-btn ctrl-right" onclick="changeDirection('RIGHT')">➡️</button>
+        <button class="control-btn btn-up" id="upBtn">⬆️</button>
+        <button class="control-btn btn-left" id="rightBtn">⬅️</button>
+        <button class="control-btn btn-down" id="downBtn">⬇️</button>
+        <button class="control-btn btn-right" id="leftBtn">➡️</button>
     </div>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const scoreEl = document.getElementById('score');
-        const highScoreEl = document.getElementById('highScore');
-        const startScreen = document.getElementById('startScreen');
-        const gameOverScreen = document.getElementById('gameOverScreen');
         const finalScoreEl = document.getElementById('finalScore');
+        const gameOverScreen = document.getElementById('gameOverScreen');
 
-        const gridSize = 20;
-        const tileCount = canvas.width / gridSize;
+        const gridSize = 12;
+        const tileCount = 26; // 26 * 12 = 312
 
         let snake = [];
         let food = {x: 0, y: 0};
-        let dx = 0;
+        let dx = gridSize;
         let dy = 0;
         let score = 0;
-        let highScore = localStorage.getItem('snakeHighScore') || 0;
-        let gameInterval = null;
+        let gameInterval;
+        let isGameOver = false;
         let changingDirection = false;
 
-        highScoreEl.textContent = highScore;
-
-        function startGame() {
-            startScreen.classList.add('hidden');
-            gameOverScreen.classList.add('hidden');
-            
+        function resetGame() {
             snake = [
-                {x: 10, y: 10},
-                {x: 9, y: 10},
-                {x: 8, y: 10}
+                {x: 12 * gridSize, y: 12 * gridSize},
+                {x: 11 * gridSize, y: 12 * gridSize},
+                {x: 10 * gridSize, y: 12 * gridSize}
             ];
+            dx = gridSize;
+            dy = 0;
             score = 0;
             scoreEl.textContent = score;
-            dx = 1;
-            dy = 0;
-            
+            isGameOver = false;
+            gameOverScreen.style.display = 'none';
             createFood();
-            
-            if (gameInterval) clearInterval(gameInterval);
-            gameInterval = setInterval(gameLoop, 120);
+            clearInterval(gameInterval);
+            gameInterval = setInterval(main, 120);
         }
 
-        function gameLoop() {
+        function main() {
+            if (hasGameEnded()) {
+                isGameOver = true;
+                finalScoreEl.textContent = score;
+                gameOverScreen.style.display = 'flex';
+                clearInterval(gameInterval);
+                return;
+            }
+
             changingDirection = false;
             clearCanvas();
             drawFood();
             moveSnake();
             drawSnake();
-            checkGameOver();
         }
 
         function clearCanvas() {
-            ctx.fillStyle = '#111111';
+            ctx.fillStyle = "#222";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
 
         function drawSnake() {
             snake.forEach((part, index) => {
-                ctx.fillStyle = index === 0 ? '#4CAF50' : '#8BC34A';
-                ctx.strokeStyle = '#111';
-                ctx.lineWidth = 2;
-                ctx.fillRect(part.x * gridSize, part.y * gridSize, gridSize, gridSize);
-                ctx.strokeRect(part.x * gridSize, part.y * gridSize, gridSize, gridSize);
+                ctx.fillStyle = index === 0 ? '#4CAF50' : '#81C784';
+                ctx.fillRect(part.x, part.y, gridSize - 1, gridSize - 1);
             });
         }
 
@@ -234,8 +210,9 @@
             const head = {x: snake[0].x + dx, y: snake[0].y + dy};
             snake.unshift(head);
 
-            if (head.x === food.x && head.y === food.y) {
-                score += 10;
+            const hasEatenFood = snake[0].x === food.x && snake[0].y === food.y;
+            if (hasEatenFood) {
+                score++;
                 scoreEl.textContent = score;
                 createFood();
             } else {
@@ -243,111 +220,81 @@
             }
         }
 
+        function randomGridCoord() {
+            return Math.floor(Math.random() * tileCount) * gridSize;
+        }
+
         function createFood() {
-            food.x = Math.floor(Math.random() * tileCount);
-            food.y = Math.floor(Math.random() * tileCount);
+            food.x = randomGridCoord();
+            food.y = randomGridCoord();
 
             snake.forEach(part => {
-                if (part.x === food.x && part.y === food.y) {
-                    createFood();
-                }
+                const hasEaten = part.x === food.x && part.y === food.y;
+                if (hasEaten) createFood();
             });
         }
 
         function drawFood() {
-            ctx.fillStyle = '#f44336';
+            ctx.fillStyle = '#ff5252';
             ctx.beginPath();
-            let x = food.x * gridSize + gridSize / 2;
-            let y = food.y * gridSize + gridSize / 2;
-            ctx.arc(x, y, gridSize / 2 - 2, 0, Math.PI * 2);
+            let fx = food.x + gridSize / 2;
+            let fy = food.y + gridSize / 2;
+            ctx.arc(fx, fy, gridSize / 2 - 1, 0, 2 * Math.PI);
             ctx.fill();
         }
 
-        function changeDirection(newDir) {
+        function hasGameEnded() {
+            // اصطدام بالجدار
+            const hitLeftWall = snake[0].x < 0;
+            const hitRightWall = snake[0].x >= canvas.width;
+            const hitToptWall = snake[0].y < 0;
+            const hitBottomWall = snake[0].y >= canvas.height;
+
+            if (hitLeftWall || hitRightWall || hitToptWall || hitBottomWall) {
+                return true;
+            }
+
+            // اصطدام بالجسم
+            for (let i = 4; i < snake.length; i++) {
+                if (snake[i].x === snake[0].x && snake[i].y === snake[0].y) return true;
+            }
+            return false;
+        }
+
+        function changeDirection(event) {
             if (changingDirection) return;
 
-            if (newDir === 'UP' && dy === 0) {
-                dx = 0; dy = -1;
-                changingDirection = true;
-            }
-            if (newDir === 'DOWN' && dy === 0) {
-                dx = 0; dy = 1;
-                changingDirection = true;
-            }
-            if (newDir === 'LEFT' && dx === 0) {
-                dx = -1; dy = 0;
-                changingDirection = true;
-            }
-            if (newDir === 'RIGHT' && dx === 0) {
-                dx = 1; dy = 0;
-                changingDirection = true;
-            }
+            const keyPressed = event.keyCode;
+            const goingUp = dy === -gridSize;
+            const goingDown = dy === gridSize;
+            const goingRight = dx === gridSize;
+            const goingLeft = dx === -gridSize;
+
+            if (keyPressed === 37 && !goingRight) { dx = -gridSize; dy = 0; changingDirection = true; }
+            if (keyPressed === 38 && !goingDown) { dx = 0; dy = -gridSize; changingDirection = true; }
+            if (keyPressed === 39 && !goingLeft) { dx = gridSize; dy = 0; changingDirection = true; }
+            if (keyPressed === 40 && !goingUp) { dx = 0; dy = gridSize; changingDirection = true; }
         }
 
-        function checkGameOver() {
-            const head = snake[0];
-
-            let hitWall = head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount;
-            let hitSelf = false;
-
-            for (let i = 1; i < snake.length; i++) {
-                if (head.x === snake[i].x && head.y === snake[i].y) {
-                    hitSelf = true;
-                    break;
-                }
-            }
-
-            if (hitWall || hitSelf) {
-                clearInterval(gameInterval);
-                finalScoreEl.textContent = score;
-                if (score > highScore) {
-                    highScore = score;
-                    localStorage.setItem('snakeHighScore', highScore);
-                    highScoreEl.textContent = highScore;
-                }
-                gameOverScreen.classList.remove('hidden');
-            }
-        }
-
-        // تحكم باللمس (Swipe)
-        let touchStartX = 0;
-        let touchStartY = 0;
-
-        window.addEventListener('touchstart', e => {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-        }, {passive: true});
-
-        window.addEventListener('touchend', e => {
-            if (!touchStartX || !touchStartY) return;
-
-            let touchEndX = e.changedTouches[0].clientX;
-            let touchEndY = e.changedTouches[0].clientY;
-
-            let diffX = touchEndX - touchStartX;
-            let diffY = touchEndY - touchStartY;
-
-            if (Math.abs(diffX) > Math.abs(diffY)) {
-                if (diffX > 30) changeDirection('RIGHT');
-                else if (diffX < -30) changeDirection('LEFT');
-            } else {
-                if (diffY > 30) changeDirection('DOWN');
-                else if (diffY < -30) changeDirection('UP');
-            }
-
-            touchStartX = 0;
-            touchStartY = 0;
-        }, {passive: true});
-
-        // تحكم بلوحة المفاتيح لو وُجدت
-        window.addEventListener('keydown', e => {
-            switch(e.key) {
-                case 'ArrowUp': changeDirection('UP'); break;
-                case 'ArrowDown': changeDirection('DOWN'); break;
-                case 'ArrowLeft': changeDirection('LEFT'); break;
-                case 'ArrowRight': changeDirection('RIGHT'); break;
-            }
+        // أزرار التحكم اللمسية (مع مراعاة اتجاه RTL)
+        document.getElementById('upBtn').addEventListener('click', () => {
+            if (dy === 0 && !isGameOver) { dx = 0; dy = -gridSize; changingDirection = true; }
         });
+        document.getElementById('downBtn').addEventListener('click', () => {
+            if (dy === 0 && !isGameOver) { dx = 0; dy = gridSize; changingDirection = true; }
+        });
+        // في الـ RTL اليمين يروح شمال والشمال يروح يمين
+        document.getElementById('leftBtn').addEventListener('click', () => {
+            if (dx === 0 && !isGameOver) { dx = gridSize; dy = 0; changingDirection = true; }
+        });
+        document.getElementById('rightBtn').addEventListener('click', () => {
+            if (dx === 0 && !isGameOver) { dx = -gridSize; dy = 0; changingDirection = true; }
+        });
+
+        document.addEventListener('keydown', changeDirection);
+
+        // بدء اللعبة لأول مرة
+        resetGame();
     </script>
 </body>
 </html>

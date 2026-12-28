@@ -1,12 +1,99 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فرقعة البلالين</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #87CEEB; font-family: Arial, sans-serif; overflow: hidden; }
+  #score { position: absolute; top: 10px; left: 10px; font-size: 24px; color: white; text-shadow: 2px 2px #000; }
+  #timer { position: absolute; top: 10px; right: 10px; font-size: 24px; color: white; text-shadow: 2px 2px #000; }
+  .balloon { position: absolute; width: 60px; height: 75px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; cursor: pointer; transition: transform 0.1s; }
+  .balloon:active { transform: scale(0.9); }
+  .string { position: absolute; bottom: -15px; left: 27px; width: 2px; height: 15px; background: #555; }
+  .msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 32px; text-align: center; display: none; text-shadow: 2px 2px #000; }
+  button.restart { padding: 12px 24px; font-size: 20px; cursor: pointer; margin-top: 20px; }
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div id="score">النقاط: 0</div>
+<div id="timer">الوقت: 30</div>
+<div id="msg" class="msg">انتهت اللعبة!<br>نقاطك: <span id="finalScore">0</span></div>
+<button class="restart" id="btnRestart" style="display:none;">لعب تاني</button>
+
+<script>
+  const colors = ['#ff4d4d', '#ff9933', '#ffff33', '#66ff66', '#33ccff', '#cc33ff', '#ff33cc'];
+  let score = 0;
+  let timeLeft = 30;
+  let gameActive = true;
+  const scoreEl = document.getElementById('score');
+  const timerEl = document.getElementById('timer');
+  const msgEl = document.getElementById('msg');
+  const finalScoreEl = document.getElementById('finalScore');
+  const btnRestart = document.getElementById('btnRestart');
+
+  function randomColor() { return colors[Math.floor(Math.random() * colors.length)]; }
+  function randomPos(max) { return Math.floor(Math.random() * (max - 60)); }
+
+  function createBalloon() {
+    if (!gameActive) return;
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.background = randomColor();
+    b.style.left = randomPos(window.innerWidth) + 'px';
+    b.style.top = (window.innerHeight + 50) + 'px';
+    b.innerHTML = '<div class="string"></div>';
+    document.body.appendChild(b);
+
+    let bottom = -80;
+    const float = setInterval(() => {
+      if (!gameActive) { clearInterval(float); return; }
+      bottom += 1.5;
+      b.style.bottom = bottom + 'px';
+      if (bottom > window.innerHeight + 80) {
+        clearInterval(float);
+        b.remove();
+        createBalloon();
+      }
+    }, 20);
+
+    b.onclick = () => {
+      clearInterval(float);
+      score += 10;
+      scoreEl.textContent = 'النقاط: ' + score;
+      b.remove();
+      createBalloon();
+    };
+  }
+
+  function startGame() {
+    score = 0;
+    timeLeft = 30;
+    gameActive = true;
+    scoreEl.textContent = 'النقاط: 0';
+    timerEl.textContent = 'الوقت: 30';
+    msgEl.style.display = 'none';
+    btnRestart.style.display = 'none';
+    document.querySelectorAll('.balloon').forEach(b => b.remove());
+    createBalloon();
+    const timer = setInterval(() => {
+      if (!gameActive) { clearInterval(timer); return; }
+      timeLeft--;
+      timerEl.textContent = 'الوقت: ' + timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  function endGame() {
+    gameActive = false;
+    finalScoreEl.textContent = score;
+    msgEl.style.display = 'block';
+    btnRestart.style.display = 'block';
+  }
+
+  btnRestart.onclick = startGame;
+  startGame();
+</script>
+</body>
+</html>

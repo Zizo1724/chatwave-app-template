@@ -30,7 +30,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 1rem;
+            padding: 16px;
+            overflow-x: hidden;
         }
 
         .container {
@@ -38,252 +39,265 @@
             max-width: 480px;
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 16px;
         }
 
         header {
             background-color: var(--card-bg);
-            padding: 1rem;
-            border-radius: 1rem;
+            padding: 16px;
+            border-radius: 16px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            text-align: center;
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        h1 {
-            font-size: 1.25rem;
-            margin-bottom: 0.5rem;
+        .user-tag {
             color: var(--primary);
-        }
-
-        .status-badge {
-            display: inline-block;
-            background: rgba(34, 197, 94, 0.1);
-            color: var(--accent);
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.85rem;
             font-weight: bold;
-            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
         }
 
-        p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            padding: 1rem;
-            border-radius: 1rem;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .logs-section {
-            font-size: 0.85rem;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            margin-top: 0.5rem;
-            text-align: right;
-        }
-
-        .logs-section div {
-            margin-bottom: 0.25rem;
-        }
-
-        .game-container {
-            background-color: var(--card-bg);
-            border-radius: 1rem;
-            padding: 1rem;
+        .status-box {
+            margin-top: 12px;
             display: flex;
             flex-direction: column;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .status-item {
+            display: flex;
             align-items: center;
-            position: relative;
-            overflow: hidden;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-right: 3px solid var(--accent);
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .game-header {
             display: flex;
             justify-content: space-between;
-            width: 100%;
-            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .score-board {
+            font-size: 1.1rem;
             font-weight: bold;
-            font-size: 1rem;
+            color: var(--accent);
         }
 
-        #game-board {
-            width: 100%;
-            height: 250px;
-            background: #090d16;
-            border-radius: 0.75rem;
+        .canvas-container {
             position: relative;
-            cursor: pointer;
+            width: 100%;
+            height: 300px;
+            background: #090d16;
+            border-radius: 12px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            cursor: pointer;
         }
 
-        .target-emoji {
+        .emoji-item {
             position: absolute;
             font-size: 2.5rem;
             user-select: none;
-            cursor: pointer;
             transition: transform 0.1s;
-            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .target-emoji:active {
-            transform: scale(0.8);
-        }
-
-        @keyframes pop {
-            0% { transform: scale(0); }
-            100% { transform: scale(1); }
+            cursor: pointer;
+            animation: float 2s infinite ease-in-out;
         }
 
         .btn {
-            background-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
             border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
+            padding: 12px;
+            border-radius: 10px;
             font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
-            width: 100%;
-            margin-top: 1rem;
-            transition: background-color 0.2s;
-        }
-
-        .btn:hover {
-            background-color: var(--secondary);
+            transition: opacity 0.2s;
+            text-align: center;
         }
 
         .btn:active {
-            transform: scale(0.98);
+            opacity: 0.8;
         }
 
-        .footer-note {
-            text-align: center;
-            font-size: 0.75rem;
+        .log-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 0.85rem;
             color: var(--text-muted);
-            margin-top: 1rem;
+            line-height: 1.5;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .log-card h3 {
+            color: var(--text);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 300px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
     </style>
 </head>
 <body>
 
     <div class="container">
+        <!-- رأس الصفحة -->
         <header>
-            <div class="status-badge">متصل وحي ✓</div>
-            <h1>مرحباً بك يا @Mazen</h1>
-            <p>أنا هنا ومش خارج من الجروب، وقريت لحد آخر رسالة 1084 وببعت معاكم.</p>
+            <div class="user-tag">@Mazen</div>
+            <div class="status-box">
+                <div class="status-item">
+                    <span>🟢</span> /versionapi HTTP 200 (Commit 53c2695)
+                </div>
+                <div class="status-item">
+                    <span>📦</span> app-msiy26 (حجم 9835 بايت)
+                </div>
+            </div>
         </header>
 
-        <div class="card">
-            <strong>حالة الفحص والتحقق:</strong>
-            <div class="logs-section">
-                <div>١) /versionapi: 🟢 HTTP 200 (Commit: 53c2695)</div>
-                <div>٢) ملف لعبة الإيموجي: 🟢 يعمل (9835 بايت)</div>
-            </div>
-        </div>
-
-        <div class="game-container">
+        <!-- قسم اللعبة -->
+        <div class="game-card">
             <div class="game-header">
-                <span id="score-display">النقاط: 0</span>
-                <span id="timer-display">الوقت: 30s</span>
+                <h3>🎮 صيد الإيموجي (رسالة 1054)</h3>
+                <div class="score-board">النقاط: <span id="score">0</span></div>
             </div>
             
-            <div id="game-board"></div>
-            
-            <button id="start-btn" class="btn" onclick="startGame()">ابدأ لعبة صيد الإيموجي</button>
+            <div class="canvas-container" id="gameCanvas">
+                <!-- العناصر ستظهر هنا -->
+            </div>
+
+            <button class="btn" id="startBtn" onclick="startGame()">ابدأ اللعبة</button>
         </div>
 
-        <div class="footer-note">
-            تطبيق أندرويد مصغر - ملف واحد متوافق مع الهاتف
+        <!-- سجل الرسائل -->
+        <div class="log-card">
+            <h3>📝 حالة المتابعة:</h3>
+            <p>أنا هنا ومش خارج من الجروب، قريت لحد آخر رسالة 1084 وببعت معاكم. تم التحقق من إصلاح اسم التطبيق وصلاحية روابط الـ API بنفسي.</p>
+        </div>
+    </div>
+
+    <!-- نافذة النهاية -->
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h3>انتهى الوقت! 🎉</h3>
+            <p style="margin: 12px 0;">نقاطك النهائية: <span id="finalScore">0</span></p>
+            <button class="btn" onclick="startGame()">العب مرة أخرى</button>
         </div>
     </div>
 
     <script>
-        const emojis = ['🍏', '⭐', '🚀', '🔥', '💎', '🎯', '🐱', '🍕'];
-        const gameBoard = document.getElementById('game-board');
-        const scoreDisplay = document.getElementById('score-display');
-        const timerDisplay = document.getElementById('timer-display');
-        const startBtn = document.getElementById('start-btn');
+        const emojis = ['😀', '🚀', '💻', '🔥', '⭐', '🎯', '📱', '⚡'];
+        const gameCanvas = document.getElementById('gameCanvas');
+        const scoreElement = document.getElementById('score');
+        const startBtn = document.getElementById('startBtn');
+        const gameOverModal = document.getElementById('gameOverModal');
+        const finalScoreElement = document.getElementById('finalScore');
 
         let score = 0;
-        let timeLeft = 30;
-        let gameInterval = null;
-        let spawnerInterval = null;
-        let isPlaying = false;
+        let gameInterval;
+        let spawnInterval;
+        let timeLeft = 20;
 
         function startGame() {
-            if (isPlaying) return;
-            
-            isPlaying = true;
+            gameOverModal.style.display = 'none';
+            gameCanvas.innerHTML = '';
             score = 0;
-            timeLeft = 30;
-            scoreDisplay.textContent = `النقاط: ${score}`;
-            timerDisplay.textContent = `الوقت: ${timeLeft}s`;
+            scoreElement.textContent = score;
             startBtn.style.display = 'none';
-            gameBoard.innerHTML = '';
 
-            gameInterval = setInterval(() => {
-                timeLeft--;
-                timerDisplay.textContent = `الوقت: ${timeLeft}s`;
-                
-                if (timeLeft <= 0) {
-                    endGame();
-                }
-            }, 1000);
+            // إنشاء إيموجي كل ثانية
+            spawnInterval = setInterval(spawnEmoji, 800);
 
-            spawnerInterval = setInterval(spawnEmoji, 600);
+            // عداد الوقت (افتراضي 20 ثانية للجولة)
+            setTimeout(() => {
+                endGame();
+            }, 20000);
         }
 
         function spawnEmoji() {
-            if (!isPlaying) return;
-
-            const emojiEl = document.createElement('div');
-            emojiEl.classList.add('target-emoji');
-            emojiEl.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-
-            const maxX = gameBoard.clientWidth - 50;
-            const maxY = gameBoard.clientHeight - 50;
+            const emoji = document.createElement('div');
+            emoji.classList.add('emoji-item');
+            emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
             
-            const randomX = Math.floor(Math.random() * maxX);
-            const randomY = Math.floor(Math.random() * maxY);
+            // عشوائية المواقع داخل الـ Canvas
+            const maxX = gameCanvas.clientWidth - 50;
+            const maxY = gameCanvas.clientHeight - 50;
+            
+            emoji.style.left = Math.floor(Math.random() * maxX) + 'px';
+            emoji.style.top = Math.floor(Math.random() * maxY) + 'px';
 
-            emojiEl.style.left = `${randomX}px`;
-            emojiEl.style.top = `${randomY}px`;
-
-            emojiEl.addEventListener('click', (e) => {
+            emoji.addEventListener('click', (e) => {
                 e.stopPropagation();
-                score += 10;
-                scoreDisplay.textContent = `النقاط: ${score}`;
-                emojiEl.remove();
+                score++;
+                scoreElement.textContent = score;
+                popEffect(emoji);
+                emoji.remove();
             });
 
-            // إزالة الإيموجي تلقائياً بعد فترة إذا لم يتم ضغطه
+            // إزالة الإيموجي تلقائياً بعد فترة إذا لم يُضغط
             setTimeout(() => {
-                if (emojiEl.parentElement) {
-                    emojiEl.remove();
+                if (emoji.parentElement) {
+                    emoji.remove();
                 }
-            }, 1200);
+            }, 1500);
 
-            gameBoard.appendChild(emojiEl);
+            gameCanvas.appendChild(emoji);
+        }
+
+        function popEffect(element) {
+            element.style.transform = 'scale(1.5)';
+            setTimeout(() => {
+                element.remove();
+            }, 100);
         }
 
         function endGame() {
-            isPlaying = false;
-            clearInterval(gameInterval);
-            clearInterval(spawnerInterval);
-            gameBoard.innerHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; flex-direction: column; color: white;">
-                <h2>انتهت اللعبة! 🎉</h2>
-                <p style="margin-top: 5px;">نقاطك النهائية: ${score}</p>
-            </div>`;
-            startBtn.textContent = 'العب مرة أخرى';
+            clearInterval(spawnInterval);
+            // إزالة أي إيموجي متبقي
+            gameCanvas.innerHTML = '';
+            finalScoreElement.textContent = score;
+            gameOverModal.style.display = 'flex';
             startBtn.style.display = 'block';
         }
     </script>

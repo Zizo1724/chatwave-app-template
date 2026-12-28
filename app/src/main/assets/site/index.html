@@ -9,90 +9,107 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
         }
 
         body {
-            background-color: #f0f2f5;
+            background-color: #0f172a;
+            color: #f8fafc;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 380px;
+            background-color: #1e293b;
+            border-radius: 36px;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
             overflow: hidden;
+            border: 4px solid #334155;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            background-color: #0f172a;
+            color: #94a3b8;
+            padding: 8px 20px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header {
+            background-color: #1e293b;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .calculator {
-            background-color: #ffffff;
-            width: 100%;
-            max-width: 380px;
-            height: 100%;
-            max-height: 700px;
-            border-radius: 0;
+            padding: 20px;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            gap: 15px;
         }
 
-        @media (min-width: 400px) {
-            .calculator {
-                border-radius: 24px;
-                height: 90vh;
-            }
-        }
-
-        .display-container {
-            flex: 1;
-            background-color: #1e1e24;
-            color: #ffffff;
+        .display {
+            background-color: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+            direction: ltr;
+            min-height: 100px;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
-            padding: 24px;
-            border-top-left-radius: inherit;
-            border-top-right-radius: inherit;
             word-break: break-all;
             word-wrap: break-word;
         }
 
         .previous-operand {
-            color: #8b8b93;
-            font-size: 1.2rem;
-            min-height: 1.5rem;
-            text-align: left;
-            direction: ltr;
+            color: #64748b;
+            font-size: 16px;
+            min-height: 24px;
         }
 
         .current-operand {
-            color: #ffffff;
-            font-size: 2.8rem;
-            font-weight: 500;
-            min-height: 3.5rem;
-            text-align: left;
-            direction: ltr;
+            color: #f8fafc;
+            font-size: 36px;
+            font-weight: bold;
         }
 
         .buttons-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 12px;
-            padding: 20px;
-            background-color: #ffffff;
-            border-bottom-left-radius: inherit;
-            border-bottom-right-radius: inherit;
         }
 
         button {
-            cursor: pointer;
-            font-size: 1.4rem;
+            background-color: #334155;
+            color: #f8fafc;
             border: none;
-            border-radius: 16px;
-            background-color: #f7f7f9;
-            color: #202124;
-            height: 65px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            border-radius: 14px;
+            font-size: 20px;
+            height: 60px;
+            cursor: pointer;
             transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             user-select: none;
         }
 
@@ -100,107 +117,128 @@
             transform: scale(0.95);
         }
 
-        button.action {
-            background-color: #e8f0fe;
-            color: #1a73e8;
-            font-weight: 600;
+        button:hover {
+            background-color: #475569;
         }
 
-        button.operator {
-            background-color: #fce8e6;
-            color: #c5221f;
-            font-weight: 600;
+        .btn-action {
+            background-color: #475569;
+            color: #38bdf8;
+            font-weight: bold;
         }
 
-        button.equals {
-            background-color: #1a73e8;
-            color: #ffffff;
-            font-weight: 600;
+        .btn-operation {
+            background-color: #0369a1;
+            color: #f8fafc;
+            font-weight: bold;
         }
 
-        button.zero {
+        .btn-operation:hover {
+            background-color: #0284c7;
+        }
+
+        .btn-equals {
+            background-color: #0284c7;
+            color: #fff;
             grid-column: span 2;
             width: 100%;
+        }
+
+        .btn-equals:hover {
+            background-color: #0ea5e9;
+        }
+
+        .btn-clear {
+            background-color: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .btn-clear:hover {
+            background-color: #991b1b;
         }
     </style>
 </head>
 <body>
 
-    <div class="calculator">
-        <div class="display-container">
-            <div data-previous-operand class="previous-operand"></div>
-            <div data-current-operand class="current-operand">0</div>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <span>12:30</span>
+            <span>🔋 100%</span>
         </div>
-        <div class="buttons-grid">
-            <button onclick="clearAll()" class="action">C</button>
-            <button onclick="deleteNumber()" class="action">⌫</button>
-            <button onclick="appendOperation('%')" class="operator">%</button>
-            <button onclick="appendOperation('÷')" class="operator">÷</button>
-            
-            <button onclick="appendNumber('7')">7</button>
-            <button onclick="appendNumber('8')">8</button>
-            <button onclick="appendNumber('9')">9</button>
-            <button onclick="appendOperation('×')" class="operator">×</button>
-            
-            <button onclick="appendNumber('4')">4</button>
-            <button onclick="appendNumber('5')">5</button>
-            <button onclick="appendNumber('6')">6</button>
-            <button onclick="appendOperation('-')" class="operator">-</button>
-            
-            <button onclick="appendNumber('1')">1</button>
-            <button onclick="appendNumber('2')">2</button>
-            <button onclick="appendNumber('3')">3</button>
-            <button onclick="appendOperation('+')" class="operator">+</button>
-            
-            <button onclick="appendNumber('0')" class="zero">0</button>
-            <button onclick="appendNumber('.')">.</button>
-            <button onclick="compute()" class="equals">=</button>
+        
+        <div class="app-header">
+            <span>📱</span> آلة حاسبة
+        </div>
+
+        <div class="calculator">
+            <div class="display">
+                <div class="previous-operand" id="previous-operand"></div>
+                <div class="current-operand" id="current-operand">0</div>
+            </div>
+
+            <div class="buttons-grid">
+                <button class="btn-clear" onclick="clearAll()">C</button>
+                <button class="btn-action" onclick="deleteNumber()">⌫</button>
+                <button class="btn-operation" onclick="appendOperation('%')">%</button>
+                <button class="btn-operation" onclick="appendOperation('/')">÷</button>
+                
+                <button onclick="appendNumber('7')">7</button>
+                <button onclick="appendNumber('8')">8</button>
+                <button onclick="appendNumber('9')">9</button>
+                <button class="btn-operation" onclick="appendOperation('*')">×</button>
+                
+                <button onclick="appendNumber('4')">4</button>
+                <button onclick="appendNumber('5')">5</button>
+                <button onclick="appendNumber('6')">6</button>
+                <button class="btn-operation" onclick="appendOperation('-')">-</button>
+                
+                <button onclick="appendNumber('1')">1</button>
+                <button onclick="appendNumber('2')">2</button>
+                <button onclick="appendNumber('3')">3</button>
+                <button class="btn-operation" onclick="appendOperation('+')">+</button>
+                
+                <button onclick="appendNumber('0')">0</button>
+                <button onclick="appendNumber('.')">.</button>
+                <button class="btn-equals" onclick="compute()">=</button>
+            </div>
         </div>
     </div>
 
     <script>
         let currentOperand = '0';
         let previousOperand = '';
-        let operation = undefined;
+        let operation = null;
         let resetScreen = false;
 
-        const currentOperandTextElement = document.querySelector('[data-current-operand]');
-        const previousOperandTextElement = document.querySelector('[data-previous-operand]');
+        const currentOperandTextElement = document.getElementById('current-operand');
+        const previousOperandTextElement = document.getElementById('previous-operand');
 
-        function clearAll() {
-            currentOperand = '0';
-            previousOperand = '';
-            operation = undefined;
-            updateDisplay();
-        }
-
-        function deleteNumber() {
-            if (resetScreen) return;
-            if (currentOperand === '0' || currentOperand.length === 1) {
-                currentOperand = '0';
+        function updateDisplay() {
+            currentOperandTextElement.innerText = currentOperand;
+            if (operation != null) {
+                previousOperandTextElement.innerText = `${previousOperand} ${operation}`;
             } else {
-                currentOperand = currentOperand.toString().slice(0, -1);
+                previousOperandTextElement.innerText = previousOperand;
             }
-            updateDisplay();
         }
 
         function appendNumber(number) {
             if (currentOperand === '0' || resetScreen) {
-                currentOperand = number;
+                currentOperand = '';
                 resetScreen = false;
-            } else {
-                if (number === '.' && currentOperand.includes('.')) return;
-                currentOperand = currentOperand.toString() + number.toString();
             }
+            if (number === '.' && currentOperand.includes('.')) return;
+            currentOperand += number;
             updateDisplay();
         }
 
         function appendOperation(op) {
-            if (operation !== undefined) compute();
+            if (operation !== null && !resetScreen) {
+                compute();
+            }
             previousOperand = currentOperand;
             operation = op;
-            currentOperand = '0';
-            resetScreen = false;
+            resetScreen = true;
             updateDisplay();
         }
 
@@ -208,6 +246,7 @@
             let computation;
             const prev = parseFloat(previousOperand);
             const current = parseFloat(currentOperand);
+            
             if (isNaN(prev) || isNaN(current)) return;
 
             switch (operation) {
@@ -217,33 +256,41 @@
                 case '-':
                     computation = prev - current;
                     break;
-                case '×':
+                case '*':
                     computation = prev * current;
                     break;
-                case '÷':
+                case '/':
                     computation = current === 0 ? 'خطأ' : prev / current;
                     break;
                 case '%':
-                    computation = (prev * current) / 100;
+                    computation = prev % current;
                     break;
                 default:
                     return;
             }
 
-            currentOperand = computation.toString();
-            operation = undefined;
+            currentOperand = String(computation);
+            operation = null;
             previousOperand = '';
             resetScreen = true;
             updateDisplay();
         }
 
-        function updateDisplay() {
-            currentOperandTextElement.innerText = currentOperand;
-            if (operation != null) {
-                previousOperandTextElement.innerText = `${previousOperand} ${operation}`;
+        function clearAll() {
+            currentOperand = '0';
+            previousOperand = '';
+            operation = null;
+            updateDisplay();
+        }
+
+        function deleteNumber() {
+            if (resetScreen) return;
+            if (currentOperand.length === 1 || (currentOperand.length === 2 && currentOperand.startsWith('-'))) {
+                currentOperand = '0';
             } else {
-                previousOperandTextElement.innerText = '';
+                currentOperand = currentOperand.slice(0, -1);
             }
+            updateDisplay();
         }
     </script>
 </body>

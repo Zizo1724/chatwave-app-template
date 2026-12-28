@@ -3,238 +3,204 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>آلة حاسبة</title>
+    <title>ساعة رقمية بسيطة</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
         body {
-            background-color: #121212;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
             color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            padding: 10px;
-        }
-
-        .calculator {
-            background-color: #1e1e1e;
-            width: 100%;
-            max-width: 360px;
-            border-radius: 24px;
+            height: 100vh;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            max-height: 800px;
+            background: #0f172a;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
         }
 
-        .display {
-            background-color: #181818;
-            padding: 24px 20px;
-            text-align: left;
-            direction: ltr;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            min-height: 120px;
-            word-break: break-all;
-            word-wrap: break-word;
+        @media (min-width: 401px) {
+            .phone-container {
+                border-radius: 40px;
+                height: 90vh;
+                border: 8px solid #334155;
+            }
         }
 
-        .previous-operand {
-            color: #888;
-            font-size: 1.1rem;
-            min-height: 24px;
+        .header {
+            text-align: center;
+            margin-top: 20px;
         }
 
-        .current-operand {
-            color: #fff;
-            font-size: 2.5rem;
-            font-weight: 400;
+        .header h1 {
+            font-size: 1.5rem;
+            color: #38bdf8;
+            font-weight: 500;
         }
 
-        .buttons-grid {
+        .clock-display {
+            background: rgba(30, 41, 59, 0.7);
+            border: 2px solid #334155;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            width: 100%;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .time {
+            font-size: 3.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #f8fafc;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+
+        .date {
+            font-size: 1.2rem;
+            color: #94a3b8;
+        }
+
+        .controls {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1px;
-            background-color: #2c2c2c;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 20px;
         }
 
-        button {
+        .btn {
+            background: #2563eb;
+            color: white;
             border: none;
-            outline: none;
-            background-color: #242424;
-            color: #fff;
-            font-size: 1.4rem;
-            padding: 20px 0;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
             cursor: pointer;
-            transition: background-color 0.1s;
-            user-select: none;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
         }
 
-        button:active {
-            background-color: #3d3d3d;
+        .btn:active {
+            transform: scale(0.95);
         }
 
-        .btn-op {
-            background-color: #2a2521;
-            color: #ff9f0a;
-            font-weight: 600;
+        .btn-alarm {
+            background: #059669;
         }
 
-        .btn-op:active {
-            background-color: #453b32;
+        .btn-stopwatch {
+            background: #d97706;
         }
 
-        .btn-action {
-            background-color: #2b2b2b;
-            color: #a5a5a5;
-        }
-
-        .btn-action:active {
-            background-color: #404040;
-        }
-
-        .btn-equals {
-            background-color: #ff9f0a;
-            color: #000;
-            font-weight: 600;
-        }
-
-        .btn-equals:active {
-            background-color: #d98500;
-        }
-
-        .btn-zero {
-            grid-column: span 2;
+        .status-bar {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 10px;
         }
     </style>
 </head>
 <body>
 
-    <div class="calculator">
-        <div class="display">
-            <div class="previous-operand" id="previous"></div>
-            <div class="current-operand" id="current">0</div>
+    <div class="phone-container">
+        <div class="header">
+            <h1>ساعة رقمية</h1>
         </div>
-        <div class="buttons-grid">
-            <button class="btn-action" onclick="clearAll()">C</button>
-            <button class="btn-action" onclick="deleteNumber()">⌫</button>
-            <button class="btn-action" onclick="appendOperation('%')">%</button>
-            <button class="btn-op" onclick="appendOperation('÷')">÷</button>
 
-            <button onclick="appendNumber('7')">7</button>
-            <button onclick="appendNumber('8')">8</button>
-            <button onclick="appendNumber('9')">9</button>
-            <button class="btn-op" onclick="appendOperation('×')">×</button>
+        <div class="clock-display">
+            <div class="time" id="clockTime">00:00:00</div>
+            <div class="date" id="clockDate">التحميل...</div>
+        </div>
 
-            <button onclick="appendNumber('4')">4</button>
-            <button onclick="appendNumber('5')">5</button>
-            <button onclick="appendNumber('6')">6</button>
-            <button class="btn-op" onclick="appendOperation('-')">-</button>
+        <div class="status-bar" id="statusBar">الحالة: تعمل بشكل طبيعي</div>
 
-            <button onclick="appendNumber('1')">1</button>
-            <button onclick="appendNumber('2')">2</button>
-            <button onclick="appendNumber('3')">3</button>
-            <button class="btn-op" onclick="appendOperation('+')">+</button>
-
-            <button class="btn-zero" onclick="appendNumber('0')">0</button>
-            <button onclick="appendNumber('.')">.</button>
-            <button class="btn-equals" onclick="compute()">=</button>
+        <div class="controls">
+            <button class="btn btn-alarm" onclick="triggerAction('UP')">
+                <span>⏰</span> تنبيه UP
+            </button>
+            <button class="btn btn-stopwatch" onclick="triggerAction('DOWN')">
+                <span>⏱️</span> مؤقت DOWN
+            </button>
+            <button class="btn" onclick="triggerAction('LEFT')">
+                <span>◀️</span> سحب LEFT
+            </button>
+            <button class="btn" onclick="triggerAction('RIGHT')">
+                <span>▶️</span> سحب RIGHT
+            </button>
         </div>
     </div>
 
     <script>
-        let currentOperand = '0';
-        let previousOperand = '';
-        let operation = null;
-        let resetScreen = false;
-
-        const currentScreen = document.getElementById('current');
-        const previousScreen = document.getElementById('previous');
-
-        function updateDisplay() {
-            currentScreen.textContent = currentOperand;
-            if (operation != null) {
-                previousOperand = `${previousOperand} ${operation}`;
-            }
-            previousScreen.textContent = previousOperand;
-        }
-
-        function appendNumber(number) {
-            if (currentOperand === '0' || resetScreen) {
-                currentOperand = number;
-                resetScreen = false;
-            } else {
-                if (number === '.' && currentOperand.includes('.')) return;
-                currentOperand += number;
-            }
-            updateDisplay();
-        }
-
-        function appendOperation(op) {
-            if (operation !== null) compute();
-            previousOperand = currentOperand;
-            operation = op;
-            resetScreen = true;
-            updateDisplay();
-        }
-
-        function compute() {
-            let computation;
-            const prev = parseFloat(previousOperand);
-            const current = parseFloat(currentOperand);
+        function updateClock() {
+            const now = new Date();
             
-            if (isNaN(prev) || isNaN(current)) return;
+            // الوقت
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'مساءً' : 'صباحاً';
+            
+            hours = hours % 12;
+            hours = hours ? hours : 12; // الساعة 12
+            const formattedHours = String(hours).padStart(2, '0');
+            
+            document.getElementById('clockTime').textContent = `${formattedHours}:${minutes}:${seconds}`;
 
-            switch (operation) {
-                case '+':
-                    computation = prev + current;
+            // التاريخ
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('clockDate').textContent = now.toLocaleDateString('ar-SA', options) + ` (${ampm})`;
+        }
+
+        // تحديث الساعة كل ثانية
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // دالة التحكم المطلوبة التي تستقبل الاتجاهات بدقة
+        function triggerAction(direction) {
+            const status = document.getElementById('statusBar');
+            
+            switch(direction) {
+                -1: // احتياطي لو رقم
+                case 'UP':
+                    status.textContent = "تم استدعاء الأمر: UP (تنبيه)";
+                    alert("تم الضغط على UP - منبه الساعة نشط!");
                     break;
-                case '-':
-                    computation = prev - current;
+                case 'DOWN':
+                    status.textContent = "تم استدعاء الأمر: DOWN (مؤقت)";
+                    alert("تم الضغط على DOWN - بدء مؤقت جديد!");
                     break;
-                case '×':
-                    computation = prev * current;
+                case 'LEFT':
+                    status.textContent = "تم استدعاء الأمر: LEFT (إرجاع)";
                     break;
-                case '÷':
-                    computation = current === 0 ? 'خطأ' : prev / current;
-                    break;
-                case '%':
-                    computation = prev % current;
+                case 'RIGHT':
+                    status.textContent = "تم استدعاء الأمر: RIGHT (تقدم)";
                     break;
                 default:
-                    return;
+                    status.textContent = "اتجاه غير معروف: " + direction;
             }
-
-            currentOperand = String(computation);
-            operation = null;
-            previousOperand = '';
-            resetScreen = true;
-            currentScreen.textContent = currentOperand;
-            previousScreen.textContent = '';
-        }
-
-        function clearAll() {
-            currentOperand = '0';
-            previousOperand = '';
-            operation = null;
-            updateDisplay();
-            previousScreen.textContent = '';
-        }
-
-        function deleteNumber() {
-            if (currentOperand.length === 1 || (currentOperand.length === 2 && currentOperand.startsWith('-'))) {
-                currentOperand = '0';
-            } else {
-                currentOperand = currentOperand.slice(0, -1);
-            }
-            updateDisplay();
         }
     </script>
 </body>

@@ -2,32 +2,53 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>قصة الفتاة والثعلب</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قصة البنت والثعلب</title>
 <style>
-body,html{margin:0;padding:0;height:100%;font-family:sans-serif;background:#fdf6e3;color:#333}
-.pg{display:none;position:absolute;inset:0;padding:2rem;box-sizing:border-box;overflow:auto}
-.sh{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:1.2rem;line-height:1.5}
-.btn{position:absolute;background:rgba(0,0,0,.2);border:none;color:#fff;padding:.5rem 1rem;font-size:1.5rem;cursor:pointer}
-#l{left:0;bottom:0}
-#r{right:0;bottom:0}
+body{margin:0;padding:0;background:#f4ebd0;font-family:Tahoma,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden;color:#333}
+.ph{width:100%;max-width:400px;height:100%;max-height:700px;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 15px rgba(0,0,0,0.2);position:relative;box-sizing:border-box}
+.hd{background:#c0392b;color:#fff;padding:15px;text-align:center;font-size:20px;font-weight:bold}
+.bd{flex:1;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden}
+.ic{font-size:80px;margin-bottom:20px}
+.tx{font-size:18px;line-height:1.8;min-height:120px}
+.ft{padding:15px;display:flex;justify-content:space-between;background:#ecf0f1}
+button{background:#e74c3c;color:#fff;border:none;padding:10px 20px;font-size:16px;border-radius:5px;cursor:pointer;outline:none}
+button:disabled{background:#bdc3c7;cursor:default}
+.pg{font-size:14px;color:#7f8c8d;align-self:center}
 </style>
 </head>
 <body>
-<div class="pg sh" id="p0"><h1>قصة الفتاة والثعلب</h1><p>👧🦊</p></div>
-<div class="pg sh" id="p1"><p>في غابة هادئة، عاشت فتاة صغيرة تُدعى سارة.</p><p>كانت تحب الاستكشاف واللعب بين الأشجار.</p></div>
-<div class="pg sh" id="p2"><p>يومًا ما، رأت سارة ثعلبًا جميلًا يركض بين الأغصان.</p><p>🦊</p></div>
-<div class="pg sh" id="p3"><p>اقتربت سارة بحذر، وقالت: "مرحبًا يا ثعلب! هل تريد اللعب معي؟"</p><p>ابتسم الثعلب ورد: "بالطبع!"</p></div>
-<div class="pg sh" id="p4"><p>لعبا معًا، وجدا الكثير من الفواكه والزهور.</p><p>صارت صداقتهما أجمل من أي شيء آخر.</p></div>
-<div class="pg sh" id="p5"><p>ومنذ ذلك الحين، أصبحت سارة والثعلب أصدقاء لا يفترقان.</p><p>النهاية 🌟</p></div>
-<button class="btn" id="l">←</button>
-<button class="btn" id="r">→</button>
+<div class="ph">
+<div class="hd">حكاية ليلى والثعلب المكار</div>
+<div class="bd">
+<div class="ic" id="icon">👧</div>
+<div class="tx" id="text">كانت هناك فتاة صغيرة ذكية اسمها ليلى، تعيش بجوار الغابة الكبيرة. في يوم من الأيام، ذهبت ليلى لجمع الزهور الملونة.</div>
+</div>
+<div class="ft">
+<button id="prev" onclick="ch(-1)" disabled>السابق</button>
+<div class="pg" id="pageIndicator">1 / 5</div>
+<button id="next" onclick="ch(1)">التالي</button>
+</div>
+</div>
 <script>
-let i=0,pg=document.querySelectorAll('.pg'),l=document.getElementById('l'),r=document.getElementById('r');
-function show(){pg.forEach((e,j)=>e.style.display=j===i?'flex':'none')}
-l.onclick=()=>{if(i>0){i--}show()};
-r.onclick=()=>{if(i<pg.length-1){i++}show()};
-show();
+const data = [
+{i: "👧", t: "كانت هناك فتاة صغيرة ذكية اسمها ليلى، تعيش بجوار الغابة الكبيرة. في يوم من الأيام، ذهبت ليلى لجمع الزهور الملونة."},
+{i: "🦊", t: "بينما كانت ليلى تجمع الزهور، ظهر لها ثعلب مكار من خلف الأشجار وقال بصوت لطيف: صباح الخير يا أليفة الجميلات."},
+{i: "🌳", t: "تذكرت ليلى تحذيرات والدتها بأن الثعابين ماكرة، فقالت بحزم: أهلاً ايها الثعلب، ولكني يجب أن أعود إلى منزلي فوراً."},
+{i: "🏃‍♀️", t: "حاول الثعلب أن يمنعها ويقترح طريقاً أطول، لكن ليلى ركضت بسرعة نحو البيت ولم تستمع لكلامه المعسول."},
+{i: "🏡", t: "وصلت ليلى إلى منزلها سالمة وأخبرت والدتها بما حدث، وفرحت لأنها استمعت لعقلها ولم تنخدع بكلام الثعلب المكار."}
+];
+let idx = 0;
+function ch(dir) {
+idx += dir;
+if (idx < 0) idx = 0;
+if (idx >= data.length) idx = data.length - 1;
+document.getElementById('icon').innerText = data[idx].i;
+document.getElementById('text').innerText = data[idx].t;
+document.getElementById('pageIndicator').innerText = (idx + 1) + ' / ' + data.length;
+document.getElementById('prev').disabled = idx === 0;
+document.getElementById('next').disabled = idx === data.length - 1;
+}
 </script>
 </body>
 </html>

@@ -1,12 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مؤقت المذاكرة</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --accent: #bb86fc;
+  --text: #e0e0e0;
+  --sec: #03dac6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow: hidden; }
+.phone { width: 100%; max-width: 400px; height: 100vh; max-height: 800px; background: var(--card); display: flex; flex-direction: column; position: relative; border-radius: 0; box-shadow: 0 0 20px rgba(0,0,0,0.8); overflow: hidden; }
+@media(min-width: 401px) { .phone { border-radius: 30px; height: 85vh; } }
+.header { padding: 15px; text-align: center; border-bottom: 1px solid #333; display: flex; align-items: center; justify-content: center; gap: 10px; background: #181818; }
+.logo { width: 35px; height: 35px; fill: var(--accent); }
+.title { font-size: 1.1rem; font-weight: bold; color: var(--accent); }
+.content { flex: 1; perspective: 1200px; display: flex; align-items: center; justify-content: center; position: relative; padding: 20px; }
+.leaf { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1); }
+.face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; background: #252525; border-radius: 15px; border: 1px solid #333; box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
+.back { transform: rotateY(180deg); }
+.footer { padding: 20px; display: flex; justify-content: center; background: #181818; border-top: 1px solid #333; }
+.btn { background: var(--accent); color: #000; border: none; padding: 12px 30px; font-size: 1rem; font-weight: bold; border-radius: 25px; cursor: pointer; box-shadow: 0 4px 10px rgba(187,134,252,0.3); transition: 0.2s; }
+.btn:active { transform: scale(0.95); }
+.timer-display { font-size: 3rem; font-weight: bold; color: var(--sec); margin: 20px 0; font-family: monospace; text-shadow: 0 0 10px rgba(3,218,198,0.3); }
+.controls { display: flex; gap: 10px; margin-top: 15px; }
+.s-btn { background: #333; color: var(--text); border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+.s-btn:hover { background: #444; }
+.quote { font-size: 1.25rem; line-height: 1.6; color: #fff; margin-bottom: 15px; }
+.author { font-size: 0.9rem; color: var(--accent); }
+.icon-emoji { font-size: 3rem; margin-bottom: 15px; }
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="phone">
+  <div class="header">
+    <svg class="logo" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+    <div class="title">مؤقت المذاكرة</div>
+  </div>
+  <div class="content">
+    <div class="leaf" id="leaf">
+      <div class="face front">
+        <div class="icon-emoji">⏱️</div>
+        <div class="timer-display" id="time">25:00</div>
+        <div class="controls">
+          <button class="s-btn" onclick="toggleTimer()" id="t-btn">تشغيل</button>
+          <button class="s-btn" onclick="resetTimer()">إعادة</button>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="icon-emoji">💡</div>
+        <div class="quote" id="quote">"اطلب العلم من المهد إلى اللحد."</div>
+        <div class="author">حكمة اليوم</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <button class="btn" onclick="flipPage()">قلب الصفحة</button>
+  </div>
+</div>
+<script>
+let angle = 0;
+let isFlipped = false;
+let timeLeft = 1500;
+let timerId = null;
+let isRunning = false;
+
+const leaf = document.getElementById('leaf');
+const timeDisplay = document.getElementById('time');
+const tBtn = document.getElementById('t-btn');
+const quoteEl = document.getElementById('quote');
+
+const quotes = [
+  {q: "اطلب العلم من المهد إلى اللحد.", a: "حكمة"},
+  {q: "النجاح يبدأ خطوة بخطوة.", a: "تحفيز"},
+  {q: "الوقت كالسيف إن لم تقطعه قطعك.", a: "حكمة"},
+  {q: "اجتهد اليوم لتنعم غداً.", a: "تحفيز"}
+];
+let qIndex = 0;
+
+function flipPage() {
+  angle += 180;
+  leaf.style.transform = `rotateY(${angle}deg)`;
+  isFlipped = !isFlipped;
+  if(isFlipped) {
+    qIndex = (qIndex + 1) % quotes.length;
+    quoteEl.textContent = `"${quotes[qIndex].q}"`;
+  }
+}
+
+function updateTimer() {
+  let m = Math.floor(timeLeft / 60);
+  let s = timeLeft % 60;
+  timeDisplay.textContent = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+function toggleTimer() {
+  if (isRunning) {
+    clearInterval(timerId);
+    tBtn.textContent = "تشغيل";
+    isRunning = false;
+  } else {
+    if(timeLeft <= 0) timeLeft = 1500;
+    timerId = setInterval(() => {
+      if (timeLeft > 0) {
+        timeLeft--;
+        updateTimer();
+      } else {
+        clearInterval(timerId);
+        isRunning = false;
+        tBtn.textContent = "تشغيل";
+        alert("انتهى الوقت! استرح قليلًا.");
+      }
+    }, 1000);
+    tBtn.textContent = "إيقاف";
+    isRunning = true;
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerId);
+  isRunning = false;
+  tBtn.textContent = "تشغيل";
+  timeLeft = 1500;
+  updateTimer();
+}
+
+updateTimer();
+</script>
+</body>
+</html>

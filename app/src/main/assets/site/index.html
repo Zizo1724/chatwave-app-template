@@ -1,12 +1,123 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>صانع التقييمات الذكي</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:#f0f2f5;color:#1c1e21;display:flex;justify-content:center;padding:10px}
+.app{width:100%;max-width:400px;background:#fff;min-height:95vh;border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);display:flex;flex-direction:column;overflow:hidden}
+header{background:#0084ff;color:#fff;padding:15px;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px}
+header svg{width:32px;height:32px;fill:#fff}
+.sec{padding:15px;display:none;flex-direction:column;gap:12px;flex:1}
+.act{display:flex}
+label{font-size:14px;font-weight:bold;color:#444}
+input,textarea,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px;outline:none}
+input:focus,textarea:focus{border-color:#0084ff}
+button{background:#0084ff;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+button:active{opacity:0.9}
+.btn-sec{background:#e4e6eb;color:#050505}
+.card{background:#f7f8fa;border:1px solid #ddd;border-radius:10px;padding:12px;margin-bottom:8px;position:relative}
+.card h4{margin-bottom:4px;color:#0084ff}
+.card p{font-size:13px;color:#555}
+.card .del{position:absolute;top:10px;left:10px;background:none;color:#ff3b30;padding:0;font-size:18px}
+nav{display:flex;border-top:1px solid #eee;background:#fff}
+nav button{flex:1;background:none;color:#65676b;border-radius:0;padding:10px 0;font-size:12px;flex-direction:column;gap:2px}
+nav button.active{color:#0084ff}
+.icon{width:20px;height:20px;fill:currentColor}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<header>
+<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+<h3>مُقيّم التطبيقات</h3>
+</header>
+
+<div id="tab1" class="sec act">
+<label>اسم التطبيق</label>
+<input type="text" id="name" placeholder="مثال: متجري">
+<label>هل له لوجو خاص؟</label>
+<select id="logo"><option>نعم، لوجو مخصص</option><option>لا، الأيقونة الافتراضية</option></select>
+<label>تفاصيل ووظيفة التطبيق</label>
+<textarea id="desc" rows="4" placeholder="اكتب ما يفعله التطبيق..."></textarea>
+<button onclick="saveApp()">
+<svg class="icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg> حفظ واستعراض
+</button>
+</div>
+
+<div id="tab2" class="sec">
+<div id="list" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<div id="tab3" class="sec">
+<label>بحث في التطبيقات</label>
+<input type="text" id="srch" oninput="search()" placeholder="ابحث باسم التطبيق...">
+<div id="sRes" style="margin-top:10px"></div>
+</div>
+
+<nav>
+<button id="n1" class="active" onclick="tab(1)">
+<svg class="icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>إضافة
+</button>
+<button id="n2" onclick="tab(2)">
+<svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>القائمة
+</button>
+<button id="n3" onclick="tab(3)">
+<svg class="icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>بحث
+</button>
+</nav>
+</div>
+
+<script>
+let apps=JSON.parse(localStorage.getItem('apps')||'[]');
+function tab(n){
+for(let i=1;i<=3;i++){
+document.getElementById('tab'+i).classList.remove('act');
+document.getElementById('n'+i).classList.remove('active');
+}
+document.getElementById('tab'+n).classList.add('act');
+document.getElementById('n'+n).classList.add('active');
+if(n===2)render();
+}
+function saveApp(){
+let n=document.getElementById('name').value,
+l=document.getElementById('logo').value,
+d=document.getElementById('desc').value;
+if(!n||!d)return alert('برجاء ملء البيانات');
+apps.push({id:Date.now(),n,l,d});
+localStorage.setItem('apps',JSON.stringify(apps));
+document.getElementById('name').value='';
+document.getElementById('desc').value='';
+tab(2);
+}
+function del(id){
+apps=apps.filter(a=>a.id!==id);
+localStorage.setItem('apps',JSON.stringify(apps));
+render();
+}
+function render(){
+let h='';
+apps.forEach(a=>{
+h+=`<div class="card">
+<button class="del" onclick="del(${a.id})">✕</button>
+<h4>${a.n}</h4>
+<p><b>اللوجو:</b> ${a.l}</p>
+<p><b>التفاصيل:</b> ${a.d}</p>
+</div>`;
+});
+document.getElementById('list').innerHTML=h||'<p style="text-align:center;color:#888">لا توجد تطبيقات مضافة</p>';
+}
+function search(){
+let q=document.getElementById('srch').value.toLowerCase();
+let f=apps.filter(a=>a.n.toLowerCase().includes(q));
+let h='';
+f.forEach(a=>{
+h+=`<div class="card"><h4>${a.n}</h4><p>${a.d}</p></div>`;
+});
+document.getElementById('sRes').innerHTML=h||'<p style="text-align:center;color:#888">لا توجد نتائج</p>';
+}
+</script>
+</body>
+</html>

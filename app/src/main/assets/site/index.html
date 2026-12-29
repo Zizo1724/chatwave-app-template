@@ -1,12 +1,36 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<title>تحكم الاتجاه</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+b{font-family:sans-serif}
+c{display:flex;justify-content:center;align-items:center;height:80vh;position:relative;background:#f0f0f0;border:1px solid #ccc}
+d{width:40px;height:40px;background:#4a90e2;position:absolute;top:calc(50% - 20px);left:calc(50% - 20px);border-radius:4px}
+e{display:flex;justify-content:space-around;margin:10px 0}
+f{font-size:2rem;background:none;border:none;cursor:pointer}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<b>تحكم الاتجاه</b>
+<c id="scr"><d id="box"></d></c>
+<e>
+<button f id="l">⬅️</button>
+<button f id="u">⬆️</button>
+<button f id="d">⬇️</button>
+<button f id="r">➡️</button>
+</e>
+<script>
+let b=document.getElementById('box'),s=document.getElementById('scr');
+let w=s.clientWidth,h=s.clientHeight;
+let x=(w-40)/2,y=(h-40)/2;
+function mv(dx,dy){x=Math.max(0,Math.min(w-40,x+dx));y=Math.max(0,Math.min(h-40,y+dy));b.style.left=x+'px';b.style.top=y+'px'}
+document.getElementById('l').onclick=()=>mv(-10,0);
+document.getElementById('r').onclick=()=>mv(10,0);
+document.getElementById('u').onclick=()=>mv(0,-10);
+document.getElementById('d').onclick=()=>mv(0,10);
+window.onresize=()=>{w=s.clientWidth;h=s.clientHeight;mv(0,0)};
+</script>
+</body>
+</html>

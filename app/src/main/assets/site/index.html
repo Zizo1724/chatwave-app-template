@@ -1,12 +1,132 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instinct</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--p:#6200ee;--bg:#121212;--s:#1e1e1e;--t:#e0e0e0;--a:#03dac6}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{background:var(--bg);color:var(--t);display:flex;justify-content:center;align-items:center;height:100vh}
+.ph{width:100%;max-width:400px;height:100%;max-height:750px;background:var(--bg);display:flex;flex-direction:column;border-radius:0;box-shadow:0 0 20px rgba(0,0,0,.5);overflow:hidden;position:relative}
+@media(min-width:401px){.ph{border-radius:24px;height:85vh}}
+.hd{background:var(--p);padding:15px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:bold;font-size:18px}
+.ct{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.cd{background:var(--s);padding:15px;border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1);transition:.2s}
+.cd:active{transform:scale(.98)}
+.ft{padding:12px;background:var(--s);display:flex;gap:10px;border-top:1px solid #333}
+input{flex:1;background:#2d2d2d;border:none;padding:10px 15px;border-radius:20px;color:#fff;outline:none}
+button{background:var(--p);color:#fff;border:none;padding:10px 18px;border-radius:20px;font-weight:bold;cursor:pointer}
+.tab{display:flex;background:#181818;padding:10px;justify-content:space-around;border-bottom:1px solid #333}
+.tb{background:none;border:none;color:#888;font-size:14px;cursor:pointer}
+.tb.act{color:var(--a);font-weight:bold}
+.tg{display:flex;align-items:center;justify-content:space-between}
+.sw{width:40px;height:22px;background:#444;border-radius:11px;position:relative;cursor:pointer;transition:.3s}
+.sw::before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.3s}
+.sw.on{background:var(--a)}
+.sw.on::before{left:20px}
+.nt{font-size:12px;color:#aaa;margin-top:5px}
+.cn{text-align:center;padding:40px 20px}
+.ic{font-size:40px;margin-bottom:10px}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="ph">
+<div class="hd">
+<span>Instinct</span>
+<span id="st">⚡ جاهز</span>
+</div>
+<div class="tab">
+<button class="tb act" onclick="sw('h',this)">الرئيسية</button>
+<button class="tb" onclick="sw('a',this)">التنبؤات</button>
+<button class="tb" onclick="sw('s',this)">الإعدادات</button>
+</div>
+<div class="ct" id="ct"></div>
+<div class="ft" id="ft">
+<input type="text" id="inp" placeholder="اكتب فكرة أو سؤال...">
+<button onclick="add()">إرسال</button>
+</div>
+</div>
+<script>
+let md='h';
+let its=[
+{t:'تحليل السلوك اليومي',d:'الوضع مستقر، حدة التركيز عالية في الصباح.',n:'منذ ساعة'},
+{t:'توقع اتجاهات الطاقة',d:'ينصح بأخذ قسط من الراحة عند الساعة 4 عصراً.',n:'منذ 3 ساعات'}
+];
+let stg={ntf:true,snd:false,ai:true};
+
+function render(){
+let c=document.getElementById('ct'),f=document.getElementById('ft');
+f.style.display=md==='h'?'flex':'none';
+c.innerHTML='';
+
+if(md==='h'){
+if(its.length===0){
+c.innerHTML='<div class="cn"><div class="ic">🧠</div><p>لا توجد بيانات حالية، ابدأ بإضافة فكرة</p></div>';
+return;
+}
+its.forEach(i=>{
+c.innerHTML+=`<div class="cd"><h3>${i.t}</h3><p style="margin:8px 0;font-size:14px">${i.d}</p><div class="nt">${i.n}</div></div>`;
+});
+}else if(md==='a'){
+c.innerHTML=`
+<div class="cd cn">
+<div class="ic">🔮</div>
+<h3>الحدس الذكي</h3>
+<p style="margin:10px 0;font-size:14px">بناءً على الأنماط السابقة، فرص النجاح في المهام الحالية هي 87%.</p>
+<button onclick="gen()" style="margin-top:10px">تحديث التنبؤ</button>
+</div>
+<div class="cd">
+<h3>التوصية اليومية</h3>
+<p style="margin-top:5px;font-size:14px">الثقة بالنفس هي مفتاح اتخاذ القرارات السريعة اليوم.</p>
+</div>`;
+}else if(md==='s'){
+c.innerHTML=`
+<div class="cd tg"><span>الإشعارات</span><div class="sw ${stg.ntf?'on':''}" onclick="tog('ntf')"></div></div>
+<div class="cd tg"><span>الأصوات</span><div class="sw ${stg.snd?'on':''}" onclick="tog('snd')"></div></div>
+<div class="cd tg"><span>التحليل التلقائي</span><div class="sw ${stg.ai?'on':''}" onclick="tog('ai')"></div></div>
+<div class="cd" style="text-align:center;color:#ff5252;cursor:pointer" onclick="Clr()">حذف كل البيانات</div>
+`;
+}
+}
+
+function sw(m,el){
+md=m;
+document.querySelectorAll('.tb').forEach(t=>t.classList.remove('act'));
+el.classList.add('act');
+render();
+}
+
+function add(){
+let i=document.getElementById('inp');
+if(!i.value.trim())return;
+its.unshift({t:i.value,d:'تم استلام المدخل وتحليله بواسطة النظام.',n:'الآن'});
+i.value='';
+render();
+}
+
+function tog(k){
+stg[k]=!stg[k];
+render();
+}
+
+function gen(){
+let sts=document.getElementById('st');
+sts.innerText='⏳ جاري التحليل...';
+setTimeout(()=>{
+sts.innerText='⚡ جاهز';
+alert('تم تحديث التنبؤات بنجاح!');
+},1000);
+}
+
+function Clr(){
+if(confirm('متأكد من حذف الكل؟')){
+its=[];
+render();
+}
+}
+
+render();
+</script>
+</body>
+</html>

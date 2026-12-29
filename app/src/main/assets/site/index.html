@@ -1,12 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نتائج مباريات الأمس</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--p:#2e7d32;--bg:#f4f4f4;--c:#fff;--t:#333;--g:#777}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;height:100vh;max-width:480px;margin:auto}
+header{background:var(--p);color:var(--c);padding:15px;text-align:center;font-size:18px;font-weight:bold}
+.nav{display:flex;justify-content:space-around;background:#ddd;padding:8px}
+.nav button{background:none;border:none;font-weight:bold;color:var(--t);padding:5px 10px;cursor:pointer}
+.nav button.active{border-bottom:2px solid var(--p);color:var(--p)}
+.cnt{flex:1;overflow-y:auto;padding:10px}
+.card{background:var(--c);border-radius:8px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.lg{font-size:12px;color:var(--g);margin-bottom:8px;font-weight:bold}
+.row{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+.team{display:flex;align-items:center;gap:8px;font-size:14px}
+.score{font-weight:bold;font-size:16px;background:#eee;padding:2px 8px;border-radius:4px}
+.time{font-size:11px;color:var(--g);text-align:center;margin-top:6px}
+.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:10px;background:#ddd}
+.ctrl button{padding:12px;font-size:18px;background:var(--c);border:1px solid #ccc;border-radius:4px;cursor:pointer}
+.ctrl button:active{background:#eee}
+.ctrl .u{grid-column:2}
+.ctrl .l{grid-column:1}
+.ctrl .r{grid-column:3}
+.ctrl .d{grid-column:2}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+
+<header>⚽ مباريات الأمس</header>
+
+<div class="nav">
+<button class="active" onclick="F('all')">الكل</button>
+<button onclick="F('Live')">انتهت</button>
+<button onclick="F('League 1')">دوري أبطال أوروبا</button>
+<button onclick="F('League 2')">الدوري الإنجليزي</button>
+</div>
+
+<div class="cnt" id="box"></div>
+
+<div class="ctrl">
+<button class="u" onclick="MV('UP')">⬆️</button>
+<button class="l" onclick="MV('LEFT')">⬅️</button>
+<button class="r" onclick="MV('RIGHT')">➡️</button>
+<button class="d" onclick="MV('DOWN')">⬇️</button>
+</div>
+
+<script>
+let d = [
+{l:"الدوري الإنجليزي",t1:"آرسنال",s1:2,t2:"تشيلسي",s2:1,st:"انتهت",lg:"League 2"},
+{l:"الدوري الإنجليزي",t1:"ليفربول",s1:3,t2:"مانشستر سيتي",s2:3,st:"انتهت",lg:"League 2"},
+{l:"دوري أبطال أوروبا",t1:"ريال مدريد",s1:1,t2:"بايرن ميونخ",s2:0,st:"انتهت",lg:"League 1"},
+{l:"دوري أبطال أوروبا",t1:"برشلونة",s1:2,t2:"باريس سان جيرمان",s2:4,st:"انتهت",lg:"League 1"}
+];
+
+let f = 'all';
+
+function R(data){
+let b = document.getElementById('box');
+b.innerHTML = '';
+let items = data.filter(x => f === 'all' || x.lg === f);
+if(items.length === 0) {
+b.innerHTML = '<div style="text-align:center;padding:20px;color:#777">مافيش مباريات</div>';
+return;
+}
+items.forEach(m => {
+b.innerHTML += `
+<div class="card">
+<div class="lg">${m.l}</div>
+<div class="row">
+<div class="team"><span>🛡️</span> ${m.t1}</div>
+<div class="score">${m.s1}</div>
+</div>
+<div class="row">
+<div class="team"><span>🛡️</span> ${m.t2}</div>
+<div class="score">${m.s2}</div>
+</div>
+<div class="time">${m.st}</div>
+</div>`;
+});
+}
+
+function F(cat){
+f = cat;
+document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+event.target.classList.add('active');
+R(d);
+}
+
+function MV(dir){
+console.log("Direction called:", dir);
+let c = document.querySelector('.cnt');
+if(dir === 'UP') c.scrollBy(0, -50);
+if(dir === 'DOWN') c.scrollBy(0, 50);
+if(dir === 'LEFT') c.scrollBy(-50, 0);
+if(dir === 'RIGHT') c.scrollBy(50, 0);
+}
+
+R(d);
+</script>
+
+</body>
+</html>

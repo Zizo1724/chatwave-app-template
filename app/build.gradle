@@ -10,7 +10,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "app.wavy.generated"
+        applicationId "app.wavy.app17rf8rs"
         minSdk 24
         targetSdk 34
         versionCode 1

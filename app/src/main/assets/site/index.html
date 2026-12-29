@@ -3,200 +3,207 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ساعة رقمية بسيطة</title>
+    <title>تطبيق تحكم الأندرويد</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: Tahoma, sans-serif;
         }
-
         body {
             background-color: #121212;
-            color: #ffffff;
+            color: #e0e0e0;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             height: 100vh;
-            height: 100dvh;
-            padding: 20px;
+            padding: 15px;
             overflow: hidden;
         }
-
         header {
             text-align: center;
-            margin-top: 10px;
-        }
-
-        h1 {
-            font-size: 1.5rem;
-            color: #00ffcc;
-            font-weight: 500;
-        }
-
-        .clock-container {
-            background-color: #1e1e1e;
-            border: 2px solid #333;
-            border-radius: 20px;
-            padding: 30px 20px;
-            text-align: center;
             width: 100%;
-            max-width: 400px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            background: #1f1f1f;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        h1 {
+            font-size: 1.2rem;
+            color: #4caf50;
+            margin-bottom: 5px;
+        }
+        .status {
+            font-size: 0.85rem;
+            color: #ff9800;
+        }
+        .main-container {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-        }
-
-        .time {
-            font-size: 3.5rem;
-            font-weight: bold;
-            letter-spacing: 2px;
-            color: #ffffff;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .date {
-            font-size: 1.2rem;
-            color: #aaaaaa;
-        }
-
-        .seconds-ring {
-            font-size: 1rem;
-            color: #00ffcc;
-        }
-
-        .controls {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
             width: 100%;
             max-width: 400px;
         }
-
-        button {
-            flex: 1;
-            padding: 12px;
-            font-size: 1rem;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: opacity 0.2s;
+        .screen {
+            width: 100%;
+            height: 160px;
+            background: #1e1e1e;
+            border: 2px solid #333;
+            border-radius: 12px;
+            position: relative;
+            margin-bottom: 20px;
+            overflow: hidden;
         }
-
-        button:active {
-            opacity: 0.7;
+        .player {
+            width: 30px;
+            height: 30px;
+            background: #4caf50;
+            border-radius: 50%;
+            position: absolute;
+            top: 65px;
+            left: 185px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: 0.05s linear;
         }
-
-        #formatBtn {
-            background-color: #333;
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 70px);
+            grid-template-rows: repeat(3, 70px);
+            gap: 10px;
+            justify-content: center;
+        }
+        .btn {
+            background: #2d2d2d;
+            border: 1px solid #444;
             color: #fff;
+            font-size: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-
-        #themeBtn {
-            background-color: #00ffcc;
-            color: #121212;
+        .btn:active {
+            background: #4caf50;
+            border-color: #66bb6a;
         }
-
-        /* الثيم الفاتح */
-        body.light-theme {
-            background-color: #f4f4f9;
-            color: #333333;
-        }
-
-        body.light-theme .clock-container {
-            background-color: #ffffff;
-            border-color: #dddddd;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-        }
-
-        body.light-theme .time {
-            color: #111111;
-        }
-
-        body.light-theme .date {
-            color: #666666;
-        }
-
-        body.light-theme h1 {
-            color: #007755;
-        }
-
-        body.light-theme #formatBtn {
-            background-color: #e0e0e0;
-            color: #333;
-        }
-
-        body.light-theme #themeBtn {
-            background-color: #007755;
-            color: #ffffff;
+        .btn-up { grid-column: 2; grid-row: 1; }
+        .btn-left { grid-column: 1; grid-row: 2; }
+        .btn-right { grid-column: 3; grid-row: 2; }
+        .btn-down { grid-column: 2; grid-row: 3; }
+        .log-box {
+            width: 100%;
+            max-width: 400px;
+            height: 80px;
+            background: #181818;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 8px;
+            font-size: 0.75rem;
+            overflow-y: auto;
+            text-align: left;
+            direction: ltr;
+            color: #b0bec5;
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>⏱️ ساعة رقمية</h1>
+        <h1>لوحة تحكم الأندرويد</h1>
+        <div class="status" id="statusText">SEQ: 1297 | الحالات متصلة</div>
     </header>
 
-    <div class="clock-container">
-        <div id="timeDisplay" class="time">00:00:00</div>
-        <div id="dateDisplay" class="date">التاريخ يظهر هنا</div>
-        <div id="ampmDisplay" class="seconds-ring"></div>
+    <div class="main-container">
+        <div class="screen" id="screen">
+            <div class="player" id="player">🤖</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-up" id="btn-UP">⬆️</button>
+            <button class="btn btn-left" id="btn-LEFT">⬅️</button>
+            <button class="btn btn-right" id="btn-RIGHT">➡️</button>
+            <button class="btn btn-down" id="btn-DOWN">⬇️</button>
+        </div>
     </div>
 
-    <div class="controls">
-        <button id="formatBtn" onclick="toggleFormat()">تغيير النظام (12/24)</button>
-        <button id="themeBtn" onclick="toggleTheme()">تغيير المظهر</button>
+    <div class="log-box" id="logBox">
+        [System] App initialized. seq 1297 ready.<br>
     </div>
 
     <script>
-        let is24HourFormat = true;
-        let isDarkTheme = true;
+        const player = document.getElementById('player');
+        const screen = document.getElementById('screen');
+        const logBox = document.getElementById('logBox');
+        const statusText = document.getElementById('statusText');
 
-        function updateClock() {
-            const now = new Date();
-            let hours = now.getHours();
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
+        let posX = 185;
+        let posY = 65;
+        const step = 10;
+        
+        const maxX = screen.clientWidth - 30;
+        const maxY = screen.clientHeight - 30;
+
+        function logMessage(msg, dir) {
+            const time = new Date().toLocaleTimeString();
+            logBox.innerHTML += `[${time}] DIR: ${dir} | ${msg}<br>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function move(direction) {
+            let handled = false;
             
-            let ampm = '';
-
-            if (!is24HourFormat) {
-                ampm = hours >= 12 ? 'مساءً (PM)' : 'صباحاً (AM)';
-                hours = hours % 12;
-                hours = hours ? hours : 12; // الساعة 12 بدلاً من 0
+            if (direction === 'LEFT') {
+                posX -= step;
+                if (posX < 0) posX = 0;
+                handled = true;
+            } else if (direction === 'RIGHT') {
+                posX += step;
+                if (posX > maxX) posX = maxX;
+                handled = true;
+            } else if (direction === 'UP') {
+                posY -= step;
+                if (posY < 0) posY = 0;
+                handled = true;
+            } else if (direction === 'DOWN') {
+                posY += step;
+                if (posY > maxY) posY = maxY;
+                handled = true;
             }
 
-            const formattedHours = String(hours).padStart(2, '0');
-            
-            // عرض الوقت
-            document.getElementById('timeDisplay').innerText = `${formattedHours}:${minutes}:${seconds}`;
-            document.getElementById('ampmDisplay').innerText = ampm;
-
-            // عرض التاريخ بالعربي
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('dateDisplay').innerText = now.toLocaleDateString('ar-SA', options);
+            if (handled) {
+                player.style.left = posX + 'px';
+                player.style.top = posY + 'px';
+                logMessage(`X:${posX} Y:${posY}`, direction);
+            }
         }
 
-        function toggleFormat() {
-            is24HourFormat = !is24HourFormat;
-            updateClock();
-        }
+        document.getElementById('btn-LEFT').addEventListener('click', () => move('LEFT'));
+        document.getElementById('btn-RIGHT').addEventListener('click', () => move('RIGHT'));
+        document.getElementById('btn-UP').addEventListener('click', () => move('UP'));
+        document.getElementById('btn-DOWN').addEventListener('click', () => move('DOWN'));
 
-        function toggleTheme() {
-            isDarkTheme = !isDarkTheme;
-            document.body.classList.toggle('light-theme', !isDarkTheme);
-        }
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') move('LEFT');
+            if (e.key === 'ArrowRight') move('RIGHT');
+            if (e.key === 'ArrowUp') move('UP');
+            if (e.key === 'ArrowDown') move('DOWN');
+        });
 
-        // تحديث الساعة كل ثانية
-        setInterval(updateClock, 1000);
-
-        // تشغيل الدالة فوراً عند فتح الصفحة
-        updateClock();
+        // محاكاة حالة الطلب المذكور
+        setTimeout(() => {
+            statusText.innerText = "SEQ: 1297 - تم قفل الاختيار بنجاح";
+            logMessage("Quota 429 resolved, message selected.", "SYSTEM");
+        }, 1500);
     </script>
 </body>
 </html>

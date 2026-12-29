@@ -1,12 +1,320 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
-<style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
-</style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>لعبة الرمي نحو الهدف</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: Tahoma, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            overflow: hidden;
+        }
+        header {
+            text-align: center;
+            padding: 10px;
+            background: #2a2a2a;
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #ffcc00;
+        }
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            padding: 5px;
+            font-size: 16px;
+            background: #333;
+        }
+        #game-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            background: #222;
+            border: 4px solid #444;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+        .entity {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        #controls {
+            display: grid;
+            grid-template-columns: repeat(3, 70px);
+            grid-template-rows: repeat(2, 60px);
+            gap: 10px;
+            padding: 15px;
+            background: #2a2a2a;
+            width: 100%;
+            justify-content: center;
+            border-top: 2px solid #444;
+        }
+        .ctrl-btn {
+            background: #444;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ctrl-btn:active {
+            background: #555;
+            box-shadow: 0 2px #222;
+            transform: translateY(2px);
+        }
+        #btn-up { grid-column: 2; grid-row: 1; }
+        #btn-left { grid-column: 1; grid-row: 2; }
+        #btn-down { grid-column: 2; grid-row: 2; }
+        #btn-right { grid-column: 3; grid-row: 2; }
+        
+        #action-panel {
+            width: 100%;
+            padding: 10px;
+            background: #2a2a2a;
+            display: flex;
+            justify-content: center;
+        }
+        #btn-throw {
+            background: #ff5722;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            font-size: 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px #b23c17;
+        }
+        #btn-throw:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #b23c17;
+        }
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .hidden { display: none !important; }
+        .modal button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>لعبة الرمي نحو الهدف 🎯</h1>
+    </header>
+
+    <div class="score-board">
+        <div>النقاط: <span id="score">0</span></div>
+        <div>المحاولات: <span id="attempts">5</span></div>
+    </div>
+
+    <div id="game-container">
+        <div id="target" class="entity" style="left: 136px; top: 20px;">🎯</div>
+        <div id="projectile" class="entity" style="left: 136px; top: 260px;">🏹</div>
+        
+        <div id="message-modal" class="modal hidden">
+            <h2 id="modal-text">انتهت اللعبة!</h2>
+            <p>النتيجة النهائية: <span id="final-score">0</span></p>
+            <button onclick="resetGame()">إعادة اللعب</button>
+        </div>
+    </div>
+
+    <div id="action-panel">
+        <button id="btn-throw" onclick="throwProjectile()">اِرمِ! 🏹</button>
+    </div>
+
+    <div id="controls">
+        <button class="ctrl-btn" id="btn-up" onclick="handleControl('UP')">⬆️</button>
+        <button class="ctrl-btn" id="btn-left" onclick="handleControl('LEFT')">⬅️</button>
+        <button class="ctrl-btn" id="btn-down" onclick="handleControl('DOWN')">⬇️</button>
+        <button class="ctrl-btn" id="btn-right" onclick="handleControl('RIGHT')">➡️</button>
+    </div>
+
+    <script>
+        const containerSize = 320;
+        const entitySize = 32;
+        
+        let targetX = 136;
+        let targetY = 20;
+        let projX = 136;
+        let projY = 260;
+        
+        let score = 0;
+        let attempts = 5;
+        let isMoving = false;
+
+        const targetEl = document.getElementById('target');
+        const projEl = document.getElementById('projectile');
+        const scoreEl = document.getElementById('score');
+        const attemptsEl = document.getElementById('attempts');
+        const modalEl = document.getElementById('message-modal');
+        const modalText = document.getElementById('modal-text');
+        const finalScoreEl = document.getElementById('final-score');
+
+        function updatePositions() {
+            targetEl.style.left = targetX + 'px';
+            targetEl.style.top = targetY + 'px';
+            projEl.style.left = projX + 'px';
+            projEl.style.top = projY + 'px';
+        }
+
+        function handleControl(direction) {
+            if (isMoving) return;
+            
+            const step = 15;
+            if (direction === 'LEFT') {
+                projX -= step;
+            } else if (direction === 'RIGHT') {
+                projX += step;
+            } else if (direction === 'UP') {
+                projY -= step;
+            } else if (direction === 'DOWN') {
+                projY += step;
+            }
+
+            // الحدود
+            if (projX < 0) projX = 0;
+            if (projX > containerSize - entitySize) projX = containerSize - entitySize;
+            if (projY < 0) projY = 0;
+            if (projY > containerSize - entitySize) projY = containerSize - entitySize;
+
+            updatePositions();
+        }
+
+        function throwProjectile() {
+            if (isMoving || attempts <= 0) return;
+            isMoving = true;
+
+            let startY = projY;
+            let targetPosY = targetY;
+            let startTime = null;
+            const duration = 400; // مدة الرمي بالمللي ثانية
+
+            function animateThrow(timestamp) {
+                if (!startTime) startTime = timestamp;
+                let progress = (timestamp - startTime) / duration;
+                
+                if (progress > 1) progress = 1;
+
+                // حركة تصاعدية نحو الهدف
+                projY = startY + (targetPosY - startY) * progress;
+                projEl.style.top = projY + 'px';
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateThrow);
+                } else {
+                    checkHit();
+                    attempts--;
+                    attemptsEl.textContent = attempts;
+
+                    if (attempts <= 0) {
+                        setTimeout(endGame, 500);
+                    } else {
+                        resetProjectile();
+                        moveTarget();
+                        isMoving = false;
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateThrow);
+        }
+
+        function checkHit() {
+            // حساب المسافة بين مركز الهدف ومركز المقذوف
+            let targetCenterX = targetX + entitySize / 2;
+            let targetCenterY = targetY + entitySize / 2;
+            let projCenterX = projX + entitySize / 2;
+            let projCenterY = projY + entitySize / 2;
+
+            let distance = Math.sqrt(Math.pow(targetCenterX - projCenterX, 2) + Math.pow(targetCenterY - projCenterY, 2));
+
+            if (distance < 20) {
+                score += 10;
+            } else if (distance < 40) {
+                score += 5;
+            } else if (distance < 60) {
+                score += 2;
+            }
+            scoreEl.textContent = score;
+        }
+
+        function resetProjectile() {
+            projX = 136;
+            projY = 260;
+            updatePositions();
+        }
+
+        function moveTarget() {
+            // تحريك الهدف لموقع عشوائي آمن في الأعلى
+            targetX = Math.floor(Math.random() * (containerSize - entitySize));
+            targetY = Math.floor(Math.random() * 100) + 10;
+            updatePositions();
+        }
+
+        function endGame() {
+            modalText.textContent = "انتهت المحاولات!";
+            finalScoreEl.textContent = score;
+            modalEl.classList.remove('hidden');
+        }
+
+        function resetGame() {
+            score = 0;
+            attempts = 5;
+            scoreEl.textContent = score;
+            attemptsEl.textContent = attempts;
+            modalEl.classList.add('hidden');
+            resetProjectile();
+            moveTarget();
+            isMoving = false;
+        }
+
+        // التهيئة الأولى
+        resetGame();
+    </script>
+</body>
+</html>

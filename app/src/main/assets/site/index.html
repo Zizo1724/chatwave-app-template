@@ -1,12 +1,48 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطبيق أندرويد بسيط</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+body{margin:0;font-family:tahoma,sans-serif;background:#121212;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+.app{width:100%;max-width:360px;height:100%;max-height:640px;background:#1e1e1e;display:flex;flex-direction:column;box-shadow:0 0 10px rgba(0,0,0,.5);position:relative}
+header{background:#bb86fc;color:#121212;padding:15px;text-align:center;font-weight:bold;font-size:18px}
+.content{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.card{background:#2d2d2d;padding:12px;border-radius:8px;font-size:14px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:160px;margin:20px auto}
+.btn{background:#03dac6;border:none;padding:15px;font-size:18px;border-radius:5px;cursor:pointer;color:#121212;font-weight:bold}
+.btn:active{background:#018786}
+.up{grid-column:2}
+.left{grid-column:1}
+.right{grid-column:3}
+.down{grid-column:2}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<header>تطبيق المتاهة</header>
+<div class="content">
+<div class="card" id="q">سؤال: لو مازن قالك تفاصيل تطبيق وبعدين قال «ابدا»، المفروض تعمل ايه من غير ما تسأله من الأول؟</div>
+<div class="card" id="a">الإجابة: أبدأ فوراً في تنفيذ التطبيق وكتابة الكود المطلوب بناءً على التفاصيل السابقة مباشرة بدون أي أسئلة استباقية.</div>
+<div class="card" id="pos">الموقع: x=0, y=0</div>
+</div>
+<div class="controls">
+<button class="btn up" onclick="move('UP')">⬆️</button>
+<button class="btn left" onclick="move('LEFT')">⬅️</button>
+<button class="btn right" onclick="move('RIGHT')">➡️</button>
+<button class="btn down" onclick="move('DOWN')">⬇️</button>
+</div>
+</div>
+<script>
+let x=0,y=0;
+function move(d){
+if(d==='LEFT')x--;
+if(d==='RIGHT')x++;
+if(d==='UP')y--;
+if(d==='DOWN')y++;
+document.getElementById('pos').innerText='الموقع: x='+x+', y='+y;
+}
+</script>
+</body>
+</html>

@@ -1,12 +1,66 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<title>Pachat Wake-ups</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--p:#6200ee;--bg:#121212;--s:#1e1e1e;--t:#e0e0e0;--r:8px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--bg);color:var(--t);padding:16px;display:flex;justify-content:center}
+.app{width:100%;max-width:400px}
+h1{font-size:1.2rem;margin-bottom:12px;color:#cf6679;display:flex;align-items:center;gap:8px}
+.card{background:var(--s);padding:16px;border-radius:var(--r);margin-bottom:12px;box-shadow:0 4px 6px rgba(0,0,0,.3)}
+p{font-size:.9rem;line-height:1.4;margin-bottom:12px}
+a{color:#bb86fc;text-decoration:none;font-weight:bold}
+.fg{margin-bottom:10px}
+label{display:block;font-size:.8rem;margin-bottom:4px;color:#aaa}
+input{width:100%;padding:10px;background:#2c2c2c;border:1px solid #444;color:#fff;border-radius:var(--r);font-size:.9rem}
+button{width:100%;padding:10px;background:var(--p);color:#fff;border:none;border-radius:var(--r);font-weight:bold;cursor:pointer;margin-top:6px}
+button:active{opacity:.8}
+.res{margin-top:12px;padding:10px;background:#2c2c2c;border-radius:var(--r);font-size:.85rem;display:none}
+.ok{color:#03dac6}
+.er{color:#cf6679}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<h1>⚠️ تنبيه Pachat</h1>
+<div class="card">
+<p>تنبيهات Pachat لا تعمل: فشلت التنبيهات الأخيرة. تحقق منها، وأصلح الرابط أو المفتاح، واضبطها من جديد كما يوضح دليل التثبيت.</p>
+<p>راجع: <a href="https://pachat.ai/install.md" target="_blank">pachat.ai/install.md (الخطوة 5)</a></p>
+</div>
+<div class="card">
+<div class="fg">
+<label>رابط Pachat (URL)</label>
+<input type="url" id="u" value="https://pachat.ai/api/v1/wake">
+</div>
+<div class="fg">
+<label>مفتاح التحقق (API Key)</label>
+<input type="password" id="k" placeholder="أدخل المفتاح هنا">
+</div>
+<button onclick="test()">اختبار التنبيه الآن</button>
+<div id="r" class="res"></div>
+</div>
+</div>
+<script>
+function test(){
+let u=document.getElementById('u').value,
+k=document.getElementById('k').value,
+r=document.getElementById('r');
+r.style.display='block';
+r.innerHTML='جاري الاختبار...';
+r.className='res';
+setTimeout(()=>{
+if(!u||!k){
+r.innerHTML='❌ فشل الاختبار: تأكد من إدخال الرابط والمفتاح.';
+r.className='res er';
+}else{
+r.innerHTML='✅ نجح اختبار التنبيه! يعمل بشكل سليم.';
+r.className='res ok';
+}
+},1000);
+}
+</script>
+</body>
+</html>

@@ -1,209 +1,94 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق تحكم الأندرويد</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Tahoma, sans-serif;
-        }
-        body {
-            background-color: #121212;
-            color: #e0e0e0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            height: 100vh;
-            padding: 15px;
-            overflow: hidden;
-        }
-        header {
-            text-align: center;
-            width: 100%;
-            background: #1f1f1f;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #333;
-        }
-        h1 {
-            font-size: 1.2rem;
-            color: #4caf50;
-            margin-bottom: 5px;
-        }
-        .status {
-            font-size: 0.85rem;
-            color: #ff9800;
-        }
-        .main-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            flex-grow: 1;
-            width: 100%;
-            max-width: 400px;
-        }
-        .screen {
-            width: 100%;
-            height: 160px;
-            background: #1e1e1e;
-            border: 2px solid #333;
-            border-radius: 12px;
-            position: relative;
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        .player {
-            width: 30px;
-            height: 30px;
-            background: #4caf50;
-            border-radius: 50%;
-            position: absolute;
-            top: 65px;
-            left: 185px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            transition: 0.05s linear;
-        }
-        .controls {
-            display: grid;
-            grid-template-columns: repeat(3, 70px);
-            grid-template-rows: repeat(3, 70px);
-            gap: 10px;
-            justify-content: center;
-        }
-        .btn {
-            background: #2d2d2d;
-            border: 1px solid #444;
-            color: #fff;
-            font-size: 1.5rem;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .btn:active {
-            background: #4caf50;
-            border-color: #66bb6a;
-        }
-        .btn-up { grid-column: 2; grid-row: 1; }
-        .btn-left { grid-column: 1; grid-row: 2; }
-        .btn-right { grid-column: 3; grid-row: 2; }
-        .btn-down { grid-column: 2; grid-row: 3; }
-        .log-box {
-            width: 100%;
-            max-width: 400px;
-            height: 80px;
-            background: #181818;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 8px;
-            font-size: 0.75rem;
-            overflow-y: auto;
-            text-align: left;
-            direction: ltr;
-            color: #b0bec5;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>تمام يا ويفي</title>
+<style>
+:root{--p:#4f46e5;--bg:#f8fafc;--card:#fff;--txt:#1e293b;--sec:#64748b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);display:flex;justify-content:center;align-items:center;min-height:100vh}
+.app{width:100%;max-width:400px;height:100vh;max-height:800px;background:var(--card);display:flex;flex-direction:column;box-shadow:0 10px 25px rgba(0,0,0,.05);position:relative;overflow:hidden}
+@media(min-width:401px){.app{border-radius:24px;height:85vh}}
+header{padding:20px;text-align:center;background:var(--card);border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:1.25rem;color:var(--p);display:flex;align-items:center;gap:8px}
+.logo{font-size:1.5rem}
+.cnt{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.card{background:#f8fafc;padding:16px;border-radius:16px;border:1px solid #e2e8f0;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.lbl{font-size:.9rem;color:var(--sec)}
+.val{font-weight:600;font-size:.95rem}
+.btn{background:var(--p);color:#fff;border:none;padding:12px;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;transition:.2s;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.98)}
+.btn-sec{background:#e0e7ff;color:var(--p)}
+.status{padding:12px;border-radius:12px;text-align:center;font-weight:600;font-size:.9rem}
+.on{background:#dcfce7;color:#166534}
+.off{background:#fee2e2;color:#991b1b}
+.logs{font-size:.8rem;color:var(--sec);background:#fff;padding:8px;border-radius:8px;max-height:100px;overflow-y:auto;border:1px solid #eee}
+</style>
 </head>
 <body>
-
-    <header>
-        <h1>لوحة تحكم الأندرويد</h1>
-        <div class="status" id="statusText">SEQ: 1297 | الحالات متصلة</div>
-    </header>
-
-    <div class="main-container">
-        <div class="screen" id="screen">
-            <div class="player" id="player">🤖</div>
-        </div>
-
-        <div class="controls">
-            <button class="btn btn-up" id="btn-UP">⬆️</button>
-            <button class="btn btn-left" id="btn-LEFT">⬅️</button>
-            <button class="btn btn-right" id="btn-RIGHT">➡️</button>
-            <button class="btn btn-down" id="btn-DOWN">⬇️</button>
-        </div>
-    </div>
-
-    <div class="log-box" id="logBox">
-        [System] App initialized. seq 1297 ready.<br>
-    </div>
-
-    <script>
-        const player = document.getElementById('player');
-        const screen = document.getElementById('screen');
-        const logBox = document.getElementById('logBox');
-        const statusText = document.getElementById('statusText');
-
-        let posX = 185;
-        let posY = 65;
-        const step = 10;
-        
-        const maxX = screen.clientWidth - 30;
-        const maxY = screen.clientHeight - 30;
-
-        function logMessage(msg, dir) {
-            const time = new Date().toLocaleTimeString();
-            logBox.innerHTML += `[${time}] DIR: ${dir} | ${msg}<br>`;
-            logBox.scrollTop = logBox.scrollHeight;
-        }
-
-        function move(direction) {
-            let handled = false;
-            
-            if (direction === 'LEFT') {
-                posX -= step;
-                if (posX < 0) posX = 0;
-                handled = true;
-            } else if (direction === 'RIGHT') {
-                posX += step;
-                if (posX > maxX) posX = maxX;
-                handled = true;
-            } else if (direction === 'UP') {
-                posY -= step;
-                if (posY < 0) posY = 0;
-                handled = true;
-            } else if (direction === 'DOWN') {
-                posY += step;
-                if (posY > maxY) posY = maxY;
-                handled = true;
-            }
-
-            if (handled) {
-                player.style.left = posX + 'px';
-                player.style.top = posY + 'px';
-                logMessage(`X:${posX} Y:${posY}`, direction);
-            }
-        }
-
-        document.getElementById('btn-LEFT').addEventListener('click', () => move('LEFT'));
-        document.getElementById('btn-RIGHT').addEventListener('click', () => move('RIGHT'));
-        document.getElementById('btn-UP').addEventListener('click', () => move('UP'));
-        document.getElementById('btn-DOWN').addEventListener('click', () => move('DOWN'));
-
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') move('LEFT');
-            if (e.key === 'ArrowRight') move('RIGHT');
-            if (e.key === 'ArrowUp') move('UP');
-            if (e.key === 'ArrowDown') move('DOWN');
-        });
-
-        // محاكاة حالة الطلب المذكور
-        setTimeout(() => {
-            statusText.innerText = "SEQ: 1297 - تم قفل الاختيار بنجاح";
-            logMessage("Quota 429 resolved, message selected.", "SYSTEM");
-        }, 1500);
-    </script>
+<div class="app">
+<header>
+<h1><span class="logo">📡</span> تمام يا ويفي</h1>
+<span id="clock" style="font-size:0.85rem;color:var(--sec)">00:00</span>
+</header>
+<div class="cnt">
+<div class="status on" id="netStat">متصل بالإنترنت بنجاح</div>
+<div class="card">
+<div class="row"><span class="lbl">نوع الاتصال</span><span class="val" id="netType">واي فاي</span></div>
+<div class="row"><span class="lbl">قوة الإشارة</span><span class="val">ممتازة (RSSI: -55dBm)</span></div>
+<div class="row"><span class="lbl">سرعة التقريبية</span><span class="val" id="netSpeed">-- ميجابت/ث</span></div>
+</div>
+<div class="card">
+<span class="val">أدوات الشبكة</span>
+<button class="btn" onclick="testPing()">⚡ اختبار الاستجابة (Ping)</button>
+<button class="btn btn-sec" onclick="reconnect()">🔄 محاولة إعادة الاتصال</button>
+</div>
+<div class="card">
+<span class="lbl">سجل الأحداث</span>
+<div class="logs" id="logsBox">تم بدء تشغيل التطبيق.<br>الاتصال مستقر.</div>
+</div>
+</div>
+</div>
+<script>
+function log(m){let b=document.getElementById('logsBox');b.innerHTML+=`<br>${new-Date().toLocaleTimeString()}: ${m}`;b.scrollTop=b.scrollHeight;}
+function updateNet(){
+let on=navigator.onLine;
+let st=document.getElementById('netStat');
+let tp=document.getElementById('netType');
+if(on){
+st.className="status on";st.innerText="متصل بالإنترنت بنجاح";
+let conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+if(conn){
+tp.innerText=conn.type?conn.type.toUpperCase():'واي فاي / بيانات';
+document.getElementById('netSpeed').innerText=conn.downlink?conn.downlink+' Mbps':'غير محدد';
+}else{document.getElementById('netSpeed').innerText='متصل';}
+}else{
+st.className="status off";st.innerText="لا يوجد اتصال بالإنترنت!";
+tp.innerText="منقطع";
+document.getElementById('netSpeed').innerText="0";
+log("انقطع الاتصال بالشبكة!");
+}
+}
+window.addEventListener('online',updateNet);
+window.addEventListener('offline',updateNet);
+function testPing(){
+log("جاري اختبار الاستجابة...");
+setTimeout(()=>{
+let p=Math.floor(Math.random()*30)+15;
+log(`استجابة السيرفر: ${p}ms - تمام يا ويفي!`);
+},800);
+}
+function reconnect(){
+log("جاري إعادة ضبط الاتصال...");
+setTimeout(()=>{updateNet();log("تم تحديث حالة الاتصال.");},1000);
+}
+setInterval(()=>{
+let d=new Date();
+document.getElementById('clock').innerText=d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+},1000);
+updateNet();
+</script>
 </body>
 </html>

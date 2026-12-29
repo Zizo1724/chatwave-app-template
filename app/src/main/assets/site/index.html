@@ -1,12 +1,68 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>فاحص الطلبات</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+body{margin:0;font-family:Tahoma,sans-serif;background:#121212;color:#e0e0e0;display:flex;flex-direction:column;height:100vh;overflow:hidden;user-select:none}
+header{background:#1f1f1f;padding:10px;text-align:center;font-size:16px;border-bottom:1px solid #333;color:#4caf50}
+.cnt{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;overflow-y:auto}
+.card{background:#1e1e1e;border:1px solid #333;border-radius:8px;padding:10px}
+.row{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px}
+.log{background:#000;color:#0f0;font-family:monospace;padding:8px;border-radius:4px;font-size:11px;height:70px;overflow-y:auto}
+.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:180px;margin:0 auto}
+btn,.btn{background:#333;color:#fff;border:none;padding:12px;font-size:18px;border-radius:6px;text-align:center;cursor:pointer}
+.btn:active{background:#555}
+.p{grid-column:2}
+.d{grid-column:1/-1;background:#2e7d32;margin-top:5px}
+.warn{color:#ff5252}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<header>فاحص تفعيل البند الأول</header>
+<div class="cnt">
+<div class="card">
+<div class="row"><span>المشكلة:</span> <span class="warn">التقاط خاطئ لـ wantsBuild</span></div>
+<div class="row"><span>السبب:</span> <span>وجود كلمة "تطبيق" في السؤال</span></div>
+<div class="row"><span>النتيجة:</span> <span class="warn">حرق الحصة بـ 46 ثانية تأخير</span></div>
+</div>
+<div class="card">
+<div style="font-size:12px;margin-bottom:5px">سجل المحاكاة:</div>
+<div class="log" id="log">بدء النظام...<br>جاهز للاختبار.</div>
+</div>
+<div class="card" style="text-align:center">
+<div style="margin-bottom:8px;font-size:14px" id="pos">الإحداثيات: X=0, Y=0</div>
+<div class="ctrl">
+<div></div>
+<button class="btn p" onclick="mv('UP')">⬆️</button>
+<div></div>
+<button class="btn" onclick="mv('LEFT')">⬅️</button>
+<button class="btn" onclick="mv('DOWN')">⬇️</button>
+<button class="btn" onclick="mv('RIGHT')">➡️</button>
+<button class="btn d" onclick="mv('FIX')">إصلاح الفحص</button>
+</div>
+</div>
+</div>
+<script>
+let x=0,y=0;
+function log(m){let l=document.getElementById('log');l.innerHTML+=`<br>${m}`;l.scrollTop=l.scrollHeight;}
+function mv(d){
+if(d==='LEFT')x--;
+if(d==='RIGHT')x++;
+if(d==='UP')y--;
+if(d==='DOWN')y++;
+if(d=====undefined)return;
+if(d==='FIX'){x=0;y=0;log('تم إعادة ضبط الفحص وتجاوز wantsBuild');}
+else{log(`أمر: ${d} (X:${x}, Y:${y})`);}
+document.getElementById('pos').innerText=`الإحداثيات: X=${x}, Y=${y}`;
+}
+window.addEventListener('keydown',e=>{
+if(e.key==='ArrowLeft')mv('LEFT');
+if(e.key==='ArrowRight')mv('RIGHT');
+if(e.key==='ArrowUp')mv('UP');
+if(e.key==='ArrowDown')mv('DOWN');
+});
+</script>
+</body>
+</html>

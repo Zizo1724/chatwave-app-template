@@ -1,12 +1,69 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<title>نتائج مباريات الأمس</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+body{margin:0;font-family:Tahoma,sans-serif;background:#f0f2f5;color:#333;direction:rtl}
+header{background:#1b5e20;color:#fff;padding:15px;text-align:center;font-size:18px;font-weight:700}
+.cnt{padding:10px;max-width:600px;margin:auto}
+.card{background:#fff;border-radius:8px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.league{font-size:13px;color:#666;margin-bottom:8px;font-weight:700;border-bottom:1px solid #eee;padding-bottom:4px}
+.match{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.team{flex:1;display:flex;align-items:center;gap:8px}
+.team.home{justify-content:flex-end;text-align:right}
+.team.away{justify-content:flex-start;text-align:left}
+.score{background:#e8f5e9;color:#2e7d32;padding:4px 10px;border-radius:4px;font-weight:700;font-size:16px;margin:0 10px}
+.time{font-size:11px;color:#888;text-align:center;margin-top:8px}
+.ctrl{display:flex;justify-content:center;gap:5px;margin:15px 0}
+button{padding:8px 12px;border:0;background:#2e7d32;color:#fff;border-radius:4px;cursor:pointer;font-size:14px}
+button:active{background:#1b5e20}
+.dbg{background:#333;color:#0f0;padding:5px;font-family:monospace;font-size:11px;text-align:center;margin-top:10px;border-radius:4px}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<header>⚽ نتائج مباريات الأمس</header>
+<div class="cnt">
+<div class="ctrl">
+<button onclick="MV('UP')">UP</button>
+<button onclick="MV('DOWN')">DOWN</button>
+<button onclick="MV('LEFT')">LEFT</button>
+<button onclick="MV('RIGHT')">RIGHT</button>
+</div>
+<div id="list"></div>
+<div id="dbg" class="dbg">X:0 | Y:0 | DIR:NONE</div>
+</div>
+<script>
+let x=0,y=0;
+const d=document,
+m=[
+{l:"الدوري الإنجليزي",h:"أرسنال",a:"تشيلسي",hs:2,as:1},
+{l:"الدوري الإسباني",h:"ريال مدريد",a:"برشلونة",hs:3,as:3},
+{l:"الدوري الإيطالي",h:"يوفنتوس",a:"ميلان",hs:0,as:1},
+{l:"دوري أبطال أوروبا",h:"بايرن ميونخ",a:"باريس سان جيرمان",hs:4,as:2}
+];
+function R(){
+let h='';
+m.forEach(i=>{
+h+=`<div class="card"><div class="league">${i.l}</div><div class="match"><div class="team home"><span>${i.h}</span><span>⚽</span></div><div class="score">${i.hs} - ${i.as}</div><div class="team away"><span>⚽</span><span>${i.a}</span></div></div><div class="time">انتهت</div></div>`;
+});
+d.getElementById('list').innerHTML=h;
+}
+function MV(dir){
+if(dir==='LEFT')x--;
+if(dir==='RIGHT')x++;
+if(dir==='UP')y--;
+if(dir==='DOWN')y++;
+d.getElementById('dbg').innerText=`X:${x} | Y:${y} | DIR:${dir}`;
+}
+d.addEventListener('keydown',e=>{
+if(e.key==='ArrowLeft')MV('LEFT');
+if(e.key==='ArrowRight')MV('RIGHT');
+if(e.key==='ArrowUp')MV('UP');
+if(e.key==='ArrowDown')MV('DOWN');
+});
+R();
+</script>
+</body>
+</html>

@@ -1,12 +1,82 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دحيح الكورة</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b3f8f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center}
+.card{width:100%;max-width:430px;margin:14px;padding:20px 18px 22px;border-radius:26px;background:linear-gradient(170deg,#1461d8,#0f4bb0 60%,#0c3f97);border:1px solid #2f7bf0;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.title{font-size:20px;font-weight:800}
+.score{background:#0a2f6d;border:1px solid #2f7bf0;border-radius:999px;padding:6px 14px;font-weight:700}
+.emojis{font-size:46px;text-align:center;letter-spacing:6px;margin:18px 0 6px;line-height:1.3}
+.hint{text-align:center;color:#cfe2ff;font-size:14px;margin-bottom:14px}
+input.i{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #3f8bff;background:#0a2f6d;color:#fff;font-size:17px;text-align:center;outline:none}
+input.i::placeholder{color:#9dc0f5}
+input.i:focus{border-color:#ffffff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+button.go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:#ffffff;color:#0b3f8f;font-size:18px;font-weight:800}
+button.go:active{transform:scale(.99)}
+.result{text-align:center;margin-top:14px;min-height:24px;font-weight:700}
+.result.ok{color:#9dffb0}
+.result.no{color:#ffd0d0}
+.next{width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid #3f8bff;background:transparent;color:#cfe2ff;font-size:15px}
+.foot{text-align:center;color:#a9c7f2;font-size:12px;margin-top:14px}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<main class="card">
+  <div class="top"><div class="title">دحيح الكورة</div><div class="score" id="score">٠</div></div>
+  <div class="emojis" id="emojis">🦁🟡</div>
+  <div class="hint" id="hint">فريق كورة — اكتب اسمه</div>
+  <input class="i" id="answer" placeholder="اكتب توقعك هنا" autocomplete="off">
+  <button class="go" id="go">تحقق</button>
+  <div class="result" id="result"></div>
+  <button class="next" id="next">سؤال تاني</button>
+  <div class="foot">كل إجابة صح بنقطة</div>
+</main>
+<script>
+const rounds=[
+  {emojis:"🦁🟡", hint:"فريق كورة", answers:["الزمالك","زمالك"]},
+  {emojis:"🔴⚪", hint:"فريق كورة", answers:["الأهلي","الاهلي","أهلي","اهلي"]},
+  {emojis:"🐐⚽", hint:"لاعب كورة", answers:["ميسي","ليونيل ميسي"]},
+  {emojis:"🇵🇹🐐", hint:"لاعب كورة", answers:["رونالدو","كريستيانو رونالدو"]},
+  {emojis:"🔵🔴", hint:"فريق كورة", answers:["برشلونة","برشلونه","برسا"]},
+  {emojis:"👑⚪", hint:"فريق كورة", answers:["ريال مدريد","الريال","ريال"]},
+  {emojis:"🦅🟢", hint:"فريق كورة مصري", answers:["المصري","المصري البورسعيدي"]},
+  {emojis:"🧤🇪🇬", hint:"حارس مرمى مصري", answers:["الشناوي","محمد الشناوي"]},
+  {emojis:"🇦🇷🔟", hint:"لاعب كورة", answers:["مارادونا","دييجو مارادونا"]},
+  {emojis:"⚫⚪", hint:"فريق كورة", answers:["يوفنتوس","اليوفي"]}
+];
+let i=0, score=0, asked=false;
+const norm=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/[ًٌٍَُِّْـ]/g,"").replace(/\s+/g," ").trim().toLowerCase();
+function draw(){
+  const r=rounds[i];
+  document.getElementById("emojis").textContent=r.emojis;
+  document.getElementById("hint").textContent=r.hint;
+  document.getElementById("answer").value="";
+  document.getElementById("result").textContent="";
+  document.getElementById("result").className="result";
+  document.getElementById("answer").disabled=false;
+  asked=false;
+}
+function check(){
+  if(asked) return;
+  const r=rounds[i], said=norm(document.getElementById("answer").value);
+  if(!said) return;
+  asked=true;
+  const ok=r.answers.some(a=>norm(a)===said);
+  const res=document.getElementById("result");
+  if(ok){score++;res.textContent="صح! +١";res.className="result ok";}
+  else{res.textContent="غلط — الإجابة: "+r.answers[0];res.className="result no";}
+  document.getElementById("score").textContent=score.toLocaleString("ar-EG");
+  document.getElementById("answer").disabled=true;
+}
+document.getElementById("go").onclick=check;
+document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+document.getElementById("next").onclick=()=>{i=(i+1)%rounds.length;draw();};
+draw();
+</script>
+</body>
+</html>

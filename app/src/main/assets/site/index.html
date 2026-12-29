@@ -1,12 +1,49 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجل الأخطاء</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+body{margin:0;font-family:Tahoma,sans-serif;background:#121212;color:#e0e0e0;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{background:#1f1f1f;padding:12px;text-align:center;font-weight:bold;border-bottom:1px solid #333}
+.main{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.card{background:#1e1e1e;border-right:4px solid #cf6679;padding:10px;border-radius:4px;font-size:14px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.title{font-weight:bold;color:#ffb74d;margin-bottom:4px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:#1f1f1f;border-top:1px solid #333}
+button{background:#333;color:#fff;border:0;padding:14px;font-size:18px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+button:active{background:#555}
+.b-up{grid-column:2}
+.b-left{grid-column:1}
+.b-right{grid-column:3}
+.b-down{grid-column:2}
+.log{background:#2a2a2a;padding:8px;border-radius:4px;font-family:monospace;font-size:12px}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<header>تقرير فشل البناء</header>
+<div class="main" id="m">
+<div class="card"><div class="title">1. فشل البناء</div><div>البناء فشل مرتين. اللي شفته «جاهز» كان لينك بناء قديم، مش بتاع طلبك.</div></div>
+<div class="card"><div class="title">2. تغيير الاسم</div><div>الاسم كان «بتاع نتائج مباريات الأمس». بقى «نتائج مباريات الأمس».</div></div>
+<div class="card"><div class="title">3. التكرار</div><div>أربع ردود في 8 ثواني كلها «هصلح فورًا». وبقى رد واحد لكل دورة.</div></div>
+<div class="card"><div class="title">4. التفاصيل</div><div>سؤالك «تعرف تفاصيل التطبيق ايه» ما اتجاوبش لاء.</div></div>
+<div class="log" id="l">حالة الاتجاهات: X=0, Y=0</div>
+</div>
+<div class="controls">
+<button class="b-up" onclick="mv('UP')">⬆️</button>
+<button class="b-left" onclick="mv('LEFT')">⬅️</button>
+<button class="b-down" onclick="mv('DOWN')">⬇️</button>
+<button class="b-right" onclick="mv('RIGHT')">➡️</button>
+</div>
+<script>
+let x=0,y=0;
+function mv(d){
+if(d==='LEFT')x--;
+if(d==='RIGHT')x++;
+if(d==='UP')y--;
+if(d==='DOWN')y++;
+document.getElementById('l').innerText=`الحركة: ${d} | X=${x}, Y=${y}`;
+}
+</script>
+</body>
+</html>

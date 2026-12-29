@@ -2,54 +2,32 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<title>قصة الفتاة والثعلب</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>البنت والثعلب</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
-body{background:#f4ecd8;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
-.app{width:100%;max-width:400px;height:100%;max-height:700px;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 10px rgba(0,0,0,.1);position:relative}
-header{background:#d35400;color:#fff;padding:15px;text-align:center;font-size:20px;font-weight:bold}
-.content{flex:1;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative}
-.ill{font-size:80px;margin-bottom:20px;background:#fef9e7;width:140px;height:140px;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:inset 0 0 10px rgba(0,0,0,.05)}
-.text{font-size:18px;color:#333;line-height:1.6;min-height:100px}
-footer{padding:15px;display:flex;justify-content:space-between;background:#f9f9f9;border-top:1px solid #ddd}
-button{background:#d35400;color:#fff;border:0;padding:10px 20px;border-radius:20px;font-size:16px;cursor:pointer;outline:0}
-button:disabled{background:#ccc;cursor:not-allowed}
-.page-num{align-self:center;color:#666;font-size:14px}
+body,html{margin:0;padding:0;height:100%;font-family:sans-serif;background:#fdf6e3;color:#333}
+.pg{display:none;position:absolute;inset:0;padding:2rem;box-sizing:border-box;overflow:auto}
+.sh{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:1.2rem;line-height:1.5}
+.btn{position:absolute;background:rgba(0,0,0,.2);border:none;color:#fff;padding:.5rem 1rem;font-size:1.5rem;cursor:pointer}
+#l{left:0;bottom:0}
+#r{right:0;bottom:0}
 </style>
 </head>
 <body>
-<div class="app">
-<header>قصة البنت والثعلب</header>
-<div class="content">
-<div class="ill" id="ill">👧🦊</div>
-<div class="text" id="txt">كانت هناك فتاة صغيرة اسمها ليلى، تحب اللعب في الغابة المجاورة لبيتها كل مساء.</div>
-</div>
-<footer>
-<button id="prev" onclick="ch(-1)" disabled>السابق</button>
-<span class="page-num" id="pg">1 / 5</span>
-<button id="next" onclick="ch(1)">التالي</button>
-</footer>
-</div>
+<div class="pg sh" id="p0"><h1>قصة الفتاة والثعلب</h1><p>👧🦊</p></div>
+<div class="pg sh" id="p1"><p>في غابة هادئة، عاشت فتاة صغيرة تُدعى سارة.</p><p>كانت تحب الاستكشاف واللعب بين الأشجار.</p></div>
+<div class="pg sh" id="p2"><p>يومًا ما، رأت سارة ثعلبًا جميلًا يركض بين الأغصان.</p><p>🦊</p></div>
+<div class="pg sh" id="p3"><p>اقتربت سارة بحذر، وقالت: "مرحبًا يا ثعلب! هل تريد اللعب معي؟"</p><p>ابتسم الثعلب ورد: "بالطبع!"</p></div>
+<div class="pg sh" id="p4"><p>لعبا معًا، وجدا الكثير من الفواكه والزهور.</p><p>صارت صداقتهما أجمل من أي شيء آخر.</p></div>
+<div class="pg sh" id="p5"><p>ومنذ ذلك الحين، أصبحت سارة والثعلب أصدقاء لا يفترقان.</p><p>النهاية 🌟</p></div>
+<button class="btn" id="l">←</button>
+<button class="btn" id="r">→</button>
 <script>
-let p=0;
-const d=[
-{t:"كانت هناك فتاة صغيرة اسمها ليلى، تحب اللعب في الغابة المجاورة لبيتها كل مساء.",i:"👧🌲"},
-{t:"في أحد الأيام، رأت ليلى ثعلبًا صغيرًا يختبئ خلف الشجرة ويبدو عليه الجوع والخوف.",i:"🦊🌳"},
-{t:"اقتربت ليلى بحذر وأعطته قطعة خبز كانت تحملها في سلتها الصغيرة.",i:"🍞👧"},
-{t:"أكل الثعلب بسعادة، وهز ذيله شكراً لليلى، ومنذ ذلك اليوم أصبحا صديقين حميمين.",i:"❤️🦊"},
-{t:"كانا يلعبان معًا كل يوم في الغابة، وتعلبت ليلى أن الرفق بالحيوان جميل.",i:"🌟👧🦊"}
-];
-function ch(n){
-p+=n;
-if(p<0)p=0;
-if(p>=d.length)p=d.length-1;
-document.getElementById("txt").innerText=d[p].t;
-document.getElementById("ill").innerText=d[p].i;
-document.getElementById("pg").innerText=(p+1)+" / "+d.length;
-document.getElementById("prev").disabled=(p===0);
-document.getElementById("next").disabled=(p===d.length-1);
-}
+let i=0,pg=document.querySelectorAll('.pg'),l=document.getElementById('l'),r=document.getElementById('r');
+function show(){pg.forEach((e,j)=>e.style.display=j===i?'flex':'none')}
+l.onclick=()=>{if(i>0){i--}show()};
+r.onclick=()=>{if(i<pg.length-1){i++}show()};
+show();
 </script>
 </body>
 </html>

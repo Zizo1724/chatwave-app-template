@@ -35,6 +35,36 @@ jobs:
           else
             echo "::warning::no store key — the APK is debug-signed and will not update over an installed one"
           fi
+      - name: launcher icon
+        # The picture he sent is the icon. It arrives as logo-source.<ext> on the branch (the app writes it
+        # beside the page), and this step cuts the five densities the launcher reads. The stock strip sits at
+        # the bottom of his picture, so the bottom fifth is cut before the square is made; nothing of the
+        # watermark reaches the APK. A branch with no picture keeps the default icon, and says so.
+        run: |
+          set -e
+          # ImageMagick is not on the runner image, and without it the step failed the whole build at
+          # exit 127 the first time it ran with a picture present.
+          if ! command -v convert >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq imagemagick
+          fi
+          SRC="$(ls logo-source.* 2>/dev/null | head -1 || true)"
+          if [ -z "$SRC" ]; then echo "no logo-source on this branch — the default icon stays"; exit 0; fi
+          W=$(identify -format "%w" "$SRC"); H=$(identify -format "%h" "$SRC")
+          KEEP=$(( H * 80 / 100 ))
+          convert "$SRC" -crop "${W}x${KEEP}+0+0" +repage -background white -alpha remove \
+            -gravity center -resize 512x512^ -extent 512x512 /tmp/icon512.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            D="${pair%%:*}"; S="${pair##*:}"
+            mkdir -p "app/src/main/res/mipmap-$D"
+            convert /tmp/icon512.png -resize "${S}x${S}" "app/src/main/res/mipmap-$D/ic_launcher.png"
+          done
+          # The manifest must point at it, whatever branch this is.
+          if ! grep -q 'android:icon' app/src/main/AndroidManifest.xml; then
+            sed -i 's|<application|<application\n        android:icon="@mipmap/ic_launcher"|' app/src/main/AndroidManifest.xml
+          fi
+          ls -l app/src/main/res/mipmap-*/ic_launcher.png
+          grep -n 'android:icon' app/src/main/AndroidManifest.xml
       - name: build
         run: |
           set -e
@@ -76,7 +106,21 @@ jobs:
             [ "$H" = "200" ] && break
             sleep 3
           done
+          # Handed to the next step so it can tell the app the build is done.
+          echo "LINK=$LINK" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: wavy-app-apk
           path: wavy-app.apk
+      # The app learns the APK exists from here instead of discovering it on the next minute tick, which is
+      # the ~60s a person waits between the build finishing and the link arriving. The link is the
+      # credential: the app checks it against a build that is really pending and refuses anything else.
+      # `|| true` is deliberate — if this call fails, the minute tick still delivers, so a broken callback
+      # can slow a link down but can never lose it.
+      - name: tell the app the build is done
+        run: |
+          set -e
+          curl -sS -m 20 -X POST "https://pocket-voice-moments.vercel.app/pachatapi?deliver=1" \
+            -H "content-type: application/json" \
+            -H "x-build-key: $LINK" \
+            -d '{}' || true

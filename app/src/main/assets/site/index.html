@@ -1,12 +1,64 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ساعة رقمية</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0d0d0f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center}
+.card{width:100%;max-width:420px;margin:16px;padding:28px 22px 24px;border-radius:28px;background:linear-gradient(160deg,#1b0d0d,#16090a 60%,#120708);border:1px solid #3a1414;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+.logo{display:flex;justify-content:center;margin-bottom:18px}
+.logo svg{width:88px;height:88px;filter:drop-shadow(0 6px 14px rgba(255,59,48,.35))}
+.time{font-size:56px;font-weight:700;letter-spacing:3px;text-align:center;color:#ff3b30;font-variant-numeric:tabular-nums}
+.sec{font-size:22px;font-weight:600;color:#ff6b62;margin-inline-start:6px}
+.date{text-align:center;color:#b9a5a5;font-size:16px;margin-top:8px}
+.line{height:1px;background:linear-gradient(90deg,transparent,#4a1a1a,transparent);margin:22px 0 18px}
+.row{display:flex;gap:10px;justify-content:center}
+.btn{flex:1;padding:12px 8px;border-radius:14px;border:1px solid #4a1a1a;background:#221012;color:#ff8f88;font-size:15px;font-weight:600}
+.btn:active{background:#ff3b30;color:#fff}
+.foot{text-align:center;color:#6b5a5a;font-size:12px;margin-top:16px}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<main class="card">
+  <div class="logo">
+    <svg viewBox="0 0 100 100" role="img" aria-label="ساعة">
+      <circle cx="50" cy="50" r="44" fill="#1b0d0d" stroke="#ff3b30" stroke-width="6"/>
+      <circle cx="50" cy="50" r="4" fill="#ff3b30"/>
+      <line id="h" x1="50" y1="50" x2="50" y2="28" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <line id="m" x1="50" y1="50" x2="50" y2="18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <line id="s" x1="50" y1="50" x2="50" y2="14" stroke="#ff3b30" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="50" cy="76" r="2.5" fill="#7a2a26"/>
+    </svg>
+  </div>
+  <div class="time"><span id="t">00:00</span><span class="sec" id="s2">00</span></div>
+  <div class="date" id="d">—</div>
+  <div class="line"></div>
+  <div class="row">
+    <button class="btn" id="h24">٢٤ ساعة</button>
+    <button class="btn" id="h12">١٢ ساعة</button>
+  </div>
+  <div class="foot">ساعة رقمية</div>
+</main>
+<script>
+let h24=true;
+const pad=n=>String(n).padStart(2,'0');
+function tick(){
+  const now=new Date();
+  let h=now.getHours();
+  if(!h24){h=h%12||12;}
+  document.getElementById('t').textContent=pad(h)+':'+pad(now.getMinutes());
+  document.getElementById('s2').textContent=pad(now.getSeconds());
+  document.getElementById('d').textContent=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const s=now.getSeconds(),m=now.getMinutes(),hh=now.getHours()%12;
+  document.getElementById('s').setAttribute('transform','rotate('+(s*6)+' 50 50)');
+  document.getElementById('m').setAttribute('transform','rotate('+(m*6+s*0.1)+' 50 50)');
+  document.getElementById('h').setAttribute('transform','rotate('+(hh*30+m*0.5)+' 50 50)');
+}
+document.getElementById('h24').onclick=()=>{h24=true;tick();};
+document.getElementById('h12').onclick=()=>{h24=false;tick();};
+setInterval(tick,1000);tick();
+</script>
+</body>
+</html>

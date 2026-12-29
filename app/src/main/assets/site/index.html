@@ -1,12 +1,34 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
+<head>
+<meta charset="UTF-8">
+<title>دحيح الكورة</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+b{font-family:sans-serif}
+h{margin:0;padding:10px;background:#0055a0;color:#fff;display:flex;align-items:center;gap:.5rem}
+c{display:flex;flex-direction:column;align-items:center;padding:1rem}
+e{font-size:3rem;margin:1rem 0}
+i{width:80%;max-width:300px;padding:.5rem;font-size:1.2rem}
+a{margin-top:.5rem;padding:.5rem 1rem;background:#0055a0;color:#fff;border:none;border-radius:4px}
+p{margin-top:1rem;font-size:1rem}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<h><svg width="30" height="30" viewBox="0 0 64 64" fill="#fff"><circle cx="32" cy="32" r="30"/><path d="M32 12l4 12h12l-10 8 4 12-10-8-10 8 4-12-10-8h12z" fill="#0066cc"/></svg>دحيح الكورة</h>
+<c>
+<e id="clue">❓</e>
+<input id="ans" class="i" placeholder="اكتب إجابتك">
+<a id="go">تحقق</a>
+<p id="msg"></p>
+</c>
+<script>
+const d=[{c:"🇪🇬⚽",a:"مصر"},{c:"🇧🇷⚽",a:"البرازيل"},{c:"🇦🇷⚽",a:"الأرجنتين"},{c:"⚽👟",a:"كورة"},{c:"🦁⚽",a:"المنتخب الإنجليزي"}];
+let i=0;
+const r=document.getElementById('clue'),a=document.getElementById('ans'),g=document.getElementById('go'),m=document.getElementById('msg');
+function n(){if(i>=d.length){r.textContent="🏁";m.textContent="انتهى!";g.disabled=true;return}r.textContent=d[i].c;a.value='';m.textContent='';}
+g.onclick=()=>{if(a.value.trim().toLowerCase()===d[i].a.toLowerCase()){m.textContent='صحيح! 🎉';i++;setTimeout(n,800)}else m.textContent='خطأ! حاول مرة ثانية.'};
+n();
+</script>
+</body>
+</html>

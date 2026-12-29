@@ -81,6 +81,21 @@ jobs:
           fi
           ls -l app/src/main/res/mipmap-*/ic_launcher.png
           grep -n 'android:icon' app/src/main/AndroidManifest.xml
+      - name: version
+        # He asked at 1705-1706 that the app know which build it is: versionCode goes up with every build so a
+        # new one installs over the old, versionName is the build id he can read out loud, and the page shows
+        # it in the footer. Nothing here claims automatic updates.
+        run: |
+          set -e
+          ID=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]')
+          [ -n "$ID" ] || ID=$(date -u +%Y%m%d%H%M)
+          VCODE=${{ github.run_number }}
+          sed -i "s/versionCode [0-9]\+/versionCode $VCODE/" app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"build $ID\"/" app/build.gradle
+          if grep -q '__VERSION__' app/src/main/assets/site/index.html; then
+            sed -i "s/__VERSION__/build $ID/g" app/src/main/assets/site/index.html
+          fi
+          grep -n 'versionCode\|versionName' app/build.gradle
       - name: build
         run: |
           set -e

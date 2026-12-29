@@ -2,83 +2,54 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>قصة الطفلة والثعلب</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البنت والثعلب</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
-body{background:#f0e6d2;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
-.app{width:100%;max-width:400px;height:100%;max-height:700px;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 10px rgba(0,0,0,.2);position:relative}
-header{background:#d35400;color:#fff;padding:15px;text-align:center;font-size:1.2rem;font-weight:bold}
-.book{flex:1;position:relative;overflow:hidden;perspective:1000px;background:#fffdfa}
-.page{position:absolute;width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;backface-visibility:hidden;transition:.5s transform ease-in-out;background:#fffdfa}
-.art{font-size:5rem;margin:20px 0}
-.txt{font-size:1.1rem;line-height:1.6;color:#333}
-nav{display:flex;justify-content:space-between;padding:15px;background:#fafafa;border-top:1px solid #ddd}
-button{background:#d35400;color:#fff;border:none;padding:10px 20px;border-radius:5px;font-size:1rem;cursor:pointer}
-button:disabled{background:#ccc;cursor:default}
-.page-num{font-size:.9rem;color:#666;align-self:center}
-.hidden{display:none}
+body{background:#f4ecd8;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
+.app{width:100%;max-width:400px;height:100%;max-height:700px;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 10px rgba(0,0,0,.1);position:relative}
+header{background:#d35400;color:#fff;padding:15px;text-align:center;font-size:20px;font-weight:bold}
+.content{flex:1;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative}
+.ill{font-size:80px;margin-bottom:20px;background:#fef9e7;width:140px;height:140px;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:inset 0 0 10px rgba(0,0,0,.05)}
+.text{font-size:18px;color:#333;line-height:1.6;min-height:100px}
+footer{padding:15px;display:flex;justify-content:space-between;background:#f9f9f9;border-top:1px solid #ddd}
+button{background:#d35400;color:#fff;border:0;padding:10px 20px;border-radius:20px;font-size:16px;cursor:pointer;outline:0}
+button:disabled{background:#ccc;cursor:not-allowed}
+.page-num{align-self:center;color:#666;font-size:14px}
 </style>
 </head>
 <body>
 <div class="app">
-<header>قصة ليلى والثعلب الماكر</header>
-<div class="book" id="book">
-<div class="page" data-i="0">
-<div class="art">👧🦊</div>
-<div class="txt">كانت هناك فتاة صغيرة اسمها ليلى، تعيش بجوار الغابة الكبيرة. كانت ليلى تحب الذهاب إلى الغابة لجمع الزهور البرية الملونة.</div>
+<header>قصة البنت والثعلب</header>
+<div class="content">
+<div class="ill" id="ill">👧🦊</div>
+<div class="text" id="txt">كانت هناك فتاة صغيرة اسمها ليلى، تحب اللعب في الغابة المجاورة لبيتها كل مساء.</div>
 </div>
-<div class="page" data-i="1">
-<div class="art">🌳🌸</div>
-<div class="txt">في يوم من الأيام، ذهبت ليلى بعيداً في الغابة وبينما كانت تجمع الزهور، ظهر لها ثعلب برتقالي ذكي بعينين براقتين.</div>
-</div>
-<div class="page" data-i="2">
-<div class="art">🦊💬</div>
-<div class="txt">قال الثعلب بصوت لطيف: "أهلاً بك يا ليلى في غابتي الجميلة. هل تبحثين عن أجمل زهرة؟" خافت ليلى قليلاً لكنها تذكرت نصيحة أمها.</div>
-</div>
-<div class="page" data-i="3">
-<div class="art">🧺🍎</div>
-<div class="txt">أجابت ليلى بشجاعة: "نعم، ولكني يجب أن أعود للبيت الآن". ابتسم الثعلب وقال: "خذي هذه التفاحة الحلوة كهدية صداقة واذهبي من هذا الطريق الآمن".</div>
-</div>
-<div class="page" data-i="4">
-<div class="art">🏡❤️</div>
-<div class="txt">شكرت ليلى الثعلب العطوف وعادت إلى منزلها مسرعة وهي تحمل قصتها الجميلة مع الثعلب الذكي لتخبرها لأبيها وأمها. النهاية.</div>
-</div>
-</div>
-<nav>
-<button id="prev" onclick="mv(-1)" disabled>السابق</button>
-<span class="page-num" id="pnum">1 / 5</span>
-<button id="next" onclick="mv(1)">التالي</button>
-</nav>
+<footer>
+<button id="prev" onclick="ch(-1)" disabled>السابق</button>
+<span class="page-num" id="pg">1 / 5</span>
+<button id="next" onclick="ch(1)">التالي</button>
+</footer>
 </div>
 <script>
-let cur=0;
-const pages=document.querySelectorAll('.page');
-const total=pages.length;
-const prevBtn=document.getElementById('prev');
-const nextBtn=document.getElementById('next');
-const pnum=document.getElementById('pnum');
-
-function upd(){
-pages.forEach((p,i)=>{
-if(i<cur){
-p.style.transform='translateX(-100%)';
-}else{
-p.style.transform='translateX(0)';
+let p=0;
+const d=[
+{t:"كانت هناك فتاة صغيرة اسمها ليلى، تحب اللعب في الغابة المجاورة لبيتها كل مساء.",i:"👧🌲"},
+{t:"في أحد الأيام، رأت ليلى ثعلبًا صغيرًا يختبئ خلف الشجرة ويبدو عليه الجوع والخوف.",i:"🦊🌳"},
+{t:"اقتربت ليلى بحذر وأعطته قطعة خبز كانت تحملها في سلتها الصغيرة.",i:"🍞👧"},
+{t:"أكل الثعلب بسعادة، وهز ذيله شكراً لليلى، ومنذ ذلك اليوم أصبحا صديقين حميمين.",i:"❤️🦊"},
+{t:"كانا يلعبان معًا كل يوم في الغابة، وتعلبت ليلى أن الرفق بالحيوان جميل.",i:"🌟👧🦊"}
+];
+function ch(n){
+p+=n;
+if(p<0)p=0;
+if(p>=d.length)p=d.length-1;
+document.getElementById("txt").innerText=d[p].t;
+document.getElementById("ill").innerText=d[p].i;
+document.getElementById("pg").innerText=(p+1)+" / "+d.length;
+document.getElementById("prev").disabled=(p===0);
+document.getElementById("next").disabled=(p===d.length-1);
 }
-});
-pnum.innerText=`${cur+1} / ${total}`;
-prevBtn.disabled=cur===0;
-nextBtn.disabled=cur===total-1;
-}
-
-function mv(d){
-if((d===1 && cur<total-1)||(d===-1 && cur>0)){
-cur+=d;
-upd();
-}
-}
-upd();
 </script>
 </body>
 </html>

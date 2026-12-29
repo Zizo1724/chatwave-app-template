@@ -90,6 +90,12 @@ jobs:
           ID=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]')
           [ -n "$ID" ] || ID=$(date -u +%Y%m%d%H%M)
           VCODE=${{ github.run_number }}
+          # The package is the app's identity: same app, same package on every rebuild, so a new build
+          # updates over the old one; a different app is a different package and sits beside it. Derived
+          # from the branch's own slug, so it cannot drift from the name, and a hand-edited branch cannot
+          # fall back to the template default.
+          PKG="app.wavy.$(printf '%s' "${GITHUB_REF_NAME#app/}" | tr -cd 'a-z0-9')"
+          sed -i "s/applicationId \"[^\"]*\"/applicationId \"$PKG\"/" app/build.gradle
           sed -i "s/versionCode [0-9]\+/versionCode $VCODE/" app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"build $ID\"/" app/build.gradle
           if grep -q '__VERSION__' app/src/main/assets/site/index.html; then

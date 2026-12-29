@@ -76,7 +76,21 @@ jobs:
             [ "$H" = "200" ] && break
             sleep 3
           done
+          # Handed to the next step so it can tell the app the build is done.
+          echo "LINK=$LINK" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: wavy-app-apk
           path: wavy-app.apk
+      # The app learns the APK exists from here instead of discovering it on the next minute tick, which is
+      # the ~60s a person waits between the build finishing and the link arriving. The link is the
+      # credential: the app checks it against a build that is really pending and refuses anything else.
+      # `|| true` is deliberate — if this call fails, the minute tick still delivers, so a broken callback
+      # can slow a link down but can never lose it.
+      - name: tell the app the build is done
+        run: |
+          set -e
+          curl -sS -m 20 -X POST "https://pocket-voice-moments.vercel.app/pachatapi?deliver=1" \
+            -H "content-type: application/json" \
+            -H "x-build-key: $LINK" \
+            -d '{}' || true

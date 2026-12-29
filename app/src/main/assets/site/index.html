@@ -1,283 +1,54 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>لعبة الرامي 🎯</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: #1a1a2e;
-            color: #ffffff;
-            font-family: Tahoma, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            height: 100vh;
-            overflow: hidden;
-        }
-        header {
-            text-align: center;
-            padding: 10px;
-            background: #16213e;
-            width: 100%;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        h1 {
-            margin: 0;
-            font-size: 20px;
-            color: #e94560;
-        }
-        .score-board {
-            font-size: 16px;
-            margin-top: 5px;
-        }
-        #game-container {
-            position: relative;
-            width: 100%;
-            flex-grow: 1;
-            background: #0f3460;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        canvas {
-            background: #1f4068;
-            display: block;
-        }
-        .controls {
-            display: grid;
-            grid-template-columns: repeat(3, 70px);
-            grid-template-rows: repeat(2, 60px);
-            gap: 10px;
-            padding: 15px;
-            background: #16213e;
-            width: 100%;
-            justify-content: center;
-            box-shadow: 0 -4px 6px rgba(0,0,0,0.3);
-        }
-        .btn {
-            background-color: #e94560;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px #c2253f;
-            transition: 0.1s;
-        }
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 0 #c2253f;
-        }
-        .btn-up { grid-column: 2; grid-row: 1; }
-        .btn-left { grid-column: 1; grid-row: 2; }
-        .btn-down { grid-column: 2; grid-row: 2; }
-        .btn-right { grid-column: 3; grid-row: 2; }
-        .btn-fire {
-            grid-column: 3;
-            grid-row: 1;
-            background-color: #f39c12;
-            box-shadow: 0 4px #d68910;
-            font-size: 18px;
-        }
-        .btn-fire:active {
-            box-shadow: 0 0 #d68910;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ساعة رقمية</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#121212;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+.app{display:flex;flex-direction:column;align-items:center;background:#1e1e1e;padding:20px;border-radius:20px;box-shadow:0 8px 16px rgba(0,0,0,.5);width:90%;max-width:320px}
+.logo{font-size:40px;margin-bottom:10px}
+.time{font-size:48px;font-weight:700;letter-spacing:2px;color:#00e676;margin:15px 0}
+.date{font-size:18px;color:#aaa;margin-bottom:20px}
+.ctrls{display:grid;grid-template-columns:repeat(3,60px);gap:10px;margin-top:10px}
+button{background:#333;color:#fff;border:none;border-radius:10px;font-size:24px;height:60px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+button:active{background:#00e676;color:#121212}
+.up{grid-column:2}
+.left{grid-column:1;grid-row:2}
+.right{grid-column:3;grid-row:2}
+.down{grid-column:2;grid-row:2}
+.info{font-size:12px;color:#666;margin-top:15px;text-align:center}
+</style>
 </head>
 <body>
-
-    <header>
-        <h1>لعبة الرامي 🎯</h1>
-        <div class="score-board">النقاط: <span id="score">0</span> | المحاولات: <span id="attempts">5</span></div>
-    </header>
-
-    <div id="game-container">
-        <canvas id="gameCanvas"></canvas>
-    </div>
-
-    <div class="controls">
-        <button class="btn btn-up" id="btn-up">⬆️</button>
-        <button class="btn btn-left" id="btn-left">⬅️</button>
-        <button class="btn btn-down" id="btn-down">⬇️</button>
-        <button class="btn btn-right" id="btn-right">➡️</button>
-        <button class="btn btn-fire" id="btn-fire">🎯 رمي</button>
-    </div>
-
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-
-        function resizeCanvas() {
-            const container = document.getElementById('game-container');
-            canvas.width = container.clientWidth;
-            canvas.height = container.clientHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        let score = 0;
-        let attempts = 5;
-
-        // إحداثيات الهدف 🎯
-        let target = {
-            x: canvas.width * 0.75,
-            y: canvas.height * 0.5,
-            radius: 30,
-            speedY: 2
-        };
-
-        // إحداثيات الرامي/السهم
-        let shooter = {
-            x: 50,
-            y: canvas.height * 0.5,
-            radius: 15
-        };
-
-        // سهم اللاعب
-        let arrow = {
-            x: shooter.x,
-            y: shooter.y,
-            active: false,
-            speed: 12
-        };
-
-        function move(direction) {
-            const step = 20;
-            if (direction === 'UP') {
-                shooter.y -= step;
-                if (shooter.y < 20) shooter.y = 20;
-            }
-            if (direction === 'DOWN') {
-                shooter.y += step;
-                if (shooter.y > canvas.height - 20) shooter.y = canvas.height - 20;
-            }
-            if (direction === 'LEFT') {
-                shooter.x -= step;
-                if (shooter.x < 20) shooter.x = 20;
-            }
-            if (direction === 'RIGHT') {
-                shooter.x += step;
-                if (shooter.x > canvas.width / 2) shooter.x = canvas.width / 2;
-            }
-            
-            if (!arrow.active) {
-                arrow.y = shooter.y;
-                arrow.x = shooter.x;
-            }
-        }
-
-        function fireArrow() {
-            if (!arrow.active && attempts > 0) {
-                arrow.active = true;
-                arrow.x = shooter.x;
-                arrow.y = shooter.y;
-                attempts--;
-                document.getElementById('attempts').innerText = attempts;
-            }
-        }
-
-        // ربط الأزرار بالاتجاهات المطلوبة بدقة
-        document.getElementById('btn-up').addEventListener('click', () => move('UP'));
-        document.getElementById('btn-down').addEventListener('click', () => move('DOWN'));
-        document.getElementById('btn-left').addEventListener('click', () => move('LEFT'));
-        document.getElementById('btn-right').addEventListener('click', () => move('RIGHT'));
-        document.getElementById('btn-fire').addEventListener('click', fireArrow);
-
-        // حلقة اللعبة
-        function update() {
-            // حركة الهدف صعوداً وهبوطاً
-            target.y += target.speedY;
-            if (target.y - target.radius < 0 || target.y + target.radius > canvas.height) {
-                target.speedY *= -1;
-            }
-
-            // حركة السهم
-            if (arrow.active) {
-                arrow.x += arrow.speed;
-
-                // التحقق من الاصطدام بالهدف
-                let distX = arrow.x - target.x;
-                let distY = arrow.y - target.y;
-                let distance = Math.sqrt(distX * distX + distY * distY);
-
-                if (distance < target.radius) {
-                    score += 10;
-                    document.getElementById('score').innerText = score;
-                    arrow.active = false;
-                    resetRound();
-                } else if (arrow.x > canvas.width) {
-                    arrow.active = false;
-                    resetRound();
-                }
-            }
-        }
-
-        function resetRound() {
-            if (attempts <= 0) {
-                setTimeout(() => {
-                    alert('انتهت اللعبة! مجموع النقاط: ' + score);
-                    score = 0;
-                    attempts = 5;
-                    document.getElementById('score').innerText = score;
-                    document.getElementById('attempts').innerText = attempts;
-                }, 100);
-            }
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // رسم الهدف 🎯
-            ctx.beginPath();
-            ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
-            ctx.fillStyle = '#e94560';
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(target.x, target.y, target.radius * 0.6, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(target.x, target.y, target.radius * 0.2, 0, Math.PI * 2);
-            ctx.fillStyle = '#e94560';
-            ctx.fill();
-
-            // رسم الرامي 🏹
-            ctx.font = '24px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('🏹', shooter.x, shooter.y);
-
-            // رسم السهم
-            if (arrow.active) {
-                ctx.beginPath();
-                ctx.moveTo(arrow.x - 15, arrow.y);
-                ctx.lineTo(arrow.x, arrow.y);
-                ctx.strokeStyle = '#f39c12';
-                ctx.lineWidth = 4;
-                ctx.stroke();
-            }
-        }
-
-        function loop() {
-            update();
-            draw();
-            requestAnimationFrame(loop);
-        }
-
-        loop();
-    </script>
+<div class="app">
+<div class="logo">⏰</div>
+<div class="time" id="t">00:00:00</div>
+<div class="date" id="d">--/--/----</div>
+<div class="ctrls">
+<button class="up" onclick="mv('UP')">⬆️</button>
+<button class="left" onclick="mv('LEFT')">⬅️</button>
+<button class="down" onclick="mv('DOWN')">⬇️</button>
+<button class="right" onclick="mv('RIGHT')">➡️</button>
+</div>
+<div class="info" id="inf">جاهز</div>
+</div>
+<script>
+function upT(){
+let n=new Date();
+document.getElementById('t').innerText=n.toLocaleTimeString('en-US',{hour12:false});
+document.getElementById('d').innerText=n.toLocaleDateString('ar-EG');
+}
+setInterval(upT,1000);upT();
+let x=0,y=0;
+function mv(d){
+if(d==='LEFT')x-=10;
+if(d==='RIGHT')x+=10;
+if(d==='UP')y-=10;
+if(d==='DOWN')y+=10;
+document.getElementById('inf').innerText=d+': X:'+x+' Y:'+y;
+}
+</script>
 </body>
 </html>

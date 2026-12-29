@@ -1,12 +1,33 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<title>تحكم</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+b{font-family:sans-serif}
+c{display:flex;flex-direction:column;align-items:center;height:100vh;justify-content:center}
+d{position:relative;width:90vmin;height:90vmin;background:#eef;border:2px solid #ccc}
+e{position:absolute;width:40px;height:40px;background:#4a90e2;border-radius:6px;top:calc(50% - 20px);left:calc(50% - 20px)}
+f{display:grid;grid-template: "u u u" "l . r" "d d d"/1fr 1fr 1fr;gap:5px;margin-top:20px}
+g{font-size:2rem;padding:10px;background:#fff;border:1px solid #999;border-radius:6px;cursor:pointer}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<c>
+<b>تحكم الاتجاه</b>
+<d><e id="p"></e></d>
+<f>
+<g data-d="UP">⬆️</g>
+<g data-d="LEFT">⬅️</g>
+<g data-d="RIGHT">➡️</g>
+<g data-d="DOWN">⬇️</g>
+</f>
+</c>
+<script>
+p=document.getElementById('p')
+step=15
+document.querySelectorAll('g').forEach(b=>b.onclick=()=>{d=b.dataset.d;rc=p.getBoundingClientRect();pc=d=='LEFT'?rc.left-step:d=='RIGHT'?rc.left+step:d=='UP'?rc.top-step:rc.top+step;p.style.left='calc('+pc+'px)'} )
+</script>
+</body>
+</html>

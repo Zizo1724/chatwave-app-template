@@ -1,12 +1,85 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قصة أطفال</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+body{margin:0;font-family:Tahoma,sans-serif;background:#fce4ec;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden;user-select:none}
+.ph{width:100%;max-width:400px;height:100%;max-height:750px;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 20px rgba(0,0,0,.15);position:relative}
+.sc{flex:1;display:none;flex-direction:column;padding:20px;box-sizing:border-box;overflow-y:auto}
+.sc.act{display:flex}
+.c1{justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#ff80ab,#ff4081);color:#fff}
+.c1 h1{font-size:32px;margin:10px 0}
+.icon{font-size:80px;margin-bottom:20px}
+.btn{background:#fff;color:#e91e63;border:0;padding:12px 30px;font-size:18px;border-radius:25px;cursor:pointer;font-weight:bold;margin-top:20px;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.btn:active{transform:scale(.95)}
+.bk{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;perspective:1000px;margin:20px 0}
+.pg{width:100%;height:320px;background:#fffbf0;border:2px solid #d7ccc8;border-radius:10px;padding:20px;box-sizing:border-box;box-shadow:0 5px 15px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;transition:.6s transform;backface-visibility:hidden}
+.pg h2{color:#d81b60;margin:0 0 10px 0;font-size:22px}
+.pg p{color:#4e342e;font-size:18px;line-height:1.6;margin:0}
+.nav{display:flex;justify-content:space-between;width:100%}
+.sbtn{background:#e91e63;color:#fff;border:0;padding:10px 20px;border-radius:20px;font-size:16px;cursor:pointer}
+.sbtn:disabled{background:#cfd8dc;cursor:not-allowed}
+.pnum{font-size:14px;color:#888;text-align:center;margin-top:10px}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="ph">
+<div id="s0" class="sc c1 act">
+<div class="icon">🦊👧📖</div>
+<h1>قصة أطفال</h1>
+<p>الثعلب والبنت الذكية</p>
+<button class="btn" onclick="go(1)">ابدأ القراءة</button>
+</div>
+<div id="s1" class="sc">
+<div class="bk">
+<div class="pg" id="pbox">
+<div>
+<h2 id="ptitle">العنوان</h2>
+<p id="ptext">النص</p>
+</div>
+<span id="pico" style="font-size:50px"></span>
+</div>
+</div>
+<div class="pnum"><span id="cpg">1</span> / 4</div>
+<div class="nav">
+<button class="sbtn" id="bpr" onclick="ch(-1)" disabled>السابق</button>
+<button class="sbtn" id="bnx" onclick="ch(1)">التالي</button>
+</div>
+<button class="sbtn" style="background:#78909c;margin-top:15px" onclick="go(0)">الرئيسية</button>
+</div>
+</div>
+<script>
+let cp=0;
+const d=[
+{t:"البداية",x:"كان يا ما كان، في يوم جميل ذهبت البنت الصغيرة ليلى إلى الغابة المجاورة لجمع الزهور البرية.",i:"👧🌸"},
+{t:"الثعلب الماكر",x:"بينما كانت ليلى تجمع الزهور، ظهر لها ثعلب أحمر ذكي ومشاكس من خلف الأشجار وقال لها بصوت لطيف: صباح الخير.",i:"🦊🌳"},
+{t:"المغامرة",x:"خافت ليلى قليلاً في البداية، لكنها تذكرت نصيحة أمها، فتحدثت بثقة وذكاء مع الثعلب ولم تخف منه.",i:"✨🦊"},
+{t:"النهاية السعيدة",x:"أعجب الثعلب بذكاء وشجاعة ليلى، فدلّها على أجمل أماكن الزهور في الغابة، وعادت ليلى لمنزلها سعيدة.",i:"🏡💖"}
+];
+function go(s){
+document.querySelectorAll('.sc').forEach(e=>e.classList.remove('act'));
+document.getElementById('s'+s).classList.add('act');
+if(s===1){cp=0;upd()}
+}
+function ch(n){
+cp+=n;
+let b=document.getElementById('pbox');
+b.style.transform="rotateY(90deg)";
+setTimeout(()=>{
+upd();
+b.style.transform="rotateY(0deg)";
+},300);
+}
+function upd(){
+document.getElementById('ptitle').innerText=d[cp].t;
+document.getElementById('ptext').innerText=d[cp].x;
+document.getElementById('pico').innerText=d[cp].i;
+document.getElementById('cpg').innerText=cp+1;
+document.getElementById('bpr').disabled=cp===0;
+document.getElementById('bnx').disabled=cp===d.length-1;
+}
+</script>
+</body>
+</html>

@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رأس السنة 2027</title>
 <style>
-:root {
- --bg: #030712;
+:root{
+ --bg: #03030c;
  --card: rgba(255, 255, 255, 0.05);
  --border: rgba(255, 215, 0, 0.2);
  --gold: #ffd700;
- --neon-p: #d946ef;
- --neon-c: #06b6d4;
+ --neon1: #a855f7;
+ --neon2: #06b6d4;
  --text: #f3f4f6;
- --text-m: #9ca3af;
+ --sub: #9ca3af;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-body {
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{
  background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg) 70%);
  color: var(--text);
  min-height: 100vh;
@@ -25,224 +25,319 @@ body {
  align-items: center;
  overflow-x: hidden;
 }
-.app {
+.app{
  width: 100%;
  max-width: 420px;
  min-height: 100vh;
- padding: 20px;
+ background: rgba(3, 3, 12, 0.85);
+ backdrop-filter: blur(20px);
+ -webkit-backdrop-filter: blur(20px);
+ border-left: 1px solid rgba(255,255,255,0.05);
+ border-right: 1px solid rgba(255,255,255,0.05);
+ display: flex;
+ flex-direction: column;
+ position: relative;
+ box-shadow: 0 0 50px rgba(168, 85, 247, 0.15);
+}
+header{
+ padding: 24px 20px;
+ text-align: center;
+ position: relative;
+}
+header h1{
+ font-size: 1.8rem;
+ background: linear-gradient(135deg, var(--gold), #ff8c00);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ text-shadow: 0 0 30px rgba(255,215,0,0.3);
+ margin-bottom: 4px;
+}
+header p{
+ color: var(--sub);
+ font-size: 0.9rem;
+ letter-spacing: 1px;
+}
+.content{
+ flex: 1;
+ padding: 0 20px 24px;
  display: flex;
  flex-direction: column;
  gap: 20px;
- position: relative;
 }
-.header {
- text-align: center;
- padding: 20px 0;
-}
-.header h1 {
- font-size: 2rem;
- background: linear-gradient(to right, var(--gold), var(--neon-p), var(--neon-c));
- -webkit-background-clip: text;
- -webkit-text-fill-color: transparent;
- margin-bottom: 5px;
- text-shadow: 0 0 20px rgba(217, 70, 239, 0.3);
-}
-.header p {
- color: var(--text-m);
- font-size: 0.9rem;
-}
-.glass {
+.glass{
  background: var(--card);
+ border: 1px solid var(--border);
  backdrop-filter: blur(12px);
  -webkit-backdrop-filter: blur(12px);
- border: 1px solid var(--border);
- border-radius: 24px;
+ border-radius: 20px;
  padding: 20px;
- box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 15px rgba(255, 215, 0, 0.05);
+ box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+ position: relative;
+ overflow: hidden;
 }
-.timer {
+.glass::before{
+ content:'';
+ position: absolute;
+ top:0;right:0;width:100%;height:2px;
+ background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.timer-grid{
  display: grid;
  grid-template-columns: repeat(4, 1fr);
- gap: 10px;
- text-align: center;
-}
-.t-box {
- background: rgba(0, 0, 0, 0.2);
- padding: 10px 5px;
- border-radius: 16px;
- border: 1px solid rgba(255, 255, 255, 0.05);
-}
-.t-val {
- font-size: 1.5rem;
- font-weight: 700;
- color: var(--gold);
-}
-.t-lbl {
- font-size: 0.7rem;
- color: var(--text-m);
- margin-top: 4px;
-}
-.card-title {
- font-size: 1.1rem;
- margin-bottom: 12px;
- display: flex;
- align-items: center;
  gap: 8px;
+ text-align: center;
+ margin-top: 15px;
+}
+.time-box{
+ background: rgba(0,0,0,0.3);
+ padding: 10px 4px;
+ border-radius: 12px;
+ border: 1px solid rgba(255,255,255,0.05);
+}
+.time-val{
+ font-size: 1.4rem;
+ font-weight: 700;
  color: var(--gold);
 }
-.wish-box {
- min-height: 80px;
- display: flex;
- align-items: center;
- justify-content: center;
+.time-lbl{
+ font-size: 0.7rem;
+ color: var(--sub);
+ margin-top: 2px;
+}
+.wish-card{
  text-align: center;
- font-size: 1rem;
- line-height: 1.5;
- color: var(--text);
+}
+.wish-text{
+ font-size: 1.1rem;
+ line-height: 1.6;
  margin-bottom: 15px;
+ color: #e5e7eb;
 }
-.btn {
- width: 100%;
- padding: 12px;
+.btn{
+ background: linear-gradient(135deg, var(--neon1), var(--neon2));
+ color: #fff;
  border: none;
- border-radius: 14px;
- background: linear-gradient(135deg, var(--gold), #f59e0b);
- color: #000;
- font-weight: 700;
- font-size: 1rem;
+ padding: 12px 24px;
+ border-radius: 50px;
+ font-weight: 600;
+ font-size: 0.95rem;
  cursor: pointer;
- transition: 0.3s;
- box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+ box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+ transition: 0.2s;
+ width: 100%;
 }
-.btn:active { transform: scale(0.98); }
-.features {
+.btn:active{
+ transform: scale(0.97);
+}
+.features{
  display: grid;
  grid-template-columns: 1fr 1fr;
  gap: 12px;
 }
-.feat-card {
+.feature-item{
+ background: var(--card);
+ border: 1px solid rgba(255,255,255,0.05);
  padding: 15px;
+ border-radius: 16px;
  text-align: center;
 }
-.feat-icon {
+.feature-item span{
  font-size: 1.8rem;
+ display: block;
  margin-bottom: 8px;
 }
-.feat-card h3 {
+.feature-item h3{
  font-size: 0.9rem;
  margin-bottom: 4px;
+ color: var(--text);
 }
-.feat-card p {
+.feature-item p{
  font-size: 0.75rem;
- color: var(--text-m);
+ color: var(--sub);
 }
-.footer {
- text-align: center;
+nav{
+ display: flex;
+ justify-content: space-around;
+ background: rgba(0,0,0,0.5);
+ border-top: 1px solid rgba(255,255,255,0.05);
+ padding: 12px 0;
+ position: sticky;
+ bottom: 0;
+ backdrop-filter: blur(10px);
+}
+.nav-item{
+ background: none;
+ border: none;
+ color: var(--sub);
  font-size: 0.8rem;
- color: var(--text-m);
- margin-top: auto;
- padding: 10px 0;
+ cursor: pointer;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 4px;
+ transition: 0.2s;
 }
-.firework {
- position: absolute;
- width: 4px;
- height: 4px;
- border-radius: 505px;
- animation: explode 1s infinite ease-out;
+.nav-item.active{
+ color: var(--gold);
+}
+.nav-item svg{
+ width: 22px;
+ height: 22px;
+ fill: currentColor;
+}
+canvas{
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
  pointer-events: none;
-}
-@keyframes explode {
- 0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 var(--gold); }
- 100% { transform: scale(20); opacity: 0; box-shadow: 0 0 20px 10px var(--neon-p); }
+ z-index: 999;
 }
 </style>
 </head>
 <body>
+
+<canvas id="fireworks"></canvas>
+
 <div class="app">
- <div class="header">
- <h1>رأس السنة 2027</h1>
- <p>البداية الجديدة نحو مستقبل مشرق</p>
- </div>
- 
+ <header>
+ <h1>2027 ✨</h1>
+ <p>عام جديد، أمل جديد، نجاح متجدد</p>
+ </header>
+
+ <div class="content">
  <div class="glass">
- <div class="card-title">⏳ العد التنازلي للعام الجديد</div>
- <div class="timer">
- <div class="t-box"><div class="t-val" id="days">00</div><div class="t-lbl">يوم</div></div>
- <div class="t-box"><div class="t-val" id="hours">00</div><div class="t-lbl">ساعة</div></div>
- <div class="t-box"><div class="t-val" id="mins">00</div><div class="t-lbl">دقيقة</div></div>
- <div class="t-box"><div class="t-val" id="secs">00</div><div class="t-lbl">ثانية</div></div>
+ <div style="display:flex;justify-content:space-between;align-items:center">
+ <span style="font-size:0.9rem;color:var(--gold)">⏳ العد التنازلي للعام الجديد</span>
+ <span style="font-size:1.2rem">🎆</span>
+ </div>
+ <div class="timer-grid">
+ <div class="time-box">
+ <div class="time-val" id="days">00</div>
+ <div class="time-lbl">يوم</div>
+ </div>
+ <div class="time-box">
+ <div class="time-val" id="hours">00</div>
+ <div class="time-lbl">ساعة</div>
+ </div>
+ <div class="time-box">
+ <div class="time-val" id="mins">00</div>
+ <div class="time-lbl">دقيقة</div>
+ </div>
+ <div class="time-box">
+ <div class="time-val" id="secs">00</div>
+ <div class="time-lbl">ثانية</div>
+ </div>
  </div>
  </div>
 
- <div class="glass">
- <div class="card-title">✨ امنيتك لعام 2027</div>
- <div class="wish-box" id="wishText">اضغط الزر لفتح رسالة الملهمة للعام الجديد!</div>
- <button class="btn" onclick="genWish()">اكتشف رسالتك</button>
+ <div class="glass wish-card">
+ <div style="font-size:2rem;margin-bottom:8px">🥂</div>
+ <h3 style="margin-bottom:8px;color:var(--gold)">بطاقة أمنياتك</h3>
+ <p class="wish-text" id="wishDisplay">"كل عام وأنت إلى الله أقرب، جعل الله 2027 عام تحقيق الأحلام والامنيات."</p>
+ <button class="btn" onclick="changeWish()">تغيير الأمنية ✨</button>
  </div>
 
  <div class="features">
- <div class="glass feat-card">
- <div class="feat-icon">🎯</div>
- <h3>أهداف جديدة</h3>
+ <div class="feature-item">
+ <span>🚀</span>
+ <h3>انطلاقة قوية</h3>
+ <p>ابدأ عامك بطاقة إيجابية</p>
+ </div>
+ <div class="feature-item">
+ <span>🎯</span>
+ <h3>أهداف واضحة</h3>
  <p>حقق طموحاتك بلا حدود</p>
  </div>
- <div class="glass feat-card">
- <div class="feat-icon">💫</div>
- <h3>طاقة إيجابية</h3>
- <p>بداية مليئة بالأمل</p>
  </div>
  </div>
 
- <div class="footer">صنع بكل حب لعام 2027 ✨</div>
+ <nav>
+ <button class="nav-item active">
+ <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+ الرئيسية
+ </button>
+ <button class="nav-item" onclick="launchConfetti()">
+ <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+ احتفال
+ </button>
+ <button class="nav-item" onclick="alert('كل عام وأنتم بخير 2027!')">
+ <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+ معايدة
+ </button>
+ </nav>
 </div>
 
 <script>
-const targetDate = new Date("Jan 1, 2027 00:00:00").getTime();
-
-function updateTimer() {
- const now = new Date().getTime();
- const diff = targetDate - now;
-
- if (diff > 0) {
- document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
- document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
- document.getElementById("mins").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
- document.getElementById("secs").innerText = Math.floor((diff % (1000 * 60)) / 1000);
- } else {
- document.getElementById("days").innerText = "00";
- document.getElementById("hours").innerText = "00";
- document.getElementById("mins").innerText = "00";
- document.getElementById("secs").innerText = "00";
- }
-}
-setInterval(updateTimer, 1000);
-updateTimer();
-
 const wishes = [
- "عام 2027 هو عام تحقيق المستحيل، استعد للنجاح! 🚀",
- "ستشرق شمس 2027 محملة بالفرص الرائعة والأوقات السعيدة 🌟",
- "اجعل من 2027 نقطة تحول كبرى في حياتك المهنية والشخصية 💎",
- "كل عام وأنت أقرب لأحلامك، 2027 عام الإنجازات الكبرى ✨",
- "ثق بنفسك، فإن عام 2027 يحمل لك مفاجآت مذهلة وفرحة لا تنتهي 🎉"
+ "\"كل عام وأنت إلى الله أقرب، جعل الله 2027 عام تحقيق الأحلام والامنيات.\"",
+ "\"نتمنى لك في عام 2027 سحاباً ممطراً بالنجاح والفرح والسكينة.\"",
+ "\"صفحة جديدة بيضاء، نرجو أن تملأها بأجمل الإنجازات في 2027.\"",
+ "\"كل عام وأنت بصحة وعافية، وعام جديد مليء بالخير والبركات.\""
 ];
 
-function genWish() {
+function changeWish(){
  const rand = Math.floor(Math.random() * wishes.length);
- const box = document.getElementById("wishText");
- box.style.opacity = 0;
- setTimeout(() => {
- box.innerText = wishes[rand];
- box.style.opacity = 1;
- }, 200);
- 
- const fw = document.createElement("div");
- fw.className = "firework";
- fw.style.left = Math.random() * window.innerWidth + "px";
- fw.style.top = Math.random() * window.innerHeight + "px";
- document.body.appendChild(fw);
- setTimeout(() => fw.remove(), 1000);
+ document.getElementById('wishDisplay').innerText = wishes[rand];
 }
-document.getElementById("wishText").style.transition = "opacity 0.2s";
+
+function updateCountdown(){
+ const target = new Date('January 1, 2027 00:00:00').getTime();
+ const now = new Date().getTime();
+ const diff = target - now;
+
+ if(diff > 0){
+ document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+ document.getElementById('hours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+ document.getElementById('mins').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+ document.getElementById('secs').innerText = Math.floor((diff % (1000 * 60)) / 1000);
+ }
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resize(){
+ canvas.width = window.innerWidth;
+ canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function launchConfetti(){
+ for(let i=0; i<100; i++){
+ particles.push({
+ x: window.innerWidth / 2,
+ y: window.innerHeight / 2,
+ vx: (Math.random() - 0.5) * 12,
+ vy: (Math.random() - 0.5) * 12 - 3,
+ color: ['#ffd700', '#a855f7', '#06b6d4', '#ff8c00'][Math.floor(Math.random()*4)],
+ size: Math.random() * 6 + 2,
+ life: 100
+ });
+ }
+}
+
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ particles.forEach((p, index) => {
+ p.x += p.vx;
+ p.y += p.vy;
+ p.vy += 0.2;
+ p.life--;
+ ctx.fillStyle = p.color;
+ ctx.beginPath();
+ ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+ ctx.fill();
+ if(p.life <= 0) particles.splice(index, 1);
+ });
+ requestAnimationFrame(animate);
+}
+animate();
 </script>
 </body>
 </html>

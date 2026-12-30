@@ -1,12 +1,126 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>مهام للمذاكرة اقدر اضيف</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--p:#6200ee;--bg:#f5f5f7;--c:#fff;--t:#333;--g:#ccc}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{background:var(--bg);color:var(--t);display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
+.app{width:100%;max-width:400px;height:100%;max-height:700px;background:var(--c);display:flex;flex-direction:column;box-shadow:0 4px 15px rgba(0,0,0,.1);position:relative;overflow:hidden}
+.hdr{background:var(--p);color:var(--c);padding:15px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.hdr svg{width:32px;height:32px;fill:var(--c)}
+.hdr h1{font-size:18px}
+.cnt{flex:1;position:relative;perspective:1000px;overflow:hidden}
+.leaf{width:100%;height:100%;position:absolute;top:0;left:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,2,.3,1)}
+.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;display:flex;flex-direction:column;padding:20px;background:var(--c);overflow-y:auto}
+.back{transform:rotateY(180deg);background:#fafafa}
+.form{display:flex;gap:8px;margin-bottom:15px}
+input[type=text]{flex:1;padding:10px;border:1px solid var(--g);border-radius:6px;font-size:14px;outline:none}
+input[type=text]:focus{border-color:var(--p)}
+button{background:var(--p);color:var(--c);border:none;padding:10px 16px;border-radius:6px;cursor:pointer;font-size:14px}
+button:active{opacity:.8}
+.list{list-style:none;flex:1}
+.item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-bottom:1px solid #eee;animation:fadeIn .3s}
+.item span{flex:1;margin:0 10px;font-size:15px}
+.item.done span{text-decoration:line-through;color:#888}
+.del{background:#ff5252;padding:5px 10px;font-size:12px}
+.ftr{padding:15px;background:var(--c);border-top:1px solid #eee;display:flex;justify-content:center}
+.ftr button{width:100%;font-weight:bold}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+<svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+<h1>مهام للمذاكرة اقدر اضيف</h1>
+</div>
+<div class="cnt" id="cnt">
+<div class="leaf" id="leaf">
+<div class="face front">
+<div class="form">
+<input type="text" id="inp" placeholder="أضف مادة أو مهمة جديدة...">
+<button onclick="add()">إضافة</button>
+</div>
+<ul class="list" id="list1"></ul>
+</div>
+<div class="face back">
+<h3 style="margin-bottom:15px;color:var(--p)">ملخص المذاكرة 📚</h3>
+<p style="margin-bottom:10px">إجمالي المهام: <span id="tot">0</span></p>
+<p style="margin-bottom:20px">المكتملة: <span id="done">0</span></p>
+<ul class="list" id="list2"></ul>
+</div>
+</div>
+</div>
+<div class="ftr">
+<button id="flipBtn" onclick="flip()">قلب الصفحة (عرض الملخص)</button>
+</div>
+</div>
+<script>
+let tasks = JSON.parse(localStorage.getItem('study_tasks') || '[]');
+let isFlipped = false;
+let deg = 0;
+
+function save() {
+  localStorage.setItem('study_tasks', JSON.stringify(tasks));
+  render();
+}
+
+function add() {
+  let val = document.getElementById('inp').value.trim();
+  if(!val) return;
+  tasks.push({id: Date.now(), text: val, done: false});
+  document.getElementById('inp').value = '';
+  save();
+}
+
+function toggle(id) {
+  let t = tasks.find(x => x.id === id);
+  if(t) t.done = !t.done;
+  save();
+}
+
+function remove(id) {
+  tasks = tasks.filter(x => x.id !== id);
+  save();
+}
+
+function render() {
+  let l1 = document.getElementById('list1');
+  let l2 = document.getElementById('list2');
+  l1.innerHTML = '';
+  l2.innerHTML = '';
+  
+  let doneCount = 0;
+  
+  tasks.forEach(t => {
+    if(t.done) doneCount++;
+    
+    let li1 = document.createElement('li');
+    li1.className = 'item' + (t.done ? ' done' : '');
+    li1.innerHTML = `<input type="checkbox" ${t.done?'checked':''} onclick="toggle(${t.id})"><span>${t.text}</span><button class="del" onclick="remove(${t.id})">حذف</button>`;
+    l1.appendChild(li1);
+    
+    let li2 = document.createElement('li');
+    li2.className = 'item' + (t.done ? ' done' : '');
+    li2.innerHTML = `<span>${t.text}</span><span>${t.done ? '✅' : '⏳'}</span>`;
+    l2.appendChild(li2);
+  });
+  
+  document.getElementById('tot').innerText = tasks.length;
+  document.getElementById('done').innerText = doneCount;
+}
+
+function flip() {
+  isFlipped = !isFlipped;
+  deg += 180;
+  document.getElementById('leaf').style.transform = `rotateY(${deg}deg)`;
+  document.getElementById('flipBtn').innerText = isFlipped ? 'العودة للمهام' : 'قلب الصفحة (عرض الملخص)';
+}
+
+render();
+</script>
+</body>
+</html>

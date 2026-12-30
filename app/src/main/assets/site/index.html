@@ -5,74 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ساعة رقمية</title>
 <style>
-:root{--b:#030712;--a:#00f0ff;--g:rgba(0,240,255,0.15)}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--b);color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden;padding:20px}
-.app{width:100%;max-width:380px;height:100vh;max-height:750px;background:linear-gradient(145deg,#050b14,#0a192f);border:2px solid rgba(0,240,255,0.3);border-radius:40px;box-shadow:0 0 30px rgba(0,240,255,0.2),inset 0 0 20px var(--g);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:30px 20px;position:relative;overflow:hidden}
-.app::before{content:'';position:absolute;width:200px;height:200px;background:var(--a);top:-50px;left:-50px;border-radius:50%;filter:blur(80px);opacity:0.2;animation:p 4s infinite alternate}
-.app::after{content:'';position:absolute;width:200px;height:200px;background:var(--a);bottom:-50px;right:-50px;border-radius:50%;filter:blur(80px);opacity:0.2;animation:p 4s infinite alternate-reverse}
-@keyframes p{0%{transform:scale(1)}100%{transform:scale(1.4)}}
-.hdr{display:flex;align-items:center;gap:10px;z-index:2}
-.logo{width:40px;height:40px;background:linear-gradient(135deg,var(--a),#0077ff);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px var(--a);animation:glow 2s infinite alternate}
-@keyframes glow{0%{box-shadow:0 0 5px var(--a)}100%{box-shadow:0 0 20px var(--a)}}
-.logo svg{width:24px;height:24px;fill:#030712}
-.title{font-size:18px;font-weight:700;letter-spacing:1px;color:var(--a);text-shadow:0 0 10px var(--g)}
-.clk{display:flex;flex-direction:column;align-items:center;z-index:2;position:relative}
-.ring{position:absolute;width:240px;height:240px;border:2px dashed rgba(0,240,255,0.3);border-radius:50%;animation:spin 20s linear infinite}
-@keyframes spin{100%{transform:rotate(360deg)}}
-.box{width:220px;height:220px;background:rgba(3,7,18,0.7);backdrop-filter:blur(10px);border:1px solid rgba(0,240,255,0.4);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 30px var(--g),inset 0 0 15px var(--g)}
-.time{font-size:36px;font-weight:800;color:#fff;text-shadow:0 0 15px var(--a);font-variant-numeric:tabular-nums}
-.sec{font-size:14px;color:var(--a);margin-top:5px;font-weight:600;letter-spacing:2px}
-.dt{font-size:14px;color:#8a99ad;margin-top:10px;font-weight:500;z-index:2}
-.acts{display:flex;gap:15px;z-index:2;width:100%;justify-content:center}
-.btn{flex:1;background:rgba(0,240,255,0.1);border:1px solid var(--a);color:var(--a);padding:12px;border-radius:16px;font-size:14px;font-weight:600;cursor:pointer;transition:.3s;backdrop-filter:blur(5px);box-shadow:0 0 10px var(--g)}
-.btn:active{transform:scale(0.95);background:var(--a);color:var(--b)}
-.ftr{font-size:11px;color:#4a5568;z-index:2}
+:root{--b:#031926;--a:#00f2fe;--g:#4facfe;--t:#fff}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--b);color:var(--t);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:20px;overflow:hidden}
+.app{width:100%;max-width:360px;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:relative}
+.bg-glow{position:absolute;width:250px;height:250px;background:radial-gradient(circle,rgba(0,242,254,.15) 0%,rgba(3,25,38,0) 70%);top:50%;left:50%;transform:translate(-50%,-50%);z-index:-1;animation:p 4s ease-in-out infinite}
+@keyframes p{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.8}50%{transform:translate(-50%,-50%) scale(1.2);opacity:.4}}
+.hdr{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:rgba(255,255,255,.6);letter-spacing:1px}
+.clock-card{background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border:1px solid rgba(0,242,254,.2);backdrop-filter:blur(10px);border-radius:30px;padding:30px 20px;width:100%;display:flex;flex-direction:column;align-items:center;box-shadow:0 8px 32px 0 rgba(0,0,0,.37),inset 0 0 15px rgba(0,242,254,.05);position:relative;overflow:hidden}
+.clock-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,242,254,.1),transparent);animation:s 6s linear infinite}
+@keyframes s{0%{left:-100%}100%{left:100%}}
+.time{font-size:48px;font-weight:700;color:var(--t);text-shadow:0 0 20px rgba(0,242,254,.5);letter-spacing:2px;margin:10px 0;direction:ltr}
+.sec{color:var(--a);font-size:24px}
+.date{font-size:16px;color:var(--g);margin-bottom:5px;font-weight:600}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:15px;width:100%;margin-top:20px}
+.box{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.05);padding:12px;border-radius:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.box span:first-child{font-size:12px;color:rgba(255,255,255,.5)}
+.box span:last-child{font-size:14px;color:var(--t);font-weight:600}
+.nav{display:flex;gap:10px;width:100%;background:rgba(255,255,255,.03);padding:6px;border-radius:20px;border:1px solid rgba(255,255,255,.05)}
+.btn{flex:1;background:0 0;border:0;color:rgba(255,255,255,.6);padding:10px;border-radius:14px;font-size:13px;cursor:pointer;transition:.3s}
+.btn.active{background:linear-gradient(135deg,var(--g),var(--a));color:var(--b);font-weight:700;box-shadow:0 0 15px rgba(0,242,254,.3)}
+.view{display:none;width:100%;flex-direction:column;align-items:center;gap:15px}
+.view.active{display:flex}
+.timer-disp{font-size:40px;font-weight:700;color:var(--t);direction:ltr;margin:10px 0;text-shadow:0 0 15px rgba(79,172,254,.4)}
+.t-btns{display:flex;gap:10px;width:100%}
+.t-btn{flex:1;background:rgba(0,242,254,.1);border:1px solid var(--a);color:var(--a);padding:12px;border-radius:14px;font-weight:600;cursor:pointer;transition:.2s}
+.t-btn:active{transform:scale(.95)}
+.t-btn.stop{background:rgba(255,50,50,.1);border-color:#ff3333;color:#ff3333}
 </style>
 </head>
 <body>
 <div class="app">
+<div class="bg-glow"></div>
 <div class="hdr">
-<div class="logo">
-<svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/></svg>
+<span>⚡ ســـاعة</span>
+<span id="bat">🔋 100%</span>
 </div>
-<div class="title">NEO CLOCK</div>
+<div class="view active" id="v-clock">
+<div class="clock-card">
+<div class="date" id="d">الأحد، 1 يناير</div>
+<div class="time" id="t">00:00<span class="sec" id="s">00</span></div>
+<div style="font-size:12px;color:var(--a);letter-spacing:3px">توقيت محلي</div>
 </div>
-<div class="clk">
-<div class="ring"></div>
-<div class="box">
-<div class="time" id="t">00:00</div>
-<div class="sec" id="s">00 SEC</div>
+<div class="info">
+<div class="box"><span>🌡️ الحرارة</span><span>24° C</span></div>
+<div class="box"><span>💧 الرطوبة</span><span>45%</span></div>
 </div>
 </div>
-<div class="dt" id="d">السبت، ٠١ يناير</div>
-<div class="acts">
-<button class="btn" onclick="fmt()">تغيير النمط</button>
-<button class="btn" onclick="bg()">إضاءة</button>
+<div class="view" id="v-stopwatch">
+<div class="clock-card">
+<div style="font-size:14px;color:var(--g)">ساعة توقيت</div>
+<div class="timer-disp" id="sw-time">00:00.0</div>
+<div class="t-btns">
+<button class="t-btn" id="sw-st" onclick="tSw()">بدء</button>
+<button class="t-btn stop" onclick="rSw()">إصفرار</button>
 </div>
-<div class="ftr">MODERN UI v2.0</div>
+</div>
+</div>
+<div class="view" id="v-world">
+<div class="clock-card" style="gap:15px">
+<div style="width:100%;display:flex;justify-content:space-between"><span>🇺🇸 نيويورك</span><span id="w-ny" style="direction:ltr">--:--</span></div>
+<div style="width:100%;display:flex;justify-content:space-between"><span>🇬🇧 لندن</span><span id="w-ld" style="direction:ltr">--:--</span></div>
+<div style="width:100%;display:flex;justify-content:space-between"><span>🇯🇵 طوكيو</span><span id="w-tk" style="direction:ltr">--:--</span></div>
+</div>
+</div>
+<div class="nav">
+<button class="btn active" onclick="sw('clock',this)">الساعة</button>
+<button class="btn" onclick="sw('stopwatch',this)">المؤقت</button>
+<button class="btn" onclick="sw('world',this)">العالم</button>
+</div>
 </div>
 <script>
-let f24=true,gl=false;
-function u(){
-let d=new Date(),
-h=d.getHours(),
-m=d.getMinutes(),
-s=d.getSeconds(),
-hr=d.toLocaleDateString('ar-SA',{weekday:'long',month:'long',day:'numeric'});
-if(!f24){h=h%12||12;}
-document.getElementById('t').innerText=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
-document.getElementById('s').innerText=`${String(s).padStart(2,'0')} ثانية`;
-document.getElementById('d').innerText=hr;
+function sw(id,el){
+document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+document.getElementById('v-'+id).classList.add('active');
+el.classList.add('active');
 }
-function fmt(){f24=!f24}
-function bg(){
-gl=!gl;
-document.documentElement.style.setProperty('--a', gl ? '#00ff66' : '#00f0ff');
-document.documentElement.style.setProperty('--g', gl ? 'rgba(0,255,102,0.15)' : 'rgba(0,240,255,0.15)');
+function upd(){
+let n=new Date();
+let h=n.getHours(),m=n.getMinutes(),s=n.getSeconds();
+document.getElementById('t').innerHTML=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}<span class="sec">${String(s).padStart(2,'0')}</span>`;
+let days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+let months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+document.getElementById('d').innerText=`${days[n.getDay()]،} ${n.getDate()} ${months[n.getMonth()]}`;
+let gmt=(tz)=>new Date().toLocaleTimeString('en-US',{timeZone:tz,hour12:false,hour:'2-digit',minute:'2-digit'});
+document.getElementById('w-ny').innerText=gmt('America/New_York');
+document.getElementById('w-ld').innerText=gmt('Europe/London');
+document.getElementById('w-tk').innerText=gmt('Asia/Tokyo');
 }
-setInterval(u,1000);
-u();
+setInterval(upd,1000);upd();
+if(navigator.getBattery){navigator.getBattery().then(b=>{let u=()=>document.getElementById('bat').innerText=`🔋 ${Math.round(b.level*100)}%`;u();b.addEventListener('levelchange',u)})}
+let swT=0,swInt=null,swRun=false;
+function tSw(){
+if(!swRun){
+let st=Date.now()-swT;
+swInt=setInterval(()=>{swT=Date.now()-st;let ms=Math.floor((swT%1000)/100),sec=Math.floor((swT/1000)%60),min=Math.floor((swT/(1000*60))%60);document.getElementById('sw-time').innerText=`${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${ms}`;},100);
+document.getElementById('sw-st').innerText='إيقاف';
+document.getElementById('sw-st').classList.add('stop');
+swRun=true;
+}else{
+clearInterval(swInt);
+document.getElementById('sw-st').innerText='استئناف';
+document.getElementById('sw-st').classList.remove('stop');
+swRun=false;
+}
+}
+function rSw(){
+clearInterval(swInt);swRun=false;swT=0;
+document.getElementById('sw-time').innerText='00:00.0';
+let b=document.getElementById('sw-st');b.innerText='بدء';b.classList.remove('stop');
+}
 </script>
 </body>
 </html>

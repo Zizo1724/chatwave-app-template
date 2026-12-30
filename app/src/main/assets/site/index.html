@@ -1,323 +1,214 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رأس السنة 2027</title>
 <style>
-:root {
- --bg: #03030c;
- --card: rgba(255, 255, 255, 0.05);
- --border: rgba(255, 255, 255, 0.1);
- --gold: #ffd700;
- --neon-p: #d946ef;
- --neon-c: #06b6d4;
- --text: #f8fafc;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-body {
- background: var(--bg);
- color: var(--text);
- min-height: 100vh;
- display: flex;
- justify-content: center;
- align-items: center;
- overflow-x: hidden;
-}
-.app {
- width: 100%;
- max-width: 420px;
- min-height: 100vh;
- background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #03030c 70%);
- padding: 20px;
- display: flex;
- flex-direction: column;
- justify-content: space-between;
- position: relative;
-}
-.glass {
- background: var(--card);
- backdrop-filter: blur(16px);
- -webkit-backdrop-filter: blur(16px);
- border: 1px solid var(--border);
- border-radius: 24px;
- padding: 20px;
- box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-}
-header {
- text-align: center;
- margin-bottom: 20px;
-}
-h1 {
- font-size: 1.8rem;
- background: linear-gradient(to left, var(--gold), var(--neon-p), var(--neon-c));
- -webkit-background-clip: text;
- -webkit-text-fill-color: transparent;
- margin-bottom: 5px;
-}
-.sub {
- font-size: 0.85rem;
- color: #94a3b8;
-}
-.timer {
- display: grid;
- grid-template-columns: repeat(4, 1fr);
- gap: 8px;
- text-align: center;
- margin: 20px 0;
-}
-.t-box {
- background: rgba(255, 255, 255, 0.03);
- border: 1px solid var(--border);
- border-radius: 16px;
- padding: 10px 5px;
-}
-.t-num {
- font-size: 1.4rem;
- font-weight: bold;
- color: var(--gold);
-}
-.t-lbl {
- font-size: 0.7rem;
- color: #cbd5e1;
- margin-top: 4px;
-}
-.wishes {
- margin: 15px 0;
- text-align: center;
-}
-.wish-card {
- min-height: 80px;
- display: flex;
- align-items: center;
- justify-content: center;
- font-size: 1rem;
- line-height: 1.5;
- color: #e2e8f0;
- margin-bottom: 10px;
- border-color: rgba(217, 70, 239, 0.2);
-}
-.btn {
- width: 100%;
- padding: 14px;
- border: none;
- border-radius: 16px;
- background: linear-gradient(135deg, var(--neon-p), var(--neon-c));
- color: white;
- font-size: 1rem;
- font-weight: bold;
- cursor: pointer;
- box-shadow: 0 4px 20px rgba(217, 70, 239, 0.4);
- transition: transform 0.2s;
-}
-.btn:active {
- transform: scale(0.97);
-}
-.nav {
- display: flex;
- justify-content: space-around;
- margin-top: 15px;
- background: rgba(0,0,0,0.2);
- border-radius: 16px;
- padding: 10px;
- border: 1px solid var(--border);
-}
-.nav-item {
- background: none;
- border: none;
- color: #94a3b8;
- font-size: 0.8rem;
- cursor: pointer;
- display: flex;
- flex-direction: column;
- align-items: center;
- gap: 4px;
-}
-.nav-item.active {
- color: var(--gold);
-}
-.page { display: none; flex-direction: column; gap: 15px; }
-.page.active { display: flex; }
-.goal-input {
- width: 100%;
- padding: 12px;
- border-radius: 12px;
- background: rgba(255,255,255,0.07);
- border: 1px solid var(--border);
- color: white;
- margin-bottom: 10px;
-}
-.goal-item {
- display: flex;
- align-items: center;
- justify-content: space-between;
- padding: 10px;
- background: rgba(255,255,255,0.03);
- border-radius: 10px;
- margin-bottom: 8px;
- font-size: 0.9rem;
-}
-canvas {
- position: absolute;
- top: 0;
- left: 0;
- width: 100%;
- height: 100%;
- pointer-events: none;
- z-index: 99;
-}
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; background:#05070f; color:#eaf0ff;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; overflow-x:hidden; }
+  #fw { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; }
+  main { position:relative; z-index:1; min-height:100%; display:flex; flex-direction:column; align-items:center;
+    gap:18px; padding:26px 16px 34px; }
+  h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:.3px; }
+  .clock { display:flex; gap:8px; direction:ltr; }
+  .cell { min-width:62px; padding:10px 8px; border-radius:14px; background:rgba(18,24,33,.82);
+    border:1px solid #1f2937; text-align:center; backdrop-filter: blur(6px); }
+  .cell b { display:block; font-size:26px; font-variant-numeric: tabular-nums; }
+  .cell span { font-size:11px; color:#9aa7b4; }
+  .btn { width:min(420px,92vw); padding:15px 18px; border:0; border-radius:14px; font-size:16px; font-weight:700;
+    color:#08111f; background:linear-gradient(135deg,#7dd3fc,#a78bfa); cursor:pointer; }
+  .btn.alt { background:linear-gradient(135deg,#fbbf24,#f472b6); }
+  .card { width:min(420px,92vw); padding:16px; border-radius:16px; background:rgba(18,24,33,.86);
+    border:1px solid #1f2937; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  textarea { width:100%; min-height:78px; resize:vertical; padding:11px; border-radius:10px; border:1px solid #263241;
+    background:#0d131a; color:#eaf0ff; font-size:15px; font-family:inherit; }
+  .row { display:flex; gap:8px; margin-top:10px; }
+  .row button { flex:1; padding:12px; border:0; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer;
+    background:#2f81f7; color:#fff; }
+  .row button.ghost { background:#1f2937; color:#c3ccd6; }
+  .names { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .name { padding:6px 10px; border-radius:999px; background:#0d131a; border:1px solid #263241; font-size:13px; }
+  .name button { background:none; border:0; color:#f87171; margin-inline-start:6px; cursor:pointer; }
+  #wheelWrap { display:none; margin-top:14px; place-items:center; }
+  #wheel { width:220px; height:220px; }
+  #winner { margin-top:12px; text-align:center; font-size:17px; font-weight:800; color:#fde68a; min-height:24px; }
+  #party { position:fixed; inset:0; z-index:3; display:none; place-items:center; background:rgba(2,4,10,.82);
+    text-align:center; padding:20px; }
+  #party.on { display:grid; }
+  #party h2 { font-size:34px; margin:0 0 8px; color:#fde68a; }
+  #party p { margin:0 0 18px; color:#c3ccd6; }
+  #party button { padding:12px 22px; border:0; border-radius:12px; background:#2f81f7; color:#fff; font-weight:700; font-size:15px; }
+  small.hint { color:#6f7d8c; font-size:11px; text-align:center; }
 </style>
 </head>
 <body>
-<canvas id="cvs"></canvas>
-<div class="app">
- <div class="main-content">
- <header>
- <h1>٢٠٢٧ 🎆</h1>
- <div class="sub">عام جديد، أمل جديد، بداية مجيدة</div>
- </header>
+<canvas id="fw"></canvas>
+<main>
+  <h1>رأس السنة 2027</h1>
+  <div class="clock" id="clock" aria-live="polite">
+    <div class="cell"><b id="d">--</b><span>يوم</span></div>
+    <div class="cell"><b id="h">--</b><span>ساعة</span></div>
+    <div class="cell"><b id="m">--</b><span>دقيقة</span></div>
+    <div class="cell"><b id="s">--</b><span>ثانية</span></div>
+  </div>
+  <button class="btn" id="celebrate">جرّب احتفال رأس السنة الآن</button>
 
- <div class="page active" id="p-home">
- <div class="glass">
- <div style="text-align: center; font-size: 0.9rem; color: var(--gold);">الوقت المتبقي لعام 2027</div>
- <div class="timer">
- <div class="t-box"><div class="t-num" id="d">00</div><div class="t-lbl">يوم</div></div>
- <div class="t-box"><div class="t-num" id="h">00</div><div class="t-lbl">ساعة</div></div>
- <div class="t-box"><div class="t-num" id="m">00</div><div class="t-lbl">دقيقة</div></div>
- <div class="t-box"><div class="t-num" id="s">00</div><div class="t-lbl">ثانية</div></div>
- </div>
- </div>
+  <section class="card">
+    <h2>القرعة وعجلة الحظ</h2>
+    <textarea id="input" placeholder="اكتب الأسماء، كل اسم في سطر"></textarea>
+    <div class="row">
+      <button id="add">أضف الأسماء</button>
+      <button class="ghost" id="clear">امسح</button>
+    </div>
+    <div class="names" id="names"></div>
+    <div id="wheelWrap"><canvas id="wheel" width="440" height="440"></canvas></div>
+    <div class="row"><button class="alt" id="draw">ابدأ القرعة</button></div>
+    <div id="winner"></div>
+  </section>
+  <small class="hint">العدّاد شغال بالثانية، والاحتفال والألعاب النارية والقرعة كلهم جوه التطبيق.</small>
+</main>
 
- <div class="glass wish-card" id="wishText">
- أمنية عام 2027 تظهر هنا... اضغط الزر بالأسفل لتوليد أمنية جديدة ✨
- </div>
-
- <button class="btn" onclick="newWish()">اكتشف أمنيتك لعام 2027 🌟</button>
- </div>
-
- <div class="page" id="p-goals">
- <div class="glass">
- <h3 style="font-size: 1rem; margin-bottom: 10px; color: var(--neon-c);">أهداف 2027 🎯</h3>
- <input type="text" id="gInput" class="goal-input" placeholder="أضف هدفاً جديداً...">
- <button class="btn" style="padding: 10px; font-size: 0.9rem;" onclick="addGoal()">إضافة للقائمة</button>
- <div id="gList" style="margin-top: 15px; max-height: 200px; overflow-y: auto;"></div>
- </div>
- </div>
-
- <div class="page" id="p-card">
- <div class="glass" style="text-align: center; padding: 30px 20px;">
- <div style="font-size: 3rem; margin-bottom: 10px;">🎇</div>
- <h2 style="color: var(--gold); margin-bottom: 10px;">كل عام وأنتم بخير</h2>
- <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;">نتمنى لكم عاماً مليئاً بالنجاحات والانجازات والسعادة الدائمة في ظل عام 2027.</p>
- <button class="btn" style="margin-top: 20px;" onclick="boom()">احتفل الآن 🎉</button>
- </div>
- </div>
- </div>
-
- <nav class="nav">
- <button class="nav-item active" onclick="switchPage('home', this)"><span>⏳</span>العد التنازلي</button>
- <button class="nav-item" onclick="switchPage('goals', this)"><span>🎯</span>الأهداف</button>
- <button class="nav-item" onclick="switchPage('card', this)"><span>💌</span>بطاقة التهنئة</button>
- </nav>
+<div id="party" role="dialog" aria-modal="true">
+  <div>
+    <h2>كل سنة وأنت طيب 🎉</h2>
+    <p>2027 وصلت. عقبال سنة أحلى.</p>
+    <button id="closeParty">اقفل الاحتفال</button>
+  </div>
 </div>
 
 <script>
-const wishes = [
- "سنة 2027 تحمل لك مفاجآت مذهلة ونجاحات غير متوقعة! 🚀",
- "اجعل عام 2027 نقطة تحول كبرى نحو تحقيق أحلامك ✨",
- "الكثير من الحب، الصحة، والفرح بانتظارك في 2027 💖",
- "تخلص من كل عقبات الماضي.. 2027 هي بدايتك الحقيقية 🌟",
- "استعد لأجمل عام في حياتك.. 2027 ملكك! 👑"
-];
+(function () {
+  "use strict";
+  var TARGET = new Date("2027-01-01T00:00:00Z").getTime();
 
-function newWish() {
- const r = Math.floor(Math.random() * wishes.length);
- document.getElementById('wishText').innerText = wishes[r];
- boom();
-}
+  /* ---------- countdown ---------- */
+  var d = document.getElementById("d"), h = document.getElementById("h"),
+      m = document.getElementById("m"), s = document.getElementById("s");
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function tick() {
+    var left = TARGET - Date.now();
+    if (left <= 0) { d.textContent = "00"; h.textContent = "00"; m.textContent = "00"; s.textContent = "00"; return; }
+    var sec = Math.floor(left / 1000);
+    d.textContent = String(Math.floor(sec / 86400));
+    h.textContent = pad(Math.floor(sec % 86400 / 3600));
+    m.textContent = pad(Math.floor(sec % 3600 / 60));
+    s.textContent = pad(sec % 60);
+  }
+  tick(); setInterval(tick, 1000);
 
-function updateTimer() {
- const target = new Date('Jan 1, 2027 00:00:00').getTime();
- const now = new Date().getTime();
- const diff = target - now;
- 
- if (diff > 0) {
- document.getElementById('d').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
- document.getElementById('h').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
- document.getElementById('m').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
- document.getElementById('s').innerText = Math.floor((diff % (1000 * 60)) / 1000);
- }
-}
-setInterval(updateTimer, 1000);
-updateTimer();
+  /* ---------- fireworks ---------- */
+  var canvas = document.getElementById("fw"), ctx = canvas.getContext("2d");
+  var parts = [], raf = null, partyOn = false, lastSpawn = 0;
+  function size() { canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+  size(); addEventListener("resize", size);
+  function boom(x, y) {
+    var hue = Math.floor(Math.random() * 360), n = 46 + Math.floor(Math.random() * 26);
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n, sp = 1.6 + Math.random() * 3.4;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, hue: hue + Math.random() * 40 });
+    }
+  }
+  function frame(t) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = partyOn ? "rgba(5,7,15,.22)" : "rgba(5,7,15,1)";
+    ctx.fillRect(0, 0, innerWidth, innerHeight);
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.vy += 0.045; p.vx *= 0.988; p.vy *= 0.988;
+      p.x += p.vx; p.y += p.vy; p.life -= 0.011;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.fillStyle = "hsla(" + p.hue + ",100%," + (56 + 18 * p.life) + "%," + p.life + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.1 * p.life + 0.5, 0, 6.2832); ctx.fill();
+    }
+    if (partyOn && t - lastSpawn > 320) { lastSpawn = t;
+      boom(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.12 + Math.random() * 0.45)); }
+    if (parts.length || partyOn) raf = requestAnimationFrame(frame);
+    else { raf = null; ctx.fillStyle = "rgba(5,7,15,1)"; ctx.fillRect(0, 0, innerWidth, innerHeight); }
+  }
+  function startFrame() { if (!raf) raf = requestAnimationFrame(frame); }
+  canvas.addEventListener("pointerdown", function (e) { boom(e.clientX, e.clientY); startFrame(); });
 
-function switchPage(pId, btn) {
- document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
- document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
- document.getElementById('p-' + pId).classList.add('active');
- btn.classList.add('active');
-}
+  var party = document.getElementById("party");
+  document.getElementById("celebrate").addEventListener("click", function () {
+    partyOn = true; party.classList.add("on");
+    for (var i = 0; i < 5; i++) setTimeout(function () {
+      boom(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.15 + Math.random() * 0.4));
+    }, i * 140);
+    startFrame();
+  });
+  document.getElementById("closeParty").addEventListener("click", function () {
+    partyOn = false; party.classList.remove("on");
+  });
 
-let goals = JSON.parse(localStorage.getItem('g2027') || '[]');
-function renderGoals() {
- const list = document.getElementById('gList');
- list.innerHTML = goals.map((g, i) => `<div class="goal-item"><span>${g}</span><span onclick="delGoal(${i})" style="color:var(--neon-p);cursor:pointer">✕</span></div>`).join('');
- localStorage.setItem('g2027', JSON.stringify(goals));
-}
-function addGoal() {
- const input = document.getElementById('gInput');
- if(input.value.trim()) {
- goals.push(input.value.trim());
- input.value = '';
- renderGoals();
- }
-}
-function delGoal(i) {
- goals.splice(i, 1);
- renderGoals();
-}
-renderGoals();
+  /* ---------- raffle wheel ---------- */
+  var names = [], wheel = document.getElementById("wheel"), wctx = wheel.getContext("2d");
+  var wrap = document.getElementById("wheelWrap"), winner = document.getElementById("winner");
+  var list = document.getElementById("names"), input = document.getElementById("input");
+  var spinning = false, angle = 0;
+  var COLORS = ["#7dd3fc", "#a78bfa", "#fbbf24", "#f472b6", "#34d399", "#f87171", "#60a5fa", "#facc15"];
 
-const canvas = document.getElementById('cvs');
-const ctx = canvas.getContext('2d');
-let particles = [];
-
-function resize() {
- canvas.width = window.innerWidth;
- canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
-
-function boom() {
- for(let i=0; i<50; i++) {
- particles.push({
- x: canvas.width / 2,
- y: canvas.height / 2,
- vx: (Math.random() - 0.5) * 8,
- vy: (Math.random() - 0.5) * 8,
- size: Math.random() * 4 + 1,
- color: ['#ffd700', '#d946ef', '#06b6d4'][Math.floor(Math.random()*3)],
- life: 100
- });
- }
-}
-
-function loop() {
- ctx.clearRect(0, 0, canvas.width, canvas.height);
- particles.forEach((p, index) => {
- p.x += p.vx;
- p.y += p.vy;
- p.life--;
- ctx.fillStyle = p.color;
- ctx.beginPath();
- ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
- ctx.fill();
- if(p.life <= 0) particles.splice(index, 1);
- });
- requestAnimationFrame(loop);
-}
-loop();
+  function renderNames() {
+    list.innerHTML = "";
+    names.forEach(function (n, i) {
+      var chip = document.createElement("span");
+      chip.className = "name";
+      chip.textContent = n;
+      var x = document.createElement("button");
+      x.textContent = "✕"; x.setAttribute("aria-label", "احذف " + n);
+      x.addEventListener("click", function () { names.splice(i, 1); renderNames(); drawWheel(); });
+      chip.appendChild(x); list.appendChild(chip);
+    });
+    wrap.style.display = names.length >= 2 ? "grid" : "none";
+    drawWheel();
+  }
+  function drawWheel() {
+    var n = names.length; wctx.clearRect(0, 0, 440, 440);
+    if (!n) return;
+    var step = (Math.PI * 2) / n;
+    for (var i = 0; i < n; i++) {
+      wctx.beginPath(); wctx.moveTo(220, 220);
+      wctx.arc(220, 220, 210, angle + i * step, angle + (i + 1) * step);
+      wctx.fillStyle = COLORS[i % COLORS.length]; wctx.fill();
+      wctx.save(); wctx.translate(220, 220); wctx.rotate(angle + i * step + step / 2);
+      wctx.fillStyle = "#08111f"; wctx.font = "bold 20px system-ui, sans-serif";
+      wctx.textAlign = "right"; wctx.fillText(names[i].slice(0, 12), 190, 8); wctx.restore();
+    }
+    wctx.beginPath(); wctx.arc(220, 220, 26, 0, 6.2832); wctx.fillStyle = "#0b0f14"; wctx.fill();
+  }
+  document.getElementById("add").addEventListener("click", function () {
+    input.value.split(/[\n,،]+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
+      if (names.indexOf(s) < 0) names.push(s);
+    });
+    input.value = ""; renderNames();
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    names = []; winner.textContent = ""; renderNames();
+  });
+  document.getElementById("draw").addEventListener("click", function () {
+    if (spinning || names.length < 2) { if (names.length < 2) winner.textContent = "اكتب اسمين على الأقل."; return; }
+    spinning = true; winner.textContent = "";
+    var step = (Math.PI * 2) / names.length;
+    var pick = Math.floor(Math.random() * names.length);
+    // The pointer sits at the top: land the picked slice under it.
+    var target = -pick * step - step / 2 + Math.PI * 3 / 2;
+    var from = angle, turns = Math.PI * 2 * (4 + Math.random() * 3);
+    var to = target + turns, start = performance.now(), dur = 2600;
+    function spin(t) {
+      var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
+      angle = from + (to - from) * e; drawWheel();
+      if (p < 1) requestAnimationFrame(spin);
+      else { spinning = false; winner.textContent = "الفايز: " + names[pick]; }
+    }
+    requestAnimationFrame(spin);
+  });
+  renderNames();
+})();
 </script>
 </body>
 </html>

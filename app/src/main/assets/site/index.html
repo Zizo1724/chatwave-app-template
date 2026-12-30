@@ -1,12 +1,78 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعة رقمية</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--b:#030712;--a:#00f0ff;--g:rgba(0,240,255,0.15)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--b);color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden;padding:20px}
+.app{width:100%;max-width:380px;height:100vh;max-height:750px;background:linear-gradient(145deg,#050b14,#0a192f);border:2px solid rgba(0,240,255,0.3);border-radius:40px;box-shadow:0 0 30px rgba(0,240,255,0.2),inset 0 0 20px var(--g);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:30px 20px;position:relative;overflow:hidden}
+.app::before{content:'';position:absolute;width:200px;height:200px;background:var(--a);top:-50px;left:-50px;border-radius:50%;filter:blur(80px);opacity:0.2;animation:p 4s infinite alternate}
+.app::after{content:'';position:absolute;width:200px;height:200px;background:var(--a);bottom:-50px;right:-50px;border-radius:50%;filter:blur(80px);opacity:0.2;animation:p 4s infinite alternate-reverse}
+@keyframes p{0%{transform:scale(1)}100%{transform:scale(1.4)}}
+.hdr{display:flex;align-items:center;gap:10px;z-index:2}
+.logo{width:40px;height:40px;background:linear-gradient(135deg,var(--a),#0077ff);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px var(--a);animation:glow 2s infinite alternate}
+@keyframes glow{0%{box-shadow:0 0 5px var(--a)}100%{box-shadow:0 0 20px var(--a)}}
+.logo svg{width:24px;height:24px;fill:#030712}
+.title{font-size:18px;font-weight:700;letter-spacing:1px;color:var(--a);text-shadow:0 0 10px var(--g)}
+.clk{display:flex;flex-direction:column;align-items:center;z-index:2;position:relative}
+.ring{position:absolute;width:240px;height:240px;border:2px dashed rgba(0,240,255,0.3);border-radius:50%;animation:spin 20s linear infinite}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.box{width:220px;height:220px;background:rgba(3,7,18,0.7);backdrop-filter:blur(10px);border:1px solid rgba(0,240,255,0.4);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 30px var(--g),inset 0 0 15px var(--g)}
+.time{font-size:36px;font-weight:800;color:#fff;text-shadow:0 0 15px var(--a);font-variant-numeric:tabular-nums}
+.sec{font-size:14px;color:var(--a);margin-top:5px;font-weight:600;letter-spacing:2px}
+.dt{font-size:14px;color:#8a99ad;margin-top:10px;font-weight:500;z-index:2}
+.acts{display:flex;gap:15px;z-index:2;width:100%;justify-content:center}
+.btn{flex:1;background:rgba(0,240,255,0.1);border:1px solid var(--a);color:var(--a);padding:12px;border-radius:16px;font-size:14px;font-weight:600;cursor:pointer;transition:.3s;backdrop-filter:blur(5px);box-shadow:0 0 10px var(--g)}
+.btn:active{transform:scale(0.95);background:var(--a);color:var(--b)}
+.ftr{font-size:11px;color:#4a5568;z-index:2}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+<div class="logo">
+<svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/></svg>
+</div>
+<div class="title">NEO CLOCK</div>
+</div>
+<div class="clk">
+<div class="ring"></div>
+<div class="box">
+<div class="time" id="t">00:00</div>
+<div class="sec" id="s">00 SEC</div>
+</div>
+</div>
+<div class="dt" id="d">السبت، ٠١ يناير</div>
+<div class="acts">
+<button class="btn" onclick="fmt()">تغيير النمط</button>
+<button class="btn" onclick="bg()">إضاءة</button>
+</div>
+<div class="ftr">MODERN UI v2.0</div>
+</div>
+<script>
+let f24=true,gl=false;
+function u(){
+let d=new Date(),
+h=d.getHours(),
+m=d.getMinutes(),
+s=d.getSeconds(),
+hr=d.toLocaleDateString('ar-SA',{weekday:'long',month:'long',day:'numeric'});
+if(!f24){h=h%12||12;}
+document.getElementById('t').innerText=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+document.getElementById('s').innerText=`${String(s).padStart(2,'0')} ثانية`;
+document.getElementById('d').innerText=hr;
+}
+function fmt(){f24=!f24}
+function bg(){
+gl=!gl;
+document.documentElement.style.setProperty('--a', gl ? '#00ff66' : '#00f0ff');
+document.documentElement.style.setProperty('--g', gl ? 'rgba(0,255,102,0.15)' : 'rgba(0,240,255,0.15)');
+}
+setInterval(u,1000);
+u();
+</script>
+</body>
+</html>

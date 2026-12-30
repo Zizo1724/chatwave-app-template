@@ -15,6 +15,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Dependencies were resolved from scratch on every run: measured at 0-1 s for setup-java and
+          # 36-49 s for the build step, most of it Gradle fetching the same artifacts each time. The cache
+          # key follows the Gradle files, so a new dependency busts it and an unchanged build reuses it.
+          cache: gradle
       - name: signing material
         env:
           STORE_B64: ${{ secrets.CHATWAVE_STORE_KEYSTORE_B64 }}

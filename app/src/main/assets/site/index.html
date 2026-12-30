@@ -1,12 +1,277 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رأس السنة 2027</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{
+ --bg: #030712;
+ --card: rgba(255, 255, 255, 0.05);
+ --border: rgba(255, 215, 0, 0.2);
+ --gold: #ffd700;
+ --cyan: #00f3ff;
+ --purple: #b000ff;
+ --text: #f3f4f6;
+ --text-dim: #9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{
+ background: var(--bg);
+ color: var(--text);
+ min-height: 100vh;
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ overflow-x: hidden;
+}
+.app{
+ width: 100%;
+ max-width: 420px;
+ min-height: 100vh;
+ background: radial-gradient(circle at top, #1e1b4b 0%, #030712 70%);
+ display: flex;
+ flex-direction: column;
+ justify-content: space-between;
+ padding: 20px;
+ position: relative;
+ box-shadow: 0 0 40px rgba(0,0,0,0.8);
+}
+header{
+ text-align: center;
+ padding: 20px 0;
+}
+h1{
+ font-size: 1.8rem;
+ background: linear-gradient(to right, var(--gold), var(--cyan));
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ margin-bottom: 5px;
+}
+p.sub{
+ font-size: 0.9rem;
+ color: var(--text-dim);
+}
+.glass{
+ background: var(--card);
+ backdrop-filter: blur(12px);
+ -webkit-backdrop-filter: blur(12px);
+ border: 1px solid var(--border);
+ border-radius: 20px;
+ padding: 20px;
+ margin-bottom: 15px;
+ box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+.countdown{
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 8px;
+ text-align: center;
+}
+.time-box span{
+ display: block;
+}
+.time-val{
+ font-size: 1.4rem;
+ font-weight: bold;
+ color: var(--gold);
+ text-shadow: 0 0 10px rgba(255,215,0,0.5);
+}
+.time-lbl{
+ font-size: 0.75rem;
+ color: var(--text-dim);
+ margin-top: 4px;
+}
+.wish-card{
+ text-align: center;
+ position: relative;
+ overflow: hidden;
+}
+.wish-card::before{
+ content:'';
+ position: absolute;
+ top:-50%; left:-50%; width:200%; height:200%;
+ background: linear-gradient(45deg, transparent, rgba(0,243,255,0.05), transparent);
+ transform: rotate(45deg);
+ animation: shine 6s infinite linear;
+}
+@keyframes shine{
+ 0%{transform: translateY(-100%) rotate(45deg)}
+ 100%{transform: translateY(100%) rotate(45deg)}
+}
+.wish-text{
+ font-size: 1.1rem;
+ line-height: 1.6;
+ margin-bottom: 15px;
+}
+.btn{
+ background: linear-gradient(135deg, var(--purple), var(--cyan));
+ border: none;
+ color: white;
+ padding: 12px 24px;
+ border-radius: 50px;
+ font-weight: bold;
+ font-size: 0.95rem;
+ cursor: pointer;
+ box-shadow: 0 4px 15px rgba(0, 243, 255, 0.3);
+ transition: 0.2s;
+ width: 100%;
+}
+.btn:active{
+ transform: scale(0.96);
+}
+.features{
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 10px;
+}
+.feat{
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ font-size: 0.85krem;
+ padding: 10px;
+}
+.feat span:first-child{
+ font-size: 1.5rem;
+}
+footer{
+ text-align: center;
+ font-size: 0.8rem;
+ color: var(--text-dim);
+ padding: 10px 0;
+}
+canvas{
+ position: absolute;
+ top: 0; left: 0;
+ width: 100%; height: 100%;
+ pointer-events: none;
+ z-index: 99;
+}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+
+<div class="app">
+ <canvas id="cvs"></canvas>
+ 
+ <header>
+ <h1>رأس السنة 2027</h1>
+ <p class="sub">عام جديد، أمل متجدد ✨</p>
+ </header>
+
+ <main>
+ <div class="glass">
+ <div class="countdown" id="cd">
+ <div class="time-box"><span class="time-val" id="d">00</span><span class="time-lbl">يوم</span></div>
+ <div class="time-box"><span class="time-val" id="h">00</span><span class="time-lbl">ساعة</span></div>
+ <div class="time-box"><span class="time-val" id="m">00</span><span class="time-lbl">دقيقة</span></div>
+ <div class="time-box"><span class="time-val" id="s">00</span><span class="time-lbl">ثانية</span></div>
+ </div>
+ </div>
+
+ <div class="glass wish-card">
+ <p class="wish-text" id="wTxt">اضغط الزر أدناه لإرسال أمنية وعرض الألعاب النارية! 🎆</p>
+ <button class="btn" onclick="celebrate()">اطلق الألعاب النارية 🎇</button>
+ </div>
+
+ <div class="features">
+ <div class="glass feat">
+ <span>🎉</span>
+ <div><b>احتفال عالمي</b><br><small>مرحباً 2027</small></div>
+ </div>
+ <div class="glass feat">
+ <span>💫</span>
+ <div><b>طاقة إيجابية</b><br><small>بداية جديدة</small></div>
+ </div>
+ </div>
+ </main>
+
+ <footer>
+ <p>صُمم بـ ❤️ لتجربة عصرية</p>
+ </footer>
+</div>
+
+<script>
+const targetDate = new Date("Jan 1, 2027 00:00:00").getTime();
+
+function updateCountdown() {
+ const now = new Date().getTime();
+ const diff = targetDate - now;
+
+ if (diff > 0) {
+ document.getElementById("d").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+ document.getElementById("h").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+ document.getElementById("m").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+ document.getElementById("s").innerText = Math.floor((diff % (1000 * 60)) / 1000);
+ } else {
+ document.getElementById("cd").innerHTML = "<div style='grid-column:span 4;color:var(--gold);font-weight:bold;'>كل عام وأنتم بخير! 2027 هنا! 🥳</div>";
+ }
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+const wishes = [
+ "أتمنى لك في 2027 تحقيق كل أحلامك المؤجلة! 🌟",
+ "سنة جديدة مليئة بالسعادة والنجاح والرخاء! 🚀",
+ "فلنترك أحزان الماضي ونستقبل 2027 بقلوب متفائلة! 💖",
+ "كل عام وأنت إلى الله أقرب وفي سعادة دائمة! ✨"
+];
+
+function celebrate() {
+ const rnd = wishes[Math.floor(Math.random() * wishes.length)];
+ document.getElementById("wTxt").innerText = rnd;
+ fireworksBurst();
+}
+
+const canvas = document.getElementById("cvs");
+const ctx = canvas.getContext("2d");
+let particles = [];
+
+function resizeCanvas() {
+ canvas.width = canvas.parentElement.clientWidth;
+ canvas.height = canvas.parentElement.clientHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function fireworksBurst() {
+ for (let i = 0; i < 50; i++) {
+ particles.push({
+ x: canvas.width / 2,
+ y: canvas.height / 2,
+ vx: (Math.random() - 0.5) * 8,
+ vy: (Math.random() - 0.5) * 8,
+ alpha: 1,
+ color: ['#ffd700', '#00f3ff', '#b000ff', '#ff0055'][Math.floor(Math.random() * 4)]
+ });
+ }
+}
+
+function animate() {
+ ctx.clearRect(0, 0, canvas.width, canvas.height);
+ particles.forEach((p, index) => {
+ p.x += p.vx;
+ p.y += p.vy;
+ p.vy += 0.05; // gravity
+ p.alpha -= 0.02;
+ 
+ ctx.save();
+ ctx.globalAlpha = p.alpha;
+ ctx.fillStyle = p.color;
+ ctx.beginPath();
+ ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.restore();
+
+ if (p.alpha <= 0) {
+ particles.splice(index, 1);
+ }
+ });
+ requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

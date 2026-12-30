@@ -3,56 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ساعة رقمية</title>
+<title>ساعة</title>
 <style>
-body{margin:0;background:#121212;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
-.phn{width:320px;height:640px;background:#1e1e1e;border:8px solid #333;border-radius:40px;display:flex;flex-direction:column;position:relative;box-shadow:0 0 20px rgba(0,0,0,.8);overflow:hidden}
-.app{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center}
-.ico{width:70px;height:70px;background:#ff3b30;border-radius:18px;display:flex;justify-content:center;align-items:center;font-size:35px;margin-bottom:20px;box-shadow:0 4px 10px rgba(255,59,48,.4)}
-.time{font-size:48px;font-weight:700;color:#ff3b30;margin:10px 0;letter-spacing:2px}
-.date{font-size:18px;color:#aaa;margin-bottom:30px}
-.ctrl{display:grid;grid-template-columns:repeat(3,60px);grid-gap:10px;margin-top:20px}
-button{background:#333;color:#fff;border:0;border-radius:12px;font-size:20px;height:60px;cursor:pointer;transition:.2s}
-button:active{background:#ff3b30}
-.u{grid-column:2}
-.l{grid-column:1;grid-row:2}
-.d{grid-column:2;grid-row:2}
-.r{grid-column:3;grid-row:2}
-.msg{font-size:12px;color:#666;margin-top:15px;height:15px}
+body{margin:0;background:#e0f0ff;font-family:sans-serif;color:#003;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}
+#c{background:#fff;border-radius:50%;box-shadow:0 0 6px rgba(0,0,0,.2)}
+#d{font-size:2.5rem;margin-top:1rem}
+svg{width:40px;height:40px;margin-bottom:.5rem}
 </style>
 </head>
 <body>
-<div class="phn">
-<div class="app">
-<div class="ico">⏰</div>
-<div class="time" id="t">00:00:00</div>
-<div class="date" id="d">--/--/----</div>
-<div class="ctrl">
-<button class="u" onclick="MV('UP')">⬆️</button>
-<button class="l" onclick="MV('LEFT')">⬅️</button>
-<button class="d" onclick="MV('DOWN')">⬇️</button>
-<button class="r" onclick="MV('RIGHT')">➡️</button>
-</div>
-<div class="msg" id="m">جاهز</div>
-</div>
-</div>
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#003" stroke-width="8" fill="none"/><text x="50%" y="55%" font-size="40" text-anchor="middle" fill="#003" dy=".1em">⌚</text></svg>
+<canvas id="c" width="200" height="200"></canvas>
+<div id="d"></div>
 <script>
-function U(){
-let n=new Date();
-document.getElementById('t').innerText=n.toLocaleTimeString('en-US',{hour12:false});
-document.getElementById('d').innerText=n.toLocaleDateString('ar-EG');
+function draw(){
+let ctx=c.getContext('2d'),r=c.width/2;
+ctx.clearRect(0,0,c.width,c.height);
+ctx.translate(r,r);
+ctx.rotate(-Math.PI/2);
+ctx.strokeStyle='#003';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,r-8,0,Math.PI*2);ctx.stroke();
+function hand(a,w){ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(r*0.6,0);ctx.lineWidth=w;ctx.stroke();ctx.rotate(-a)}
+let now=new Date(),
+s=now.getSeconds()*Math.PI/30,
+m=(now.getMinutes()+s/Math.PI/2)*Math.PI/30,
+h=(now.getHours()%12+m/Math.PI/2)*Math.PI/6;
+hand(h,6);hand(m,4);hand(s,2);
+ctx.translate(-r,-r);
+d.textContent=now.toLocaleTimeString('ar-EG')
 }
-setInterval(U,1000);
-U();
-let x=0,y=0;
-function MV(dir){
-let s=10;
-if(dir=='LEFT') x-=s;
-if(dir=='RIGHT') x+=s;
-if(dir=='UP') y-=s;
-if(dir=='DOWN') y+=s;
-document.getElementById('m').innerText=`الاتجاه: ${dir} (X:${x}, Y:${y})`;
-}
+setInterval(draw,1000);
+draw();
 </script>
 </body>
 </html>

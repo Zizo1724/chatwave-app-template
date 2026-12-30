@@ -183,6 +183,25 @@ jobs:
           done
           # Handed to the next step so it can tell the app the build is done.
           echo "LINK=$LINK" >> "$GITHUB_ENV"
+      # His rule 7, rewritten 2026-12-31: a build is not finished when the file is uploaded. The direct link is
+      # printed into the run summary from this build's own name and hash, so it can be tapped from the run page
+      # without reading a log — and it is the same link the callback hands to the room.
+      - name: print the download link
+        if: always()
+        run: |
+          {
+            echo "### تطبيق جاهز للتحميل"
+            echo ""
+            if [ -n "$LINK" ]; then
+              echo "**$APP** — [اضغط للتحميل]($LINK)"
+              echo ""
+              echo '```'
+              echo "$LINK"
+              echo '```'
+            else
+              echo "البناء ماخلصش، ومفيش لينك أطلع بيه. السبب في الخطوات اللي فوق."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: wavy-app-apk

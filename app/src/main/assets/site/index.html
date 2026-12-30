@@ -2,149 +2,83 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>مؤقت المذاكرة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مؤقت الطالب</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:#ebf3fa;color:#0d253f;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px}
-.app{background:#fff;width:100%;max-width:360px;height:640px;border-radius:30px;box-shadow:0 10px 25px rgba(13,37,63,.15);display:flex;flex-direction:column;justify-content:space-between;padding:20px;border:4px solid #b9d7ea;position:relative;overflow:hidden}
-header{text-align:center;margin-top:10px}
-.logo{width:60px;height:60px;background:#134e4a;background:linear-gradient(135deg,#0077b6,#03045e);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;box-shadow:0 4px 10px rgba(0,119,182,.3)}
-h1{font-size:1.3rem;color:#03045e;font-weight:700}
-.timer-box{position:relative;width:200px;height:200px;margin:10px auto;display:flex;align-items:center;justify-content:center}
-svg{transform:rotate(-90deg);width:100%;height:100%}
-circle{fill:none;stroke-width:10;stroke-linecap:round}
-.bg-c{stroke:#d4e6f1}
-.pr-c{stroke:#0077b6;stroke-dasharray:565;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
-.time-display{position:absolute;text-align:center}
-.time{font-size:2.5rem;font-weight:800;color:#03045e;line-height:1}
-.label{font-size:.75rem;color:#48cae4;margin-top:4px;font-weight:600}
-.info-card{background:#f0f7fc;border-right:4px solid #0077b6;padding:10px 14px;border-radius:8px;margin:5px 0}
-.info-card p{font-size:.85rem;color:#023e8a;display:flex;justify-content:space-between;margin:3px 0}
-.info-card span{font-weight:700;color:#03045e}
-.controls{display:flex;gap:10px;margin-bottom:10px}
-btn{flex:1;padding:12px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
-.btn-p{background:#0077b6;color:#fff;box-shadow:0 4px 12px rgba(0,119,182,.25)}
-.btn-p:active{background:#023e8a;transform:scale(.98)}
-.btn-s{background:#d4e6f1;color:#023e8a}
-.btn-s:active{background:#b9d7ea}
-.inputs{display:flex;justify-content:center;gap:15px;margin-bottom:5px}
-.in-grp{text-align:center}
-.in-grp label{display:block;font-size:.7rem;color:#023e8a;margin-bottom:2px}
-.in-grp input{width:55px;padding:6px;border:2px solid #b9d7ea;border-radius:8px;text-align:center;font-size:1rem;color:#03045e;outline:none}
-.in-grp input:focus{border-color:#0077b6}
+:root{--b:#0056b3;--c:#e6f0fa}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--c);color:var(--b);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.app{background:#fff;padding:25px;border-radius:20px;box-shadow:0 4px 15px rgba(0,86,179,.15);width:100%;max-width:350px;text-align:center}
+.ico{font-size:48px;margin-bottom:10px}
+h1{font-size:22px;margin-bottom:20px}
+.timer{font-size:40px;font-weight:700;margin:20px 0;letter-spacing:2px}
+.ctrls{display:flex;gap:10px;margin-bottom:20px}
+input,button{flex:1;padding:12px;font-size:16px;border:2px solid var(--b);border-radius:10px;outline:0}
+input{text-align:center;color:var(--b)}
+button{background:var(--b);color:#fff;font-weight:700;cursor:pointer}
+button:active{opacity:.8}
+.info{font-size:14px;border-top:1px solid var(--c);padding-top:15px;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-<div class="logo">
-<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="10" r="3"/><polyline points="12 9 12 10 13 10"/></svg>
+<div class="ico">⏳</div>
+<h1>مؤقت الطالب</h1>
+<div class="ctrls" id="setBox">
+<input type="number" id="minIn" placeholder="الدقائق" min="1" value="25">
+<button onclick="start()">بدء</button>
 </div>
-<h1>مؤقت المذاكرة</h1>
-</header>
-<div class="timer-box">
-<svg viewBox="0 0 200 200">
-<circle class="bg-c" cx="100" cy="100" r="90"/>
-<circle class="pr-c" id="bar" cx="100" cy="100" r="90"/>
-</svg>
-<div class="time-display">
-<div class="time" id="tDisp">25:00</div>
-<div class="label" id="stLbl">جاهز للمذاكرة</div>
+<div class="timer" id="disp">00:25</div>
+<div class="ctrls" id="runBox" style="display:none">
+<button onclick="stop()">إيقاف</button>
+<button onclick="reset()">إعادة</button>
 </div>
-</div>
-<div class="info-card">
-<p>المتبقي: <span id="remT">25:00</span></p>
-<p>وقت الانتهاء: <span id="endT">--:--</span></p>
-</div>
-<div class="inputs" id="inSec">
-<div class="in-grp">
-<label>الدقائق</label>
-<input type="number" id="mIn" value="25" min="1" max="180">
-</div>
-</div>
-<div class="controls">
-<button class="btn-p" id="stBtn" onclick="toggleT()">
-<svg id="pIco" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-<span id="stTxt">ابدأ</span>
-</button>
-<button class="btn-s" onclick="resetT()">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-</button>
+<div class="info">
+<span id="endT">النهاية: --:--</span>
+<span id="remT">المتبقي: 25د</span>
 </div>
 </div>
 <script>
-let totalS=1500,remS=1500,tId=null,run=false;
-const circle=document.getElementById('bar'),tDisp=document.getElementById('tDisp'),remT=document.getElementById('remT'),endT=document.getElementById('endT'),stLbl=document.getElementById('stLbl'),stBtn=document.getElementById('stBtn'),stTxt=document.getElementById('stTxt'),pIco=document.getElementById('pIco'),mIn=document.getElementById('mIn'),inSec=document.getElementById('inSec');
-const cLen=2*Math.PI*90;
-function fmt(s){const m=Math.floor(s/60),sec=s%60;return`${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`}
-function upUI(){
-tDisp.innerText=fmt(remS);
-remT.innerText=fmt(remS);
-const off=cLen-(remS/totalS)*cLen;
-circle.style.strokeDashoffset=isNaN(off)?0:off;
-}
-function calcEnd(){
-if(!run){endT.innerText='--:--';return}
-const n=new Date();
-n.setSeconds(n.getSeconds()+remS);
-endT.innerText=n.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
-}
-function toggleT(){
-if(!run){
-if(remS===totalS){
-const v=parseInt(mIn.value);
-if(isNaN(v)||v<1)return;
-totalS=v*60;remS=totalS;
-}
-run=true;
-stTxt.innerText='إيقاف';
-pIco.innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-stLbl.innerText='جاري المذاكرة...';
-inSec.style.opacity='0.5';
-mIn.disabled=true;
-calcEnd();
-tId=setInterval(()=>{
-if(remS>0){
-remS--;
-upUI();
-}else{
-clearInterval(tId);
-run=false;
-stLbl.innerText='انتهى الوقت!';
-alert('انتهى وقت المذاكرة! خذ قسطاً من الراحة.');
-resetT();
-}
+let t=0,rem=0,iv=null;
+const d=document,
+$=(id)=>d.getElementById(id),
+fmt=(s)=>{let m=Math.floor(s/60),sec=s%60;return`${m<10?'0':''}${m}:${sec<10?'0':''}${sec}`};
+
+function start(){
+let m=parseInt($('minIn').value);
+if(!m||m<1)return;
+t=m*60;rem=t;
+let now=new Date();
+let end=new Date(now.getTime()+t*1000);
+$('endT').innerText=`النهاية: ${end.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+$('setBox').style.display='none';
+$('runBox').style.display='flex';
+upd();
+iv=setInterval(()=>{
+rem--;
+upd();
+if(rem<=0)stop();
 },1000);
-}else{
-clearInterval(tId);
-run=false;
-stTxt.innerText='متابعة';
-pIco.innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
-stLbl.innerText='موقّف مؤقتاً';
 }
+
+function upd(){
+$('disp').innerText=fmt(rem);
+$('remT').innerText=`المتبقي: ${Math.ceil(rem/60)}د`;
 }
-function resetT(){
-clearInterval(tId);
-run=false;
-totalS=(parseInt(mIn.value)||25)*60;
-remS=totalS;
-stTxt.innerText='ابدأ';
-pIco.innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
-stLbl.innerText='جاهز للمذاكرة';
-inSec.style.opacity='1';
-mIn.disabled=false;
-upUI();
-calcEnd();
+
+function stop(){
+clearInterval(iv);
+iv=null;
 }
-mIn.addEventListener('change',()=>{
-if(!run){
-totalS=(parseInt(mIn.value)||25)*60;
-remS=totalS;
-upUI();
+
+function reset(){
+stop();
+$('setBox').style.display='flex';
+$('runBox').style.display='none';
+$('disp').innerText='00:25';
+$('endT').innerText='النهاية: --:--';
+$('remT').innerText='المتبقي: 25د';
 }
-});
-upUI();
 </script>
 </body>
 </html>

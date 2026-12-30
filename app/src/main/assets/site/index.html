@@ -1,12 +1,50 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعد مازن</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+body{margin:0;font-family:Tahoma,sans-serif;background:#0d1117;color:#e6edf3;display:flex;justify-content:center;align-items:center;height:100vh}
+.ph{width:100%;max-width:380px;height:100%;max-height:720px;background:#161b22;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:of;overflow:hidden;border:2px solid #30363d}
+.hd{background:#21262d;padding:15px;text-align:center;font-weight:bold;font-size:18px;border-bottom:1px solid #30363d}
+.ms{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.m{max-width:80%;padding:10px 14px;border-radius:15px;font-size:14px;line-height:1.4}
+.m.u{background:#238636;color:#fff;align-self:flex-start;border-bottom-left-radius:2px}
+.m.b{background:#30363d;color:#e6edf3;align-self:flex-end;border-bottom-right-radius:2px}
+.ft{padding:10px;background:#21262d;display:flex;gap:8px;border-top:1px solid #30363d}
+input{flex:1;background:#0d1117;border:1px solid #30363d;padding:10px;border-radius:20px;color:#fff;outline:none}
+button{background:#238636;border:none;color:#fff;padding:0 15px;border-radius:20px;cursor:pointer;font-weight:bold}
+button:active{opacity:.8}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="ph">
+<div class="hd">🤖 مساعد مازن</div>
+<div class="ms" id="box">
+<div class="m b">أهلاً بك! أنا مساعد مازن الشخصي. كيف يمكنني مساعدتك؟</div>
+</div>
+<div class="ft">
+<input type="text" id="inp" placeholder="اكتب رسالتك..." onkeypress="if(event.key==='Enter')snd()">
+<button onclick="snd()">إرسال</button>
+</div>
+</div>
+<script>
+function snd(){
+let i=document.getElementById('inp'),b=document.getElementById('box'),t=i.value.trim();
+if(!t)return;
+b.innerHTML+=`<div class="m u">${t}</div>`;
+i.value='';
+b.scrollTop=b.scrollHeight;
+setTimeout(()=>{
+let r="لا والله انا ويفي مساعد مازن الشخصي 😂";
+if(t.includes("يحيى")||t.includes("يا يحيى")){
+r="لا والله انا ويفي مساعد مازن الشخصي 😂";
+}
+b.innerHTML+=`<div class="m b">${r}</div>`;
+b.scrollTop=b.scrollHeight;
+},500);
+}
+</script>
+</body>
+</html>

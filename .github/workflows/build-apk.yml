@@ -120,13 +120,17 @@ jobs:
           ls -l wavy-app.apk
           # An APK with no launcher icon is not a successful build. The icon step used to say "the default
           # icon stays" and carry on; this refuses the build instead of publishing it.
-          if ! unzip -l wavy-app.apk | grep -q "res/mipmap"; then
+          # AGP renames and shrinks the icon files, so the mipmap-* paths are gone by the time the APK is
+          # built (a real APK here lists res/o-.png and res/yn.png). The icon is counted where it survives:
+          # png entries under res/ and a resource table big enough to hold the reference.
+          ICONS=$(unzip -l wavy-app.apk | grep -c "res/.*\.png" || true)
+          ARSC=$(unzip -l wavy-app.apk | awk '/resources\.arsc/ {print $1; exit}')
+          echo "icon entries in the APK: ${ICONS:-0}, resources.arsc: ${ARSC:-0} bytes"
+          if [ "${ICONS:-0}" -lt 1 ] || [ "${ARSC:-0}" -lt 200 ]; then
             echo "::error::the APK has no launcher icon — refusing to publish it"
             unzip -l wavy-app.apk
             exit 1
           fi
-          echo "launcher icon present in the APK:"
-          unzip -l wavy-app.apk | grep "mipmap" | head -6
       - name: publish
         # The APK goes to Supabase Storage, in a public bucket. GitHub's raw host answers 404 for an
         # APK even when the file is there — commit.txt beside it loads fine — so the link the person

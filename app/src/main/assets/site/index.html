@@ -1,12 +1,187 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>ساعة رقمية</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0f172a;color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:15px}
+.app{width:100%;max-width:400px;display:flex;flex-direction:column;gap:15px}
+.nav{display:flex;background:#1e293b;border-radius:12px;padding:4px}
+.nav b{flex:1;text-align:center;padding:10px;border-radius:8px;font-size:14px;cursor:pointer;color:#94a3b8;transition:.2s}
+.nav b.act{background:#3b82f6;color:#fff}
+.card{background:#1e293b;border-radius:16px;padding:20px;display:none;flex-direction:column;align-items:center;gap:15px;box-shadow:0 10px 25px -5px rgba(0,0,0,0.3)}
+.card.act{display:flex}
+.disp{font-size:42px;font-weight:700;letter-spacing:1px;color:#38bdf8;text-shadow:0 0 20px rgba(56,189,248,0.3);font-variant-numeric:tabular-nums}
+.sub{font-size:14px;color:#94a3b8}
+.row{display:flex;gap:8px;width:100%;justify-content:center}
+.inp-g{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.inp-g span{font-size:12px;color:#94a3b8}
+input[type=number]{width:100%;background:#0f172a;border:1px solid #334155;color:#fff;border-radius:8px;padding:8px;text-align:center;font-size:16px;outline:none}
+input[type=number]:focus{border-color:#3b82f6}
+.btns{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+button{flex:1;min-width:70px;padding:12px;border:none;border-radius:10px;background:#334155;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.1s}
+button:active{transform:scale(0.96)}
+.btn-p{background:#3b82f6}.btn-s{background:#ef4444}.btn-w{background:#f59e0b}.btn-q{background:#0d9488;font-size:12px;padding:6px}
+.l-list{width:100%;max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.l-item{display:flex;justify-content:space-between;background:#0f172a;padding:8px 12px;border-radius:6px;font-size:13px;color:#cbd5e1}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<div class="nav">
+<b id="t1" class="act" onclick="sT(0)">الساعة</b>
+<b id="t2" onclick="sT(1)">المؤقت</b>
+<b id="t3" onclick="sT(2)">إيقاف</b>
+</div>
+
+<div id="c1" class="card act">
+<div id="cD" class="disp">00:00:00</div>
+<div id="cDt" class="sub">--/--/----</div>
+</div>
+
+<div id="c2" class="card">
+<div id="tmD" class="disp">00:00:00</div>
+<div class="row">
+<div class="inp-g"><span>ساعة</span><input type="number" id="th" min="0" max="99" value="0"></div>
+<div class="inp-g"><span>دقيقة</span><input type="number" id="tm" min="0" max="59" value="0"></div>
+<div class="inp-g"><span>ثانية</span><input type="number" id="ts" min="0" max="59" value="0"></div>
+</div>
+<div class="btns">
+<button class="btn-q" onclick="qT(25)">٢٥ د</button>
+<button class="btn-q" onclick="qT(45)">٤٥ د</button>
+<button class="btn-q" onclick="qT(60)">٦٠ د</button>
+</div>
+<div class="btns">
+<button id="tmB1" class="btn-p" onclick="tmS()">بدء</button>
+<button id="tmB2" class="btn-w" onclick="tmP()" style="display:none">استكمال</button>
+<button class="btn-s" onclick="tmR()">تصفير</button>
+</div>
+</div>
+
+<div id="c3" class="card">
+<div id="swD" class="disp">00:00:00.0</div>
+<div class="btns">
+<button id="swB1" class="btn-p" onclick="swST()">بدء</button>
+<button class="btn-q" onclick="swL()" style="font-size:14px">دورة</button>
+<button class="btn-s" onclick="swR()">تصفير</button>
+</div>
+<div id="swLst" class="l-list"></div>
+</div>
+</div>
+
+<script>
+let f=n=>String(n).padStart(2,'0');
+function sT(i){
+document.querySelectorAll('.nav b').forEach((b,x)=>b.classList.toggle('act',x===i));
+document.querySelectorAll('.card').forEach((c,x)=>c.classList.toggle('act',x===i));
+}
+
+function uC(){
+let d=new Date();
+document.getElementById('cD').textContent=`${f(d.getHours())}:${f(d.getMinutes())}:${f(d.getSeconds())}`;
+document.getElementById('cDt').textContent=d.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+setInterval(uC,1000);uC();
+
+let tmI=null,tmRem=0,tmState=0;
+function uTmD(s){
+let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+document.getElementById('tmD').textContent=`${f(h)}:${f(m)}:${f(sec)}`;
+}
+function qT(m){
+document.getElementById('th').value=0;
+document.getElementById('tm').value=m;
+document.getElementById('ts').value=0;
+}
+function tmS(){
+if(tmState===1){clearInterval(tmI);tmState=2;document.getElementById('tmB1').textContent='استكمال';return;}
+if(tmState===0){
+let h=parseInt(document.getElementById('th').value)||0;
+let m=parseInt(document.getElementById('tm').value)||0;
+let s=parseInt(document.getElementById('ts').value)||0;
+tmRem=(h*3600)+(m*60)+s;
+}
+if(tmRem<=0)return;
+tmState=1;
+document.getElementById('tmB1').textContent='إيقاف مؤقت';
+document.getElementById('tmB1').className='btn-w';
+tmI=setInterval(()=>{
+tmRem--;
+uTmD(tmRem);
+if(tmRem<=0){
+clearInterval(tmI);
+tmR();
+alr();
+}
+},1000);
+}
+function tmP(){tmS();}
+function tmR(){
+clearInterval(tmI);
+tmState=0;tmRem=0;
+uTmD(0);
+document.getElementById('tmB1').textContent='بدء';
+document.getElementById('tmB1').className='btn-p';
+}
+
+function alr(){
+if('vibrate' in navigator)navigator.vibrate([500,200,500,200,500]);
+try{
+let a=new(window.AudioContext||window.webkitAudioContext)();
+let playBeep=(time)=>{
+let o=a.createOscillator(),g=a.createGain();
+o.connect(g);g.connect(a.destination);
+o.frequency.value=800;
+g.gain.setValueAtTime(1,time);
+g.gain.exponentialRampToValueAtTime(0.001,time+0.3);
+o.start(time);o.stop(time+0.3);
+};
+for(let i=0;i<3;i++)playBeep(a.currentTime+i*0.5);
+}catch(e){}
+}
+
+let swI=null,swT=0,swRng=false,swLaps=[];
+function uSwD(){
+let ms=Math.floor((swT%1000)/100);
+let s=Math.floor(swT/1000)%60;
+let m=Math.floor(swT/60000)%60;
+let h=Math.floor(swT/3600000);
+document.getElementById('swD').textContent=`${f(h)}:${f(m)}:${f(s)}.${ms}`;
+}
+function swST(){
+let b=document.getElementById('swB1');
+if(!swRng){
+swRng=true;
+b.textContent='إيقاف';
+b.className='btn-w';
+let p=Date.now()-swT;
+swI=setInterval(()=>{swT=Date.now()-p;uSwD();},100);
+}else{
+swRng=false;
+b.textContent='استكمال';
+b.className='btn-p';
+clearInterval(swI);
+}
+}
+function swR(){
+clearInterval(swI);
+swRng=false;swT=0;swLaps=[];
+uSwD();
+document.getElementById('swB1').textContent='بدء';
+document.getElementById('swB1').className='btn-p';
+document.getElementById('swLst').innerHTML='';
+}
+function swL(){
+if(!swT)return;
+swLaps.unshift(document.getElementById('swD').textContent);
+let h='';
+swLaps.forEach((l,i)=>{
+h+=`<div class="l-item"><span>دورة ${swLaps.length-i}</span><b>${l}</b></div>`;
+});
+document.getElementById('swLst').innerHTML=h;
+}
+</script>
+</body>
+</html>

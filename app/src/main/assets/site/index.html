@@ -1,12 +1,91 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعة رقمية</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--b:#030712;--p:#38bdf8;--s:#0284c7;--t:#e0f2fe;--g:rgba(56,189,248,0.15)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--b);color:var(--t);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.bg{position:absolute;width:300px;height:300px;background:var(--p);filter:blur(100px);opacity:.2;border-radius:50%;animation:p 8s infinite alternate}
+@op{0%{transform:scale(1)}100%{transform:scale(1.2)}}
+.phone{width:100%;max-width:380px;height:100vh;max-height:750px;background:linear-gradient(145deg,#0b0f19,#020617);border:2px solid rgba(56,189,248,.2);border-radius:40px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 20px;box-shadow:0 0 40px var(--g),inset 0 0 20px rgba(0,0,0,.8);position:relative;z-index:2}
+.status{width:100%;display:flex;justify-content:space-between;font-size:14px;color:var(--p);opacity:.8}
+.clock-box{position:relative;width:260px;height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,rgba(3,7,18,0.9) 60%,rgba(56,189,248,0.1) 100%);box-shadow:0 0 30px var(--g),inset 0 0 20px rgba(56,189,248,.2)}
+.ring{position:absolute;width:100%;height:100%;border-radius:50%;border:2px dashed rgba(56,189,248,.3);animation:r 20s linear infinite}
+@keyframes r{100%{transform:rotate(360deg)}}
+.time{font-size:42px;font-weight:700;color:#fff;text-shadow:0 0 15px var(--p);letter-spacing:2px;z-index:2}
+.date{font-size:16px;color:var(--p);margin-top:5px;z-index:2;font-weight:500}
+.sec{font-size:12px;background:var(--g);padding:4px 12px;border-radius:20px;border:1px solid rgba(56,189,248,.3);margin-top:10px;color:var(--t);z-index:2}
+.panel{width:100%;background:rgba(15,23,42,.6);border:1px solid rgba(56,189,248,.2);backdrop-filter:blur(10px);border-radius:24px;padding:20px;display:flex;justify-content:space-around;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.item{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--p)}
+.val{font-size:16px;font-weight:600;color:#fff}
+.nav{display:flex;gap:15px;background:rgba(2,6,23,.8);padding:8px 20px;border-radius:30px;border:1px solid rgba(56,189,248,.2)}
+.btn{background:none;border:none;color:var(--p);font-size:20px;cursor:pointer;padding:5px 10px;border-radius:50%;transition:.3s}
+.btn.active{background:var(--p);color:var(--b);box-shadow:0 0 10px var(--p)}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="bg"></div>
+<div class="phone">
+ <div class="status">
+ <span>🔋 98%</span>
+ <span>5:42 🛜</span>
+ </div>
+ 
+ <div class="clock-box">
+ <div class="ring"></div>
+ <div class="time" id="t">00:00</div>
+ <div class="date" id="d">السبت، 1 يناير</div>
+ <div class="sec" id="s">ثانية 00</div>
+ </div>
+
+ <div class="panel">
+ <div class="item">
+ <span>🌡️ الحرارة</span>
+ <span class="val">٢٤° م</span>
+ </div>
+ <div class="item">
+ <span>💧 الرطوبة</span>
+ <span class="val">٤٥٪</span>
+ </div>
+ <div class="item">
+ <span>⚡ الطاقة</span>
+ <span class="val">مثالي</span>
+ </div>
+ </div>
+
+ <div class="nav">
+ <button class="btn active" onclick="m(0)">⏰</button>
+ <button class="btn" onclick="m(1)">⏱️</button>
+ <button class="btn" onclick="m(2)">⚙️</button>
+ </div>
+</div>
+
+<script>
+const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+function update(){
+ const now=new Date();
+ let h=now.getHours(), m=now.getMinutes(), s=now.getSeconds();
+ let ampm=h>=12?' م':' ص';
+ h=h%12; h=h?h:12;
+ 
+ document.getElementById('t').innerText=`${z(h)}:${z(m)}`;
+ document.getElementById('s').innerText=`${z(s)} ثانية`;
+ document.getElementById('d').innerText=`${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+}
+function z(n){return n<10?'0'+n:n}
+setInterval(update,1000);
+update();
+
+function m(idx){
+ document.querySelectorAll('.btn').forEach((b,i)=>{
+ b.classList.toggle('active',i===idx);
+ });
+}
+</script>
+</body>
+</html>

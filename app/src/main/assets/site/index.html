@@ -2,138 +2,62 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مؤقت المذاكرة</title>
 <style>
-:root{--p:#4f46e5;--bg:#f8fafc;--card:#fff;--t:#1e293b;--sec:#64748b}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--t);display:flex;justify-content:center;align-items:center;min-height:100vh}
-.app{background:var(--card);width:100%;max-width:400px;min-height:100vh;padding:24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1)}
-@media(min-width:401px){.app{min-height:auto;border-radius:24px}}
-header{text-align:center;margin-bottom:20px}
-.logo{font-size:48px;margin-bottom:8px}
-h1{font-size:22px;color:var(--t)}
-.timer-box{position:relative;width:220px;height:220px;margin:0 auto 30px;display:flex;flex-direction:column;justify-content:center;align-items:center;border:8px solid #e2e8f0;border-radius:50%}
-.timer-box.active{border-color:var(--p);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(79,70,229,.4)}70%{box-shadow:0 0 0 15px rgba(79,70,229,0)}100%{box-shadow:0 0 0 0 rgba(79,70,229,0)}}
-.time{font-size:36px;font-weight:700;direction:ltr;color:var(--t)}
-.status{font-size:14px;color:var(--sec);margin-top:4px}
-.inputs{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
-.inputs input{width:60px;padding:8px;text-align:center;font-size:16px;border:1px solid #cbd5e1;border-radius:8px}
-.btns{display:flex;gap:10px}
-button{flex:1;padding:12px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;color:#fff;background:var(--p);transition:opacity .2s}
+:root{--b:#0056b3;--l:#eef4ff;--t:#333;--w:#fff}
+body{font-family:system-ui,sans-serif;background:var(--l);color:var(--t);margin:0;display:flex;justify-content:center;align-items:center;height:100vh}
+.app{background:var(--w);padding:24px;border-radius:16px;box-shadow:0 4px 12px rgba(0,86,179,.15);width:90%;max-width:320px;text-align:center}
+h2{margin:0 0 16px;color:var(--b)}
+.timer{font-size:3rem;font-weight:700;color:var(--b);margin:20px 0;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;justify-content:center}
+button{background:var(--b);color:var(--w);border:0;padding:10px 20px;font-size:1rem;border-radius:8px;cursor:pointer;flex:1}
 button:active{opacity:.8}
-#reset{background:#ef4444}
-#pause{background:#f59e0b;display:none}
+.presets{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.presets button{background:var(--l);color:var(--b);font-size:.9rem;padding:6px}
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-<div class="logo">📚</div>
-<h1>مؤقت المذاكرة</h1>
-</header>
-<div>
-<div class="timer-box" id="box">
-<div class="time" id="display">00:00:00</div>
-<div class="status" id="status">جاهز</div>
+<h2>📚 مذاكرة</h2>
+<div class="presets">
+<button onclick="setT(15)">15د</button>
+<button onclick="setT(25)">25د</button>
+<button onclick="setT(45)">45د</button>
 </div>
-<div class="inputs" id="inputArea">
-<input type="number" id="h" placeholder="ساعة" min="0" value="0">
-<input type="number" id="m" placeholder="دقيقة" min="0" max="59" value="25">
-<input type="number" id="s" placeholder="ثانية" min="0" max="59" value="0">
-</div>
-</div>
+<div class="timer" id="d">25:00</div>
 <div class="btns">
-<button id="start">ابدأ</button>
-<button id="pause">إيقاف مؤقت</button>
-<button id="reset">إعادة ضبط</button>
+<button id="sb" onclick="tog()">ابدأ</button>
+<button onclick="res()">إعادة</button>
 </div>
 </div>
 <script>
-let totalSec=0,remSec=0,timerId=null,isRunning=false;
-const $=id=>document.getElementById(id),
-disp=$('display'),
-status=$('status'),
-box=$('box'),
-hInput=$('h'),
-mInput=$('m'),
-sInput=$('s'),
-startBtn=$('start'),
-pauseBtn=$('pause'),
-resetBtn=$('reset'),
-inputArea=$('inputArea');
-
-function format(s){
-let h=Math.floor(s/3600),
-m=Math.floor((s%3600)/60),
-sec=s%60;
-return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+let s=1500,t=null,r=false;
+const d=document.getElementById('d'),sb=document.getElementById('sb');
+function fmt(sec){
+let m=Math.floor(sec/60),s=sec%60;
+return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
 }
-
-function updateDisplay(){
-disp.textContent=format(remSec);
-}
-
-function setTimeFromInputs(){
-let h=parseInt(hInput.value)||0,
-m=parseInt(mInput.value)||0,
-s=parseInt(sInput.value)||0;
-totalSec=(h*3600)+(m*60)+s;
-remSec=totalSec;
-updateDisplay();
-}
-
-function startTimer(){
-if(remSec<=0)setTimeFromInputs();
-if(remSec<=0)return;
-isRunning=true;
-box.classList.add('active');
-inputArea.style.display='none';
-startBtn.style.display='none';
-pauseBtn.style.display='block';
-status.textContent='وقت التركيز 🎯';
-
-timerId=setInterval(()=>{
-if(remSec>0){
-remSec--;
-updateDisplay();
-}else{
-clearInterval(timerId);
-alert('انتهى الوقت! استرح قليلًا ☕');
-resetTimer();
-}
+function upd(){d.textContent=fmt(s)}
+function tog(){
+if(r){clearInterval(t);r=false;sb.textContent="ابدأ"}
+else{
+if(s<=0)return;
+r=true;sb.textContent="إيقاف";
+t=setInterval(()=>{
+if(s>0){s--;upd();}
+else{clearInterval(t);r=false;sb.textContent="ابدأ";alert("انتهى وقت المذاكرة! ⏰");}
 },1000);
 }
-
-function pauseTimer(){
-clearInterval(timerId);
-isRunning=false;
-box.classList.remove('active');
-pauseBtn.style.display='none';
-startBtn.style.display='block';
-startBtn.textContent='استئناف';
-status.textContent='مؤقت مؤقت';
 }
-
-function resetTimer(){
-clearInterval(timerId);
-isRunning=false;
-box.classList.remove('active');
-inputArea.style.display='flex';
-startBtn.style.display='block';
-startBtn.textContent='ابدأ';
-pauseBtn.style.display='none';
-status.textContent='جاهز';
-setTimeFromInputs();
+function res(){
+clearInterval(t);r=false;s=1500;sb.textContent="ابدأ";upd();
 }
-
-hInput.onchange=mInput.onchange=sInput.onchange=setTimeFromInputs;
-startBtn.onclick=startTimer;
-pauseBtn.onclick=pauseTimer;
-resetBtn.onclick=resetTimer;
-
-setTimeFromInputs();
+function setT(m){
+if(r)tog();
+s=m*60;upd();
+}
+upd();
 </script>
 </body>
 </html>

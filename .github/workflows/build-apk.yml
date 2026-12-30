@@ -112,6 +112,17 @@ jobs:
             sed -i "s/__VERSION__/build $ID/g" app/src/main/assets/site/index.html
           fi
           grep -n 'versionCode\|versionName' app/build.gradle
+      - name: manifest check
+        # Mazen asked at 2168 that Wavy own the manifest. The build refuses to run on a manifest that does not
+        # say what the app is: a name, the launcher icon, and the package derived from the app's own name.
+        run: |
+          set -e
+          L=$(grep -o 'android:label="[^"]*"' app/src/main/AndroidManifest.xml | head -1)
+          [ -n "$L" ] || { echo "::error::the manifest carries no label"; exit 1; }
+          grep -q 'android:icon="@mipmap/ic_launcher"' app/src/main/AndroidManifest.xml || { echo "::error::the manifest points at no launcher icon"; exit 1; }
+          P=$(grep -o 'applicationId "[^"]*"' app/build.gradle | head -1)
+          echo "package: $P, label: $L"
+          case "$P" in 'applicationId "app.wavy.'*) ;; *) echo "::error::unexpected package $P"; exit 1;; esac
       - name: build
         run: |
           set -e

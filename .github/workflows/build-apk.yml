@@ -49,27 +49,37 @@ jobs:
             sudo apt-get install -y -qq imagemagick
           fi
           SRC="$(ls logo-source.* 2>/dev/null | head -1 || true)"
-          if [ -z "$SRC" ]; then echo "no logo-source on this branch — the default icon stays"; exit 0; fi
-          # A stock footer is a flat band at the bottom; an illustration is not. The band is cut only when the
-          # bottom strip is nearly one colour, so the clock's dreamstime strip goes and a picture of a person
-          # holding a board keeps its board. Then the largest centred square is taken, so the icon is not
-          # squashed, and it is padded on white to 512.
-          W=$(identify -format "%w" "$SRC"); H=$(identify -format "%h" "$SRC")
-          BAND=$(( H * 15 / 100 ))
-          if [ "$BAND" -gt 8 ]; then
-            DEV=$(convert "$SRC" -gravity south -crop "${W}x${BAND}+0+0" +repage -colorspace Gray -format "%[fx:standard_deviation]" info: 2>/dev/null || echo 1)
-            if awk "BEGIN{exit !($DEV < 0.06)}"; then
-              H=$(( H - BAND ))
-              convert "$SRC" -crop "${W}x${H}+0+0" +repage /tmp/icon/cropped.png
-              SRC=/tmp/icon/cropped.png
-              echo "flat strip at the bottom cut (deviation $DEV)"
-            else
-              echo "bottom strip kept: it is part of the picture (deviation $DEV)"
+          # A branch with no picture used to exit here saying "the default icon stays" — and the template
+          # has no default icon, so the APK shipped with none at all: run 52733589593 is 9,139 bytes with
+          # five entries and no res/ directory. The default is drawn here instead, so every APK has an icon
+          # and a build that produces none fails below rather than reporting success.
+          if [ -z "$SRC" ]; then
+            echo "no logo-source on this branch — drawing the default icon"
+            convert -size 512x512 xc:none -fill "#0d253f" -draw "roundrectangle 0,0 511,511 110,110" \
+              -fill "#0077b6" -draw "circle 256,256 256,150" -fill "#ffffff" -draw "circle 256,256 256,205" \
+              /tmp/icon512.png
+          else
+            # A stock footer is a flat band at the bottom; an illustration is not. The band is cut only when the
+            # bottom strip is nearly one colour, so the clock's dreamstime strip goes and a picture of a person
+            # holding a board keeps its board. Then the largest centred square is taken, so the icon is not
+            # squashed, and it is padded on white to 512.
+            W=$(identify -format "%w" "$SRC"); H=$(identify -format "%h" "$SRC")
+            BAND=$(( H * 15 / 100 ))
+            if [ "$BAND" -gt 8 ]; then
+              DEV=$(convert "$SRC" -gravity south -crop "${W}x${BAND}+0+0" +repage -colorspace Gray -format "%[fx:standard_deviation]" info: 2>/dev/null || echo 1)
+              if awk "BEGIN{exit !($DEV < 0.06)}"; then
+                H=$(( H - BAND ))
+                convert "$SRC" -crop "${W}x${H}+0+0" +repage /tmp/icon/cropped.png
+                SRC=/tmp/icon/cropped.png
+                echo "flat strip at the bottom cut (deviation $DEV)"
+              else
+                echo "bottom strip kept: it is part of the picture (deviation $DEV)"
+              fi
             fi
+            SIDE=$(( W < H ? W : H ))
+            convert "$SRC" -gravity center -crop "${SIDE}x${SIDE}+0+0" +repage -background white -alpha remove \
+              -resize 512x512 -extent 512x512 /tmp/icon512.png
           fi
-          SIDE=$(( W < H ? W : H ))
-          convert "$SRC" -gravity center -crop "${SIDE}x${SIDE}+0+0" +repage -background white -alpha remove \
-            -resize 512x512 -extent 512x512 /tmp/icon512.png
           for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             D="${pair%%:*}"; S="${pair##*:}"
             mkdir -p "app/src/main/res/mipmap-$D"
@@ -108,6 +118,15 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk wavy-app.apk
           ls -l wavy-app.apk
+          # An APK with no launcher icon is not a successful build. The icon step used to say "the default
+          # icon stays" and carry on; this refuses the build instead of publishing it.
+          if ! unzip -l wavy-app.apk | grep -q "res/mipmap"; then
+            echo "::error::the APK has no launcher icon — refusing to publish it"
+            unzip -l wavy-app.apk
+            exit 1
+          fi
+          echo "launcher icon present in the APK:"
+          unzip -l wavy-app.apk | grep "mipmap" | head -6
       - name: publish
         # The APK goes to Supabase Storage, in a public bucket. GitHub's raw host answers 404 for an
         # APK even when the file is there — commit.txt beside it loads fine — so the link the person

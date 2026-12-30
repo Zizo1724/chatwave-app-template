@@ -2,61 +2,117 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مؤقت المذاكرة</title>
 <style>
-:root{--b:#0056b3;--l:#eef4ff;--t:#333;--w:#fff}
-body{font-family:system-ui,sans-serif;background:var(--l);color:var(--t);margin:0;display:flex;justify-content:center;align-items:center;height:100vh}
-.app{background:var(--w);padding:24px;border-radius:16px;box-shadow:0 4px 12px rgba(0,86,179,.15);width:90%;max-width:320px;text-align:center}
-h2{margin:0 0 16px;color:var(--b)}
-.timer{font-size:3rem;font-weight:700;color:var(--b);margin:20px 0;font-variant-numeric:tabular-nums}
-.btns{display:flex;gap:8px;justify-content:center}
-button{background:var(--b);color:var(--w);border:0;padding:10px 20px;font-size:1rem;border-radius:8px;cursor:pointer;flex:1}
+:root{--b:#0277bd;--bg:#e1f5fe;--w:#fff}
+body{font-family:tahoma,sans-serif;background:var(--bg);color:#333;margin:0;display:flex;justify-content:center;align-items:center;height:100vh}
+.app{background:var(--w);width:100%;max-width:360px;height:100%;max-height:640px;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;flex-direction:column;box-sizing:border-box;border-radius:0}
+@media(min-width:400px){.app{border-radius:24px;height:90vh}}
+header{background:var(--b);color:var(--w);padding:16px;text-align:center;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.cnt{padding:20px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-around}
+.timer-box{position:relative;width:200px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+svg{position:absolute;top:0;left:0;transform:rotate(-90deg)}
+circle{fill:none;stroke-width:10}
+.bg-c{stroke:#b3e5fc}
+.pr-c{stroke:var(--b);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.time{font-size:36px;font-weight:700;color:var(--b);z-index:1}
+.lbl{font-size:12px;color:#666;z-index:1;margin-top:4px}
+.inputs{display:flex;gap:10px;width:100%;justify-content:center}
+input{width:60px;padding:8px;text-align:center;border:2px solid var(--b);border-radius:8px;font-size:16px;outline:none}
+.btns{display:flex;gap:10px;width:100%}
+button{flex:1;background:var(--b);color:var(--w);border:none;padding:12px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer}
 button:active{opacity:.8}
-.presets{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
-.presets button{background:var(--l);color:var(--b);font-size:.9rem;padding:6px}
+.stats{font-size:14px;color:#444;text-align:center;width:100%;background:var(--bg);padding:10px;border-radius:8px}
 </style>
 </head>
 <body>
 <div class="app">
-<h2>📚 مذاكرة</h2>
-<div class="presets">
-<button onclick="setT(15)">15د</button>
-<button onclick="setT(25)">25د</button>
-<button onclick="setT(45)">45د</button>
+<header><span>📚</span> مؤقت المذاكرة</header>
+<div class="cnt">
+<div class="inputs" id="inpBox">
+<div><input type="number" id="mIn" value="25" min="1" max="180"><div class="lbl">دقائق</div></div>
 </div>
-<div class="timer" id="d">25:00</div>
+<div class="timer-box">
+<svg width="200" height="200">
+<circle cx="100" cy="100" r="90" class="bg-c"/>
+<circle cx="100" cy="100" r="90" class="pr-c" id="ring" stroke-dasharray="565" stroke-dashoffset="0"/>
+</svg>
+<div class="time" id="tDisp">25:00</div>
+<div class="lbl" id="sLbl">المتبقي</div>
+</div>
+<div class="stats" id="statsBox">الوقت المنتهي: 0 دقيقة</div>
 <div class="btns">
-<button id="sb" onclick="tog()">ابدأ</button>
-<button onclick="res()">إعادة</button>
+<button id="stBtn" onclick="toggle()">ابدأ</button>
+<button id="rsBtn" onclick="reset()" style="background:#b71c1c">إعادة</button>
+</div>
 </div>
 </div>
 <script>
-let s=1500,t=null,r=false;
-const d=document.getElementById('d'),sb=document.getElementById('sb');
-function fmt(sec){
-let m=Math.floor(sec/60),s=sec%60;
-return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+let t=1500,tot=1500,run=false,iv=null;
+const d=document,
+el=id=>d.getElementById(id),
+ring=el('ring'),
+tDisp=el('tDisp'),
+stBtn=el('stBtn'),
+mIn=el('mIn'),
+inpBox=el('inpBox'),
+statsBox=el('statsBox'),
+circ=565;
+
+function fmt(s){
+let m=Math.floor(s/60),sec=s%60;
+return(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
 }
-function upd(){d.textContent=fmt(s)}
-function tog(){
-if(r){clearInterval(t);r=false;sb.textContent="ابدأ"}
-else{
-if(s<=0)return;
-r=true;sb.textContent="إيقاف";
-t=setInterval(()=>{
-if(s>0){s--;upd();}
-else{clearInterval(t);r=false;sb.textContent="ابدأ";alert("انتهى وقت المذاكرة! ⏰");}
+
+function upd(){
+tDisp.innerText=fmt(t);
+let rem=tot-t;
+statsBox.innerText=`الوقت المنتهي: ${Math.floor(rem/60)} دقيقة و ${rem%60} ثانية`;
+ring.style.strokeDashoffset=circ-(t/tot)*circ;
+}
+
+function toggle(){
+if(!run){
+let m=parseInt(mIn.value);
+if(isNaN(m)||m<1)m=25;
+if(t===tot){tot=m*60;t=tot;}
+run=true;
+stBtn.innerText="إيقاف مؤقت";
+stBtn.style.background="#f57c00";
+inpBox.style.display="none";
+iv=setInterval(()=>{
+if(t>0){
+t--;
+upd();
+}else{
+clearInterval(iv);
+run=false;
+stBtn.innerText="ابدأ";
+stBtn.style.background="var(--b)";
+alert("انتهى وقت المذاكرة! احسنت 👏");
+}
 },1000);
+}else{
+clearInterval(iv);
+run=false;
+stBtn.innerText="استئناف";
+stBtn.style.background="var(--b)";
 }
 }
-function res(){
-clearInterval(t);r=false;s=1500;sb.textContent="ابدأ";upd();
+
+function reset(){
+clearInterval(iv);
+run=false;
+let m=parseInt(mIn.value)||25;
+tot=m*60;
+t=tot;
+stBtn.innerText="ابدأ";
+stBtn.style.background="var(--b)";
+inpBox.style.display="flex";
+upd();
 }
-function setT(m){
-if(r)tog();
-s=m*60;upd();
-}
+mIn.onchange=()=>{if(!run){let m=parseInt(mIn.value)||25;tot=m*60;t=tot;upd();}}
 upd();
 </script>
 </body>

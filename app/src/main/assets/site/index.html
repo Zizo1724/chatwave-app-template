@@ -1,12 +1,104 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<title>ساعة رقمية</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--b:#03a9f4;--d:#0d1b2a;--l:#e0f7fa}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--d);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+.app{width:100%;max-width:400px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:30px 20px;background:radial-gradient(circle, #1b263b 0%, var(--d) 100%)}
+.hdr{display:flex;align-items:center;gap:10px;animation:fadeIn 1s ease}
+.ico{width:40px;height:40px;background:var(--b);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px var(--b)}
+.clk{text-align:center;animation:scaleUp .5s ease}
+.time{font-size:3.5rem;font-weight:700;color:var(--l);text-shadow:0 0 20px var(--b);letter-spacing:2px}
+.date{font-size:1.1rem;color:#94a3b8;margin-top:10px}
+.sec{font-size:1.5rem;color:var(--b);vertical-align:super}
+.nav{display:flex;gap:15px;width:100%}
+.btn{flex:1;padding:12px;border:none;border-radius:8px;background:#1b263b;color:#fff;font-size:1rem;cursor:pointer;transition:.3s;border:1px solid #324a5f}
+.btn.act{background:var(--b);color:var(--d);font-weight:700;box-shadow:0 0 10px var(--b)}
+.pnl{display:none;width:100%;text-align:center;animation:fadeIn .3s ease}
+.pnl.act{display:block}
+.stW{font-size:2.5rem;margin:20px 0;color:var(--l)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleUp{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+<div class="ico">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0d1b2a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg>
+</div>
+<h2>زمن</h2>
+</div>
+<div class="pnl act" id="p0">
+<div class="clk">
+<div class="time" id="t">00:00<span class="sec" id="s">00</span></div>
+<div class="date" id="dt">---</div>
+</div>
+</div>
+<div class="pnl" id="p1">
+<div class="stW" id="swT">00:00.00</div>
+<div style="display:flex;gap:10px">
+<button class="btn" onclick="swSt()">تشغيل</button>
+<button class="btn" onclick="swRs()">إصفرار</button>
+</div>
+</div>
+<div class="nav">
+<button class="btn act" onclick="swTab(0)">الساعة</button>
+<button class="btn" onclick="swTab(1)">الإيقاف</button>
+</div>
+</div>
+<script>
+let t1,swInterval,swSec=0,swOn=false;
+function upd(){
+let d=new Date();
+let h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+let ampm=h>=12?'م':'ص';
+h=h%12;h=h?h:12;
+document.getElementById('t').innerHTML=`${z(h)}:${z(m)}<span class="sec">${z(s)}</span>`;
+let opts={weekday:'long',year:'numeric',month:'long',day:'numeric'};
+document.getElementById('dt').innerText=d.toLocaleDateString('ar-EG',opts);
+}
+function z(n){return n<10?'0'+n:n}
+setInterval(upd,1000);upd();
+
+function swTab(id){
+document.querySelectorAll('.pnl').forEach((p,i)=>{
+p.classList.toggle('act',i===id);
+});
+document.querySelectorAll('.nav .btn').forEach((b,i)=>{
+b.classList.toggle('act',i===id);
+});
+}
+
+function swSt(){
+if(!swOn){
+swOn=true;
+let st=Date.now()-swSec;
+swInterval=setInterval(()=>{
+swSec=Date.now()-st;
+let m=Math.floor(swSec/60000);
+let s=Math.floor((swSec%60000)/1000);
+let ms=Math.floor((swSec%1000)/10);
+document.getElementById('swT').innerText=`${z(m)}:${z(s)}.${z(ms)}`;
+},10);
+event.target.innerText='إيقاف مؤقت';
+}else{
+swOn=false;
+clearInterval(swInterval);
+event.target.innerText='استئناف';
+}
+}
+function swRs(){
+swOn=false;
+clearInterval(swInterval);
+swSec=0;
+document.getElementById('swT').innerText="00:00.00";
+document.querySelector('#p1 .btn').innerText='تشغيل';
+}
+</script>
+</body>
+</html>

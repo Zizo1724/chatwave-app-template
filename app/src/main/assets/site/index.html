@@ -1,12 +1,169 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعة رقمية وعقارب</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--p:#0d47a1;--c:#1976d2;--w:#fff;--b:#000}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{background:var(--p);color:var(--w);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:10px}
+.app{width:100%;max-width:400px;display:flex;flex-direction:column;gap:15px}
+.hdr{display:flex;align-items:center;gap:10px;background:var(--c);padding:10px;border-radius:10px}
+.logo{width:40px;height:40px}
+.tabs{display:flex;gap:5px}
+.tab{flex:1;background:var(--c);border:0;color:var(--w);padding:10px;border-radius:8px;cursor:pointer;font-weight:bold}
+.tab.act{background:#fff;color:var(--p)}
+.sec{display:none;background:var(--c);padding:15px;border-radius:10px;text-align:center}
+.sec.act{display:block}
+.clk-cnt{position:relative;width:200px;height:200px;margin:0 auto 15px;background:#002171;border-radius:50%;border:4px solid var(--w)}
+.hand{position:absolute;bottom:50%;left:50%;transform-origin:bottom;background:var(--w);border-radius:2px}
+.h-h{width:6px;height:50px;margin-left:-3px;background:#ffeb3b}
+.h-m{width:4px;height:70px;margin-left:-2px}
+.h-s{width:2px;height:80px;margin-left:-1px;background:#ff5252}
+.dot{position:absolute;top:50%;left:50%;width:12px;height:12px;background:#ff5252;border-radius:50%;transform:translate(-50%,-50%)}
+.dig{font-size:2rem;font-weight:bold;margin-bottom:10px}
+.timer-inputs{display:flex;justify-content:center;gap:5px;margin-bottom:10px}
+.timer-inputs input{width:50px;padding:5px;font-size:1.2rem;text-align:center;border-radius:5px;border:0}
+.btns{display:flex;gap:5px;justify-content:center;margin-bottom:10px}
+.btn{background:var(--p);color:var(--w);border:0;padding:8px 12px;border-radius:5px;cursor:pointer;font-weight:bold}
+.quick-btns{display:flex;gap:5px;justify-content:center}
+.book{perspective:1000px;width:100%;height:200px;margin-top:10px}
+.leaf{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.6s}
+.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:20px;background:#1565c0;border-radius:10px;font-size:1.2rem}
+.face.back{transform:rotateY(180deg);background:#0d47a1}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+<svg class="logo" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="8"/>
+<polygon points="50,20 50,50 70,50" fill="#fff"/>
+</svg>
+<h2>ساعة مازن</h2>
+</div>
+<div class="tabs">
+<button class="tab act" onclick="switchTab(0)">الساعة</button>
+<button class="tab" onclick="switchTab(1)">المؤقت</button>
+<button class="tab" onclick="switchTab(2)">القصة</button>
+</div>
+<div class="sec act">
+<div class="clk-cnt">
+<div class="hand h-h" id="hh"></div>
+<div class="hand h-m" id="hm"></div>
+<div class="hand h-s" id="hs"></div>
+<div class="dot"></div>
+</div>
+<div class="dig" id="dig">00:00:00</div>
+</div>
+<div class="sec">
+<div class="timer-inputs">
+<input type="number" id="th" placeholder="س" value="0" min="0">
+<input type="number" id="tm" placeholder="د" value="0" min="0">
+<input type="number" id="ts" placeholder="ث" value="0" min="0">
+</div>
+<div class="dig" id="tdisp">00:00:00</div>
+<div class="btns">
+<button class="btn" onclick="tAct('start')">ابدأ</button>
+<button class="btn" onclick="tAct('pause')">وقف</button>
+<button class="btn" onclick="tAct('resume')">استكمال</button>
+<button class="btn" onclick="tAct('reset')">تصفير</button>
+</div>
+<div class="quick-btns">
+<button class="btn" onclick="setT(25)">٢٥ د</button>
+<button class="btn" onclick="setT(45)">٤٥ د</button>
+<button class="btn" onclick="setT(60)">٦٠ د</button>
+</div>
+</div>
+<div class="sec">
+<div class="book">
+<div class="leaf" id="leaf">
+<div class="face" id="f1">الصفحة الأولى: كان يا ما كان في سالف العصر والأوان...</div>
+<div class="face back" id="f2">الصفحة الثانية: وتطورت الساعات وأصبحت رقمية وعقارب في تطبيق واحد.</div>
+</div>
+</div>
+<button class="btn" style="margin-top:15px" onclick="flipLeaf()">قلب الصفحة</button>
+</div>
+</div>
+<script>
+function switchTab(n){
+document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('act',i===n));
+document.querySelectorAll('.sec').forEach((s,i)=>s.classList.toggle('act',i===n));
+}
+function updateClock(){
+let d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+document.getElementById('dig').innerText=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+document.getElementById('hs').style.transform=`rotate(${s*6}deg)`;
+document.getElementById('hm').style.transform=`rotate(${m*6+s*0.1}deg)`;
+document.getElementById('hh').style.transform=`rotate(${(h%12)*30+m*0.5}deg)`;
+}
+setInterval(updateClock,1000);
+updateClock();
+
+let tSec=0,tInt=null,tState='reset';
+function setT(m){
+document.getElementById('th').value=0;
+document.getElementById('tm').value=m;
+document.getElementById('ts').value=0;
+updateTDisp(m*60);
+}
+function updateTDisp(s){
+let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+document.getElementById('tdisp').innerText=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function tAct(a){
+if(a==='start'){
+if(tState==='reset' || tState==='pause'){
+if(tState==='reset'){
+let h=parseInt(document.getElementById('th').value)||0;
+let m=parseInt(document.getElementById('tm').value)||0;
+let s=parseInt(document.getElementById('ts').value)||0;
+tSec=h*3600+m*60+s;
+}
+if(tSec<=0)return;
+}
+tState='run';
+clearInterval(tInt);
+tInt=setInterval(()=>{
+if(tSec>0){
+tSec--;
+updateTDisp(tSec);
+}else{
+clearInterval(tInt);
+tState='reset';
+alertBeep();
+}
+},1000);
+}else if(a==='pause'){
+if(tState==='run'){clearInterval(tInt);tState='pause';}
+}else if(a==='resume'){
+if(tState==='pause')tAct('start');
+}else if(a==='reset'){
+clearInterval(tInt);
+tState='reset';
+tSec=0;
+updateTDisp(0);
+}
+}
+function alertBeep(){
+try{
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+let osc=ctx.createOscillator();
+osc.type='sine';
+osc.frequency.setValueAtTime(440,ctx.currentTime);
+osc.connect(ctx.destination);
+osc.start();
+osc.stop(ctx.currentTime+1);
+}catch(e){}
+if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
+
+let fDeg=0;
+function flipLeaf(){
+fDeg+=180;
+document.getElementById('leaf').style.transform=`rotateY(${fDeg}deg)`;
+}
+</script>
+</body>
+</html>

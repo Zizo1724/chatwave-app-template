@@ -46,6 +46,14 @@ export default class Player {
     strap.position.set(0, 2.02, 0.3);
     this.group.add(strap);
 
+    // The back of the head is hair, not skin: from this camera that is what makes it read as the
+    // back of a person rather than a face.
+    const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.352, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hair);
+    hairBack.rotation.x = Math.PI / 2;
+    hairBack.position.set(0, 2.03, 0.02);
+    hairBack.scale.set(1.02, 1, 1.02);
+    this.group.add(hairBack);
+
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.16, 12), skinDark);
     neck.position.y = 1.78;
     this.group.add(neck);

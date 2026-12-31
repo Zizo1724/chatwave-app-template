@@ -1,6 +1,8 @@
 import SceneManager from "./engine/SceneManager.js";
 import Player from "./entities/Player.js";
 import Spawner from "./systems/Spawner.js";
+import SpeedLines from "./systems/SpeedLines.js";
+import Particles from "./systems/Particles.js";
 import HUD from "./ui/HUD.js";
 
 const BEST_KEY = "wavy-3d-best";
@@ -25,6 +27,8 @@ manager.addGround();
 
 const player = new Player(manager.scene);
 const spawner = new Spawner(manager.scene);
+const particles = new Particles(manager.scene);
+const lines = new SpeedLines(manager.scene);
 const hud = new HUD();
 
 const state = { running: false, score: 0, lives: 3 };
@@ -35,35 +39,40 @@ function reset() {
   state.lives = 3;
   player.reset();
   spawner.reset();
+  particles.reset();
   hud.setScore(0);
   hud.setLives(3);
   hud.hide();
 }
 
-function hit() {
+function hit(pos) {
   state.lives -= 1;
   hud.setLives(state.lives);
+  player.hurt();
+  manager.shakeNow(0.55);
+  particles.burst(pos.x, pos.y, pos.z, 0xff5c7a, 30, 8);
   if (state.lives <= 0) {
     state.running = false;
-    const best = Math.max(bestScore(), state.score);
+    const previous = bestScore();
+    const isBest = state.score > previous;
     saveBest(state.score);
-    hud.showOver(state.score, best, reset);
+    manager.pullBack();
+    hud.showOver(state.score, Math.max(previous, state.score), isBest, reset);
   }
 }
 
-function coin() {
+function coin(pos) {
   state.score += 10;
   hud.setScore(state.score);
+  particles.burst(pos.x, pos.y, pos.z, 0xffd166, 18, 5);
   spawner.speed = Math.min(14 + Math.floor(state.score / 50) * 2, 30);
 }
 
 hud.showStart(reset);
 
-// For a screenshot run, or for a person who taps a deep link: #autostart goes straight into the game.
+// For a screenshot run, or a deep link: #autostart goes straight into the game.
 if (typeof location !== "undefined" && location.hash === "#autostart") reset();
 
-// Touch: a horizontal swipe moves one lane, an upward swipe jumps. The same gestures work with a mouse
-// for a desktop preview.
 let start = null;
 const onDown = (x, y) => {
   start = { x, y };
@@ -91,7 +100,12 @@ window.addEventListener("keydown", (e) => {
 });
 
 manager.start((dt) => {
-  if (!state.running) return;
+  if (!state.running) {
+    particles.update(dt);
+    return;
+  }
   player.update(dt);
-  spawner.update(dt, coin, hit, player.mesh.position.x);
+  spawner.update(dt, coin, hit, player.group.position.x);
+  particles.update(dt);
+  lines.update(dt, spawner.speed);
 });

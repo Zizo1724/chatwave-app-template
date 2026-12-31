@@ -9,23 +9,40 @@
       #app { position: fixed; inset: 0; touch-action: none; }
       canvas { display: block; touch-action: none; }
       .hud { position: fixed; inset: 0; pointer-events: none; font-family: system-ui, sans-serif; color: #dff3ff; }
-      .hud .row { display: flex; justify-content: space-between; padding: 14px 18px; font-size: 20px; font-weight: 700; }
-      .hud .score { color: #ffd166; }
-      .hud .lives { color: #ff5c7a; }
+      .hud .row { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 18px; }
+      .hud .scorebox { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+      .hud .label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6ea7bd; font-weight: 700; }
+      .hud .score { color: #ffd166; font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+      .hud .score.pop { animation: pop 180ms ease-out; }
+      @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+      .hud .lives { display: flex; gap: 6px; font-size: 24px; }
+      .hud .lives.shake { animation: wobble 260ms ease-out; }
+      @keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+      .hud .heart { transition: color 200ms ease, transform 200ms ease, opacity 200ms ease; }
+      .hud .heart.on { color: #ff5c7a; text-shadow: 0 0 12px rgba(255,92,122,0.55); }
+      .hud .heart.off { color: #34414d; opacity: 0.5; transform: scale(0.82); }
       .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 11, 20, 0.82); color: #dff3ff; font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
-      .overlay h1 { font-size: 34px; margin: 0 0 10px; color: #38e1c4; }
-      .overlay p { margin: 0 0 22px; color: #9fc4d8; font-size: 17px; line-height: 1.6; }
-      .overlay button { font: inherit; font-size: 22px; font-weight: 700; color: #05202a; background: #38e1c4; border: 0; border-radius: 14px; padding: 16px 44px; }
+      .overlay .panel { background: linear-gradient(160deg, rgba(18,50,70,0.96), rgba(8,19,31,0.96)); border: 1px solid rgba(56,225,196,0.28); border-radius: 22px; padding: 30px 26px 26px; max-width: 380px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+      .overlay h1 { font-size: 30px; margin: 0 0 10px; color: #38e1c4; letter-spacing: 0.01em; }
+      .overlay p { margin: 0 0 14px; color: #a8c8d8; font-size: 16px; line-height: 1.7; }
+      .overlay .best { margin: 0 0 20px; color: #ffd166; font-size: 15px; font-weight: 700; min-height: 20px; }
+      .overlay button { font: inherit; font-size: 20px; font-weight: 800; color: #04222b; background: linear-gradient(180deg, #4bf0d4, #23c4ae); border: 0; border-radius: 14px; padding: 15px 40px; box-shadow: 0 10px 24px rgba(56,225,196,0.28); }
       .overlay[hidden] { display: none; }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <div class="hud"><div class="row"><span class="score" id="score">0</span><span class="lives" id="lives">♥♥♥</span></div></div>
+    <div class="hud">
+      <div class="row">
+        <div class="scorebox"><span class="label" id="score-label">النقاط</span><span class="score" id="score">0</span></div>
+        <div class="lives" id="lives"><span class="heart on">♥</span><span class="heart on">♥</span><span class="heart on">♥</span></div>
+      </div>
+    </div>
     <div class="overlay" id="overlay">
-      <div>
+      <div class="panel">
         <h1 id="ov-title">اسحب لتتحرك</h1>
-        <p id="ov-body">اجمع المكعبات الذهبية وتجنّب الحواجز الحمراء.</p>
+        <p id="ov-body">اجمع الجواهر الذهبية وتجنّب الحواجز الحمراء.</p>
+        <p class="best" id="ov-best"></p>
         <button id="ov-start">ابدأ</button>
       </div>
     </div>

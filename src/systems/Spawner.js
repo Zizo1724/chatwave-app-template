@@ -3,25 +3,56 @@ import * as THREE from "three";
 const POOL = 24;
 
 /**
- * Obstacles and coins come from fixed pools: nothing is allocated while the game runs, which is what
- * keeps the frame time flat on a phone.
+ * Obstacles are three different shapes with glowing edges, coins are spinning octahedra with a halo.
+ * In a dark scene a plain box is invisible until it is too late, and a flat disc does not say "collect
+ * me"; the edge glow and the spin are what make each readable at a glance.
  */
 export default class Spawner {
   constructor(scene) {
     this.scene = scene;
     this.items = [];
-    const coinGeo = new THREE.IcosahedronGeometry(0.42, 0);
-    const coinMat = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.3, metalness: 0.5, emissive: 0x4a3500, emissiveIntensity: 0.5 });
-    const blockGeo = new THREE.BoxGeometry(1.6, 1.6, 1.6);
-    const blockMat = new THREE.MeshStandardMaterial({ color: 0xff5c7a, roughness: 0.6, metalness: 0.1 });
+
+    const coinGeo = new THREE.OctahedronGeometry(0.5, 0);
+    const coinMat = new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      roughness: 0.18,
+      metalness: 0.85,
+      emissive: 0xffb703,
+      emissiveIntensity: 0.9,
+    });
+    const obstacleShapes = [
+      () => new THREE.TorusGeometry(0.7, 0.26, 10, 18),
+      () => new THREE.ConeGeometry(0.85, 1.7, 6),
+      () => new THREE.DodecahedronGeometry(0.85, 0),
+    ];
+    const obstacleMat = new THREE.MeshStandardMaterial({
+      color: 0xff5c7a,
+      roughness: 0.45,
+      metalness: 0.25,
+      emissive: 0xff2d55,
+      emissiveIntensity: 0.55,
+    });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xff9db0, transparent: true, opacity: 0.85 });
 
     for (let i = 0; i < POOL; i += 1) {
       const isCoin = i % 3 !== 0;
-      const mesh = new THREE.Mesh(isCoin ? coinGeo : blockGeo, isCoin ? coinMat : blockMat);
+      let mesh;
+      if (isCoin) {
+        mesh = new THREE.Mesh(coinGeo, coinMat);
+        const halo = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.78, 24), new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+        halo.rotation.x = -Math.PI / 2;
+        halo.position.y = -0.55;
+        mesh.add(halo);
+      } else {
+        const geo = obstacleShapes[i % obstacleShapes.length]();
+        mesh = new THREE.Mesh(geo, obstacleMat);
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), edgeMat);
+        mesh.add(edges);
+      }
       mesh.castShadow = true;
       mesh.visible = false;
       scene.add(mesh);
-      this.items.push({ mesh, coin: isCoin, active: false });
+      this.items.push({ mesh, coin: isCoin, active: false, spin: Math.random() * Math.PI * 2 });
     }
     this.timer = 0;
     this.speed = 14;
@@ -42,8 +73,8 @@ export default class Spawner {
     const lane = [-3, 0, 3][Math.floor(Math.random() * 3)];
     free.active = true;
     free.mesh.visible = true;
-    free.mesh.position.set(lane, free.coin ? 0.9 : 0.8, -24);
-    free.mesh.rotation.set(0, 0, 0);
+    free.mesh.position.set(lane, free.coin ? 1.0 : 0.9, -24);
+    free.mesh.rotation.set(0, Math.random() * Math.PI, 0);
   }
 
   update(dt, onCoin, onHit, playerX) {
@@ -55,13 +86,20 @@ export default class Spawner {
     for (const it of this.items) {
       if (!it.active) continue;
       it.mesh.position.z += this.speed * dt;
-      if (it.coin) it.mesh.rotation.y += dt * 3;
-      const near = Math.abs(it.mesh.position.z - 6) < 1.2 && Math.abs(it.mesh.position.x - playerX) < 1.2;
+      if (it.coin) {
+        it.mesh.rotation.y += dt * 4.5;
+        it.mesh.position.y = 1.0 + Math.sin((it.mesh.position.z + it.spin) * 0.6) * 0.12;
+      } else {
+        it.mesh.rotation.y += dt * 1.2;
+        it.mesh.rotation.x += dt * 0.6;
+      }
+      const near = Math.abs(it.mesh.position.z - 6) < 1.2 && Math.abs(it.mesh.position.x - playerX) < 1.25;
       if (near) {
+        const pos = it.mesh.position.clone();
         it.active = false;
         it.mesh.visible = false;
-        if (it.coin) onCoin();
-        else onHit();
+        if (it.coin) onCoin(pos);
+        else onHit(pos);
         continue;
       }
       if (it.mesh.position.z > 12) {

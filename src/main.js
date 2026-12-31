@@ -4,6 +4,7 @@ import Spawner from "./systems/Spawner.js";
 import SpeedLines from "./systems/SpeedLines.js";
 import Particles from "./systems/Particles.js";
 import HUD from "./ui/HUD.js";
+import DebugReadout from "./ui/DebugReadout.js";
 import Environment, { worldFromPrompt } from "./world/Environment.js";
 
 const BEST_KEY = "wavy-3d-best";
@@ -44,6 +45,9 @@ const spawner = new Spawner(manager.scene);
 const particles = new Particles(manager.scene);
 const lines = new SpeedLines(manager.scene);
 const hud = new HUD();
+// ?debug=1 puts the camera's own numbers on the screen: the only way to tell a camera that is aimed wrong from
+// a picture that is skewed by something else.
+const debug = params.get("debug") === "1" ? new DebugReadout() : null;
 
 const state = { running: false, score: 0, lives: 3 };
 
@@ -90,6 +94,14 @@ if (typeof location !== "undefined" && location.hash === "#autostart") reset();
 // the game would normally never reach. Used to test whether an out-of-range x explains a bad camera.
 const forcedX = Number(params.get("x"));
 const pinX = Number.isFinite(forcedX) && params.get("x") !== null;
+if (params.get("probe")?.includes("touch")) {
+  // The same handlers a finger goes through, not a forced position: a synthetic touchstart/touchend pair.
+  setTimeout(() => {
+    const t = (x, y) => new Touch({ identifier: 1, target: document.body, clientX: x, clientY: y });
+    window.dispatchEvent(new TouchEvent("touchstart", { touches: [t(200, 900)], changedTouches: [t(200, 900)] }));
+    window.dispatchEvent(new TouchEvent("touchend", { touches: [], changedTouches: [t(320, 900)] }));
+  }, 600);
+}
 if (params.get("probe")?.includes("lane")) setTimeout(() => player.moveLane(1), 500);
 if (params.get("probe")?.includes("hit")) setTimeout(() => hit({ x: 0, y: 1, z: 0 }), 900);
 
@@ -127,6 +139,7 @@ manager.start((dt) => {
   player.update(dt);
   if (pinX) player.group.position.x = forcedX;
   manager.follow = player.group.position;
+  if (debug) debug.update(manager.rig, manager.camera, player);
   spawner.update(dt, coin, hit, player.group.position.x);
   world.update(dt, spawner.speed);
   particles.update(dt);

@@ -42,7 +42,12 @@ export default class SceneManager {
     const h = this.host.clientHeight || window.innerHeight;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h, false);
+    // The third argument used to be false, which tells three.js to leave the canvas' CSS size alone. On a
+    // desktop at DPR 1 the attribute size and the layout size are the same, so nothing showed. On his phone at
+    // DPR 3 the canvas was laid out at 3x the viewport and the browser showed the top-left third of the frame:
+    // the road pushed into a corner, the runner outside it, while the camera's own numbers read yaw 2°, roll 0.
+    // That was never the camera. The canvas is sized to the host now, and the CSS says so too.
+    this.renderer.setSize(w, h, true);
   }
 
   addLighting() {

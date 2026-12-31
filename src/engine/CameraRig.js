@@ -108,7 +108,10 @@ export default class CameraRig {
     // cannot leave the horizon tilted after it ends.
     const shakeX = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 1.4 : 0;
     const shakeY = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
-    const pulled = 1 - this.pull;
+    // The pull is the death animation's progress, and it used to be inverted here: `1 - pull` is 1 when there
+    // is no pull at all, so every frame carried the full death offset - 3 units up and 4.5 back. The readout on
+    // his own viewport showed cam y 8.2 z 19.5 where the preset says 4.8 and 9.0.
+    const pulled = this.pull;
 
     // The camera looks down the track, always: the look target stays on the centre line whatever the player
     // does. The lateral follow is a clamped fraction, so a lane switch shifts the frame slightly and can

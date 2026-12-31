@@ -19,15 +19,33 @@ export default class GameScene extends Phaser.Scene {
     this.over = false;
     this.speed = 200;
 
-    this.add.rectangle(0, 0, width, height, 0x08131f).setOrigin(0);
+    this.add.rectangle(0, 0, width, height, 0x07121b).setOrigin(0);
 
-    this.player = this.physics.add.image(width / 2, height * 0.78, "player").setDepth(5);
-    this.player.body.setCircle(30, 2, 2);
+    // Parallax star field: three layers at different speeds. Plain images in a plain array, nothing
+    // that needs a body or a group.
+    this.skyStars = [];
+    for (let layer = 0; layer < 3; layer += 1) {
+      for (let i = 0; i < 26; i += 1) {
+        const star = this.add.image(Phaser.Math.Between(0, width), Phaser.Math.Between(0, height), "star").setAlpha(0.22 + layer * 0.2).setScale(0.6 + layer * 0.4);
+        this.skyStars.push({ star, speed: 30 + layer * 55 });
+      }
+    }
+
+    // Lane rails.
+    this.add.rectangle(width * 0.12, 0, 3, height, 0x2fd6bd, 0.32).setOrigin(0);
+    this.add.rectangle(width * 0.88, 0, 3, height, 0x2fd6bd, 0.32).setOrigin(0);
+
+    // Scaled up so the character has presence on a tall phone screen.
+    this.player = this.physics.add.image(width / 2, height * 0.78, "runner-a").setDepth(5).setScale(1.35);
+    this.runFrame = 0;
+    this.runClock = 0;
+    this.player.body.setCircle(26, 14, 26);
     this.player.setCollideWorldBounds(true);
 
     this.coins = this.physics.add.group();
     this.spikes = this.physics.add.group();
 
+    this.add.text(28, 12, "النقاط", { fontFamily: "system-ui, sans-serif", fontSize: "13px", color: "#6ea7bd", fontStyle: "bold" }).setDepth(10);
     this.scoreText = this.add
       .text(28, 26, "0", {
         fontFamily: "system-ui, sans-serif",
@@ -44,11 +62,21 @@ export default class GameScene extends Phaser.Scene {
       .setOrigin(1, 0)
       .setDepth(10);
 
+    // One pooled emitter for pickups and crashes.
+    this.sparks = this.add.particles(0, 0, "spark", {
+      lifespan: 420,
+      speed: { min: 60, max: 260 },
+      scale: { start: 1.1, end: 0 },
+      alpha: { start: 1, end: 0 },
+      gravityY: 420,
+      emitting: false,
+    }).setDepth(8);
+
     this.physics.add.overlap(this.player, this.coins, (_p, coin) => this.collect(coin));
     this.physics.add.overlap(this.player, this.spikes, (_p, spike) => this.hurt(spike));
 
     this.spawnTimer = this.time.addEvent({
-      delay: 620,
+      delay: 520,
       loop: true,
       callback: () => this.spawn(),
     });
@@ -106,17 +134,22 @@ export default class GameScene extends Phaser.Scene {
     const x = Phaser.Math.Between(50, width - 50);
     const roll = Math.random();
     if (roll < 0.7) {
-      const coin = this.coins.create(x, -40, "coin");
+      const coin = this.coins.create(x, -40, Math.random() < 0.5 ? "gem" : "coin");
       coin.setVelocityY(this.speed);
+      this.tweens.add({ targets: coin, angle: 360, duration: 1500, repeat: -1 });
       coin.body.setCircle(16, 2, 2);
     } else {
-      const spike = this.spikes.create(x, -40, "spike");
+      const spike = this.spikes.create(x, -40, Math.random() < 0.5 ? "saw" : "spike");
       spike.setVelocityY(this.speed * 1.1);
       spike.body.setSize(30, 30);
     }
   }
 
   collect(coin) {
+    if (this.sparks) {
+      this.sparks.setParticleTint(0xffd166);
+      this.sparks.explode(14, coin.x, coin.y);
+    }
     coin.destroy();
     this.score += 10;
     this.scoreText.setText(String(this.score));
@@ -125,6 +158,10 @@ export default class GameScene extends Phaser.Scene {
   }
 
   hurt(spike) {
+    if (this.sparks) {
+      this.sparks.setParticleTint(0xff5c7a);
+      this.sparks.explode(22, spike.x, spike.y);
+    }
     spike.destroy();
     this.lives -= 1;
     this.livesText.setText("♥".repeat(Math.max(0, this.lives)) || "—");
@@ -144,6 +181,21 @@ export default class GameScene extends Phaser.Scene {
   update(_time, delta) {
     if (this.over) return;
     const dt = delta / 1000;
+
+    for (const item of this.skyStars) {
+      item.star.y += item.speed * dt;
+      if (item.star.y > this.scale.height) {
+        item.star.y = -4;
+        item.star.x = Phaser.Math.Between(0, this.scale.width);
+      }
+    }
+
+    this.runClock += delta;
+    if (this.runClock > 130) {
+      this.runClock = 0;
+      this.runFrame = 1 - this.runFrame;
+      this.player.setTexture(this.runFrame ? "runner-b" : "runner-a");
+    }
     const speed = 520;
     let vx = this.drift.x * speed;
     let vy = this.drift.y * speed;

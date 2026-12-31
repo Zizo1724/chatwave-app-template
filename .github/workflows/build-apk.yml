@@ -434,8 +434,11 @@ jobs:
         if: always()
         # The id is generated in the runner, so the branch kept saying the previous build. The callback is fine
         # now (it trusts the link it was handed), but everything that asks the branch - the minute tick, the
-        # in-app version check - pointed at the older APK. The id is committed back here, and a push does not
-        # start a build because this workflow is dispatch-only.
+        # in-app version check - pointed at the older APK.
+        #
+        # Two runs dispatched seconds apart race here, and the loser used to fail the whole build on a
+        # non-fast-forward push (run 53025744133, 19:30). Bookkeeping must never fail a build: it rebases,
+        # retries once, and otherwise leaves a warning.
         run: |
           set -e
           ID=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]')
@@ -445,8 +448,10 @@ jobs:
           git add build-id.txt
           if git diff --cached --quiet; then echo "build id already current: $ID"; exit 0; fi
           git commit -m "build id $ID"
-          git push
-          echo "branch now says $ID"
+          if git push; then echo "branch now says $ID"; exit 0; fi
+          echo "push refused - another build got there first, rebasing once"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          if git push; then echo "branch now says $ID after rebase"; else echo "::warning::the build id was not written to the branch; the APK and its link are unaffected"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: wavy-app-apk

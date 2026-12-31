@@ -377,6 +377,23 @@ jobs:
               echo "البناء ماخلصش، ومفيش لينك أطلع بيه. السبب في الخطوات اللي فوق."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: remember the build id on the branch
+        if: always()
+        # The id is generated in the runner, so the branch kept saying the previous build. The callback is fine
+        # now (it trusts the link it was handed), but everything that asks the branch - the minute tick, the
+        # in-app version check - pointed at the older APK. The id is committed back here, and a push does not
+        # start a build because this workflow is dispatch-only.
+        run: |
+          set -e
+          ID=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]')
+          [ -n "$ID" ] || { echo "no build id to remember"; exit 0; }
+          git config user.name "wavy-bot"
+          git config user.email "wavy-bot@users.noreply.github.com"
+          git add build-id.txt
+          if git diff --cached --quiet; then echo "build id already current: $ID"; exit 0; fi
+          git commit -m "build id $ID"
+          git push
+          echo "branch now says $ID"
       - uses: actions/upload-artifact@v4
         with:
           name: wavy-app-apk

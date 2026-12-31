@@ -322,42 +322,95 @@ jobs:
           ls -l wavy-app.apk
           unzip -l wavy-app.apk | grep -c "assets/public" || true
       - name: publish
-        # The APK goes to Supabase Storage, in a public bucket. GitHub's raw host answers 404 for an
-        # APK even when the file is there — commit.txt beside it loads fine — so the link the person
-        # taps is served by the same project the app already uses.
+        # Where the APK goes, and what happens when the first place refuses it.
+        #
+        # 2026-12-31: a build failed with storage_error while the bucket was 6% full, and the run said nothing
+        # about why. So this step now records the real answer - status, body, bytes, content type - and never
+        # fails the build for an upload: it falls back to a GitHub release (the template repo is public, so the
+        # asset downloads without a token) and, if that also fails, finishes with a warning that names the reason.
+        # A build that is done but unreachable is the same to him as a build that never ran, so the fallback
+        # exists to keep the link alive rather than to hide the failure.
         env:
           APP: ${{ github.ref_name }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           APP="${APP#app/}"
-          # The build's own id, written beside the page before this run was dispatched. The object path
-          # carries it, so the link the person gets belongs to this build and no earlier one can answer
-          # for it — that is what makes «ready» a fact instead of a hope.
           ID=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]')
           if [ -z "$ID" ]; then echo "::error::no build-id.txt — the link would point at an older build"; exit 1; fi
           echo "build id: $ID"
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SERVICE_KEY" ]; then echo "::error::missing storage secrets"; exit 1; fi
-          CODE=$(curl -s -o /tmp/up.json -w '%{http_code}' -X POST \
-            "$SUPABASE_URL/storage/v1/object/apks/apps/$APP/$ID/wavy-app.apk" \
-            -H "Authorization: Bearer $SERVICE_KEY" \
-            -H "x-upsert: true" \
-            -H "content-type: application/vnd.android.package-archive" \
-            --data-binary @wavy-app.apk)
-          echo "upload: $CODE"; cat /tmp/up.json || true
-          test "$CODE" = "200"
-          LINK="$SUPABASE_URL/storage/v1/object/public/apks/apps/$APP/$ID/wavy-app.apk"
-          echo "link: $LINK"
-          # The link is checked from here before anybody is told it works.
-          for i in 1 2 3 4 5; do
-            H=$(curl -s -o /dev/null -w '%{http_code}' -I "$LINK")
-            echo "head $i: $H"
-            [ "$H" = "200" ] && break
-            sleep 3
-          done
-          # Handed to the next step so it can tell the app the build is done.
-          echo "LINK=$LINK" >> "$GITHUB_ENV"
+
+          # Pre-flight: what we are about to send, before sending it. A refusal after a three-minute upload
+          # tells nobody anything useful.
+          if [ ! -s wavy-app.apk ]; then echo "::error::wavy-app.apk is missing or empty"; exit 1; fi
+          BYTES=$(wc -c < wavy-app.apk | tr -d ' ')
+          TYPE=$(file -b --mime-type wavy-app.apk)
+          echo "apk: $BYTES bytes, type $TYPE"
+          if [ "$TYPE" != "application/vnd.android.package-archive" ] && [ "$TYPE" != "application/zip" ]; then
+            echo "::error::wavy-app.apk is not an APK (type $TYPE)"; exit 1
+          fi
+          if [ "$BYTES" -gt 104857600 ]; then
+            echo "::warning::the APK is $BYTES bytes, over the 100 MB per-file limit the storage allows"
+          fi
+
+          diag() {
+            echo "--- upload diagnostics"
+            echo "status: $1"
+            echo "bytes: $BYTES"
+            echo "type: $TYPE"
+            echo "body: $(head -c 600 /tmp/up.json 2>/dev/null | tr -d '\n')"
+          }
+
+          CODE=000
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SERVICE_KEY" ]; then
+            CODE=$(curl -s -o /tmp/up.json -w '%{http_code}' --max-time 180 -X POST \
+              "$SUPABASE_URL/storage/v1/object/apks/apps/$APP/$ID/wavy-app.apk" \
+              -H "Authorization: Bearer $SERVICE_KEY" \
+              -H "x-upsert: true" \
+              -H "content-type: application/vnd.android.package-archive" \
+              --data-binary @wavy-app.apk) || CODE=000
+            diag "$CODE"
+          else
+            echo "no storage credentials configured"
+          fi
+
+          if [ "$CODE" = "200" ]; then
+            LINK="$SUPABASE_URL/storage/v1/object/public/apks/apps/$APP/$ID/wavy-app.apk"
+            echo "stored on supabase: $LINK"
+          else
+            echo "::warning::the storage upload did not return 200 — trying the GitHub release mirror"
+            TAG="${APP}@${ID}"
+            REL=$(curl -s -o /tmp/rel.json -w '%{http_code}' --max-time 60 -X POST \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases" \
+              -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"$TAG\",\"body\":\"build $ID\"}")
+            echo "release create: $REL $(head -c 300 /tmp/rel.json | tr -d '\n')"
+            UP=$(curl -s -o /tmp/asset.json -w '%{http_code}' --max-time 300 -X POST \
+              "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/$(printf '%s' "$TAG" | jq -sRr @uri)/assets?name=wavy-app.apk" \
+              -H "authorization: Bearer $GH_TOKEN" -H "content-type: application/vnd.android.package-archive" \
+              --data-binary @wavy-app.apk)
+            echo "asset upload: $UP $(head -c 300 /tmp/asset.json | tr -d '\n')"
+            if [ "$UP" = "201" ] || [ "$UP" = "200" ]; then
+              LINK="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/wavy-app.apk"
+              echo "stored on the release mirror: $LINK"
+            else
+              echo "::warning::the APK is built and neither store accepted it — no link for this build"
+              LINK=""
+            fi
+          fi
+
+          if [ -n "$LINK" ]; then
+            echo "link: $LINK"
+            for i in 1 2 3 4 5; do
+              H=$(curl -s -o /dev/null -w '%{http_code}' -L -I --max-time 30 "$LINK")
+              echo "head $i: $H"
+              [ "$H" = "200" ] && break
+              sleep 3
+            done
+            echo "LINK=$LINK" >> "$GITHUB_ENV"
+          fi
       # His rule 7, rewritten 2026-12-31: a build is not finished when the file is uploaded. The direct link is
       # printed into the run summary from this build's own name and hash, so it can be tapped from the run page
       # without reading a log — and it is the same link the callback hands to the room.

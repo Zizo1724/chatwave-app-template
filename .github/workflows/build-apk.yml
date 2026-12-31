@@ -130,7 +130,9 @@ jobs:
       - name: build
         run: |
           set -e
-          ./gradlew --no-daemon assembleRelease
+          # Kept in a file as well as the log, so a failure can quote the real compiler message instead of a
+          # sentence about a step.
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee build.log
           cp app/build/outputs/apk/release/app-release.apk wavy-app.apk
           ls -l wavy-app.apk
           # An APK with no launcher icon is not a successful build. The icon step used to say "the default
@@ -218,3 +220,17 @@ jobs:
             -H "content-type: application/json" \
             -H "x-build-key: $LINK" \
             -d '{}' || true
+      # His rule: a build that fails says why, in the chat, at once. Before this the only signal was silence
+      # until the give-up window passed, and then a line with no reason in it.
+      #
+      # The report is accepted by the server only for the run id the job row is waiting on, so this endpoint
+      # cannot be used to fake a failure for somebody else's build.
+      - name: report a failed build
+        if: failure()
+        run: |
+          REASON="$(tail -c 400 build.log 2>/dev/null | tr -d '\r' | tr '\n' ' ' | head -c 300)"
+          [ -n "$REASON" ] || REASON="workflow step failed before the build wrote anything"
+          SLUG="$(basename "$GITHUB_REF_NAME")"
+          curl -sS -m 20 -X POST "https://pocket-voice-moments.vercel.app/buildapi?fail=1" \
+            -H "content-type: application/json" \
+            -d "{\"slug\":\"$SLUG\",\"runId\":\"$GITHUB_RUN_ID\",\"runUrl\":\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID\",\"error\":\"$REASON\"}" || true

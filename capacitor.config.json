@@ -1,0 +1,7 @@
+{
+  "appId": "app.wavy.three3d",
+  "appName": "Wavy 3D",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

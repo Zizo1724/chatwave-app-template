@@ -4,6 +4,7 @@ import Spawner from "./systems/Spawner.js";
 import SpeedLines from "./systems/SpeedLines.js";
 import Particles from "./systems/Particles.js";
 import HUD from "./ui/HUD.js";
+import Environment, { worldFromPrompt } from "./world/Environment.js";
 
 const BEST_KEY = "wavy-3d-best";
 const bestScore = () => {
@@ -23,7 +24,8 @@ const saveBest = (n) => {
 
 const manager = new SceneManager(document.getElementById("app"));
 manager.addLighting();
-manager.addGround();
+// The world comes from the prompt's theme; the lane, the fog and the sky follow it.
+const world = new Environment(manager.scene, worldFromPrompt(new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("theme")));
 
 const player = new Player(manager.scene);
 const spawner = new Spawner(manager.scene);
@@ -106,6 +108,7 @@ manager.start((dt) => {
   }
   player.update(dt);
   spawner.update(dt, coin, hit, player.group.position.x);
+  world.update(dt, spawner.speed);
   particles.update(dt);
   lines.update(dt, spawner.speed);
 });

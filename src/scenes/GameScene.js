@@ -26,6 +26,17 @@ export default class GameScene extends Phaser.Scene {
 
     // Scaled up so the character has presence on a tall phone screen.
     this.player = this.physics.add.sprite(width / 2, height * 0.78, "player_idle").setDepth(5).setScale(2.2);
+    // Framing, not physics: a small zoom and a dead zone mean the camera only moves when the runner leaves the
+    // middle of the screen, so a lane change reads as movement without the street sliding under him. The zoom
+    // is also the margin that keeps the world's edges out of frame when the camera does move.
+    // No zoom: the design size is exactly one screen, so a zoom crops the HUD with it. The dead zone and the
+    // bounds are what frame the runner, and they stay correct when the world grows past one screen.
+    this.cameras.main.setZoom(1);
+    // The world is exactly one screen, so the camera may pan inside it and never past it: without bounds the
+    // follow showed empty space under the street.
+    this.cameras.main.setBounds(0, 0, width, height);
+    this.cameras.main.setDeadzone(160, 220);
+    this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
     this.player.play("anim_run");
     this.player.body.setCircle(26, 14, 26);
     this.player.setCollideWorldBounds(true);
@@ -34,7 +45,7 @@ export default class GameScene extends Phaser.Scene {
     this.spikes = this.physics.add.group();
 
     // A scrim under the HUD: the score sits over a lit city wall otherwise.
-    this.add.rectangle(0, 0, width, 92, 0x04101a, 0.55).setOrigin(0).setDepth(9);
+    this.add.rectangle(0, 0, width, 92, 0x04101a, 0.55).setOrigin(0).setDepth(9).setScrollFactor(0);
 
     this.add.text(28, 12, "النقاط", { fontFamily: "system-ui, sans-serif", fontSize: "13px", color: "#6ea7bd", fontStyle: "bold" }).setDepth(10);
     this.scoreText = this.add
@@ -43,7 +54,8 @@ export default class GameScene extends Phaser.Scene {
         fontSize: "52px",
         color: "#ffd166",
       })
-      .setDepth(10);
+      .setDepth(10)
+      .setScrollFactor(0);
     this.livesText = this.add
       .text(width - 28, 26, "♥♥♥", {
         fontFamily: "system-ui, sans-serif",
@@ -51,7 +63,8 @@ export default class GameScene extends Phaser.Scene {
         color: "#ff5c7a",
       })
       .setOrigin(1, 0)
-      .setDepth(10);
+      .setDepth(10)
+      .setScrollFactor(0);
 
     // One pooled emitter for pickups and crashes.
     this.sparks = this.add.particles(0, 0, "spark", {

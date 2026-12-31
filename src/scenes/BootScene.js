@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 
+import CharacterFactory, { themeFromPrompt } from "../character/CharacterFactory.js";
+
 /**
  * No image files at all: every texture is drawn once here, so a missing asset cannot leave a blank
  * screen. The runner is drawn twice (legs apart, legs together) so a two-frame run cycle reads as
@@ -108,6 +110,11 @@ export default class BootScene extends Phaser.Scene {
     g.fillStyle(0xd8f4ff, 0.92);
     g.fillCircle(40, 40, 38);
     g.generateTexture("stick-knob", 80, 80);
+
+    // The hero frames and the animations, for the theme this game asked for.
+    const theme = themeFromPrompt(typeof location !== "undefined" ? new URLSearchParams(location.search).get("theme") : "");
+    CharacterFactory.build(this, theme);
+    this.registry.set("theme", theme);
 
     g.destroy();
     // #autostart skips the menu, for a screenshot run or a deep link.

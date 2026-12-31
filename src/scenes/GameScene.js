@@ -36,9 +36,8 @@ export default class GameScene extends Phaser.Scene {
     this.add.rectangle(width * 0.88, 0, 3, height, 0x2fd6bd, 0.32).setOrigin(0);
 
     // Scaled up so the character has presence on a tall phone screen.
-    this.player = this.physics.add.image(width / 2, height * 0.78, "runner-a").setDepth(5).setScale(1.35);
-    this.runFrame = 0;
-    this.runClock = 0;
+    this.player = this.physics.add.sprite(width / 2, height * 0.78, "player_idle").setDepth(5).setScale(2.2);
+    this.player.play("anim_run");
     this.player.body.setCircle(26, 14, 26);
     this.player.setCollideWorldBounds(true);
 
@@ -190,12 +189,6 @@ export default class GameScene extends Phaser.Scene {
       }
     }
 
-    this.runClock += delta;
-    if (this.runClock > 130) {
-      this.runClock = 0;
-      this.runFrame = 1 - this.runFrame;
-      this.player.setTexture(this.runFrame ? "runner-b" : "runner-a");
-    }
     const speed = 520;
     let vx = this.drift.x * speed;
     let vy = this.drift.y * speed;
@@ -207,6 +200,11 @@ export default class GameScene extends Phaser.Scene {
       if (this.cursors.down?.isDown) vy = speed;
     }
     this.player.setVelocity(vx, vy);
+
+    // One state at a time, driven by what the body is doing: hit, then air, then run, then idle.
+    if (this.hurtFlash > 0) this.hurtFlash = Math.max(0, this.hurtFlash - dt);
+    const want = this.hurtFlash > 0 ? "anim_hit" : this.grounded ? "anim_run" : "anim_jump";
+    if (this.player.anims.currentAnim?.key !== want) this.player.play(want, true);
 
     this.coins.children.each((c) => {
       if (c.y > this.scale.height + 60) c.destroy();

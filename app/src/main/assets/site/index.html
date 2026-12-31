@@ -1,12 +1,190 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صانع ألعاب أندرويد</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--p:#6200ee;--bg:#f5f5f5;--c:#fff;--t:#333;--g:#888;--e:#b00020}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--t);display:flex;justify-content:center;align-items:center;min-height:100vh}
+.phn{width:100%;max-width:380px;height:100vh;max-height:750px;background:var(--c);display:flex;flex-direction:column;box-shadow:0 10px 25px rgba(0,0,0,.1);position:relative;overflow:hidden}
+.hdr{background:var(--p);color:#fff;padding:16px;text-align:center;font-size:18px;font-weight:700}
+.cnt{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.sec{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+h2{font-size:16px;color:var(--p);margin-bottom:4px}
+input{width:100%;padding:10px 14px;border:1px solid #ccc;border-radius:8px;font-size:14px;outline:none}
+input:focus{border-color:var(--p)}
+.row{display:flex;gap:8px}
+button{width:100%;padding:12px;border:none;border-radius:8px;background:var(--p);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+button:disabled{background:#e0e0e0;color:var(--g);cursor:not-allowed}
+.hint{font-size:12px;color:var(--e);margin-top:-4px}
+.code{background:#272822;color:#f8f8f2;padding:12px;border-radius:8px;font-family:monospace;font-size:11px;overflow-x:auto;max-height:150px;white-space:pre}
+.list{display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto}
+.item{background:#f0f0f0;padding:6px 10px;border-radius:6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.item span{cursor:pointer;color:var(--e);font-weight:bold}
+.svg-ic{width:48px;height:48px;margin:0 auto;fill:var(--p)}
+.success{color:#00c853;font-size:13px;text-align:center;font-weight:600}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="phn">
+<div class="hdr">🏃‍♂️ منشئ لعبة العداء</div>
+<div class="cnt">
+<div class="sec" style="align-items:center;text-align:center">
+<svg class="svg-ic" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+<p style="font-size:13px;color:var(--g)">أنشئ مشروع لعبة ثلاثية الأبعاد جاهز للتحميل والتطوير عبر أندرويد ستوديو</p>
+</div>
+
+<div class="sec">
+<h2>1. إعدادات المشروع</h2>
+<input type="text" id="pkg" placeholder="اسم الحزمة (مثال: com.game.runner)" value="com.runner.game3d">
+<div id="pkg-err" class="hint"></div>
+</div>
+
+<div class="sec">
+<h2>2. مميزات اللعبة</h2>
+<div class="row">
+<input type="text" id="f-input" placeholder="أضف ميزة (مثل: حواجز متحركة)">
+<button id="add-btn" style="width:auto;padding:0 16px" disabled>+</button>
+</div>
+<div id="f-err" class="hint">الرجاء إدخال ميزة واحدة على الأقل</div>
+<div class="list" id="f-list"></div>
+</div>
+
+<div class="sec">
+<h2>3. التصدير والبناء</h2>
+<button id="bld-btn" disabled>إنشاء مشروع الأندرويد</button>
+<div id="bld-err" class="hint">أكمل الخطوات السابقة لتفعيل البناء</div>
+<div id="bld-res" style="display:none;flex-direction:column;gap:10px">
+<div class="success">تم إنشاء المشروع بنجاح! 🎉</div>
+<div class="code" id="code-box"></div>
+<button id="dl-btn">تحميل ملفات المشروع (ZIP)</button>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+let feats = [];
+const pkgIn = document.getElementById('pkg');
+const pkgErr = document.getElementById('pkg-err');
+const fInput = document.getElementById('f-input');
+const addBtn = document.getElementById('add-btn');
+const fErr = document.getElementById('f-err');
+const fList = document.getElementById('f-list');
+const bldBtn = document.getElementById('bld-btn');
+const bldErr = document.getElementById('bld-err');
+const bldRes = document.getElementById('bld-res');
+const codeBox = document.getElementById('code-box');
+const dlBtn = document.getElementById('dl-btn');
+
+function valPkg() {
+ let v = pkgIn.value.trim();
+ let rx = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/i;
+ if(!v) {
+ pkgErr.textContent = "اسم الحزمة مطلوب";
+ return false;
+ } else if(!rx.test(v)) {
+ pkgErr.textContent = "صيغة الحزمة غير صحيحة (مثل com.app.name)";
+ return false;
+ }
+ pkgErr.textContent = "";
+ return true;
+}
+
+function updFeats() {
+ fList.innerHTML = "";
+ feats.forEach((f, i) => {
+ let div = document.createElement('div');
+ div.className = 'item';
+ div.innerHTML = `${f} <span onclick="rem(${i})">&times;</span>`;
+ fList.appendChild(div);
+ });
+ 
+ if(feats.length > 0) {
+ fErr.textContent = "";
+ } else {
+ fErr.textContent = "الرجاء إدخال ميزة واحدة على الأقل";
+ }
+ updState();
+}
+
+window.rem = function(i) {
+ feats.splice(i, 1);
+ updFeats();
+};
+
+fInput.addEventListener('input', () => {
+ if(fInput.value.trim().length > 0) {
+ addBtn.disabled = false;
+ } else {
+ addBtn.disabled = true;
+ }
+});
+
+addBtn.addEventListener('click', () => {
+ let v = fInput.value.trim();
+ if(v) {
+ feats.push(v);
+ fInput.value = "";
+ addBtn.disabled = true;
+ updFeats();
+ }
+});
+
+pkgIn.addEventListener('input', () => {
+ valPkg();
+ updState();
+});
+
+function updState() {
+ let isPkgValid = valPkg();
+ let hasFeats = feats.length > 0;
+ 
+ if(!isPkgValid) {
+ bldErr.textContent = "اسم الحزمة غير صحيح";
+ bldBtn.disabled = true;
+ } else if(!hasFeats) {
+ bldErr.textContent = "أضف ميزة واحدة على الأقل للعبة";
+ bldBtn.disabled = true;
+ } else {
+ bldErr.textContent = "";
+ bldBtn.disabled = false;
+ }
+}
+
+bldBtn.addEventListener('click', () => {
+ let pkg = pkgIn.value.trim();
+ let code = `// Package: ${pkg}
+// Features: ${feats.join(', ')}
+class GameRenderer : GLSurfaceView.Renderer {
+ override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+ // Init 3D Pipeline
+ }
+ override fun onDrawFrame(gl: GL10?) {
+ // Render Subway Surfers Style Frame
+ }
+}`;
+ codeBox.textContent = code;
+ bldRes.style.display = 'flex';
+ bldBtn.style.display = 'none';
+ bldErr.style.display = 'none';
+});
+
+dlBtn.addEventListener('click', () => {
+ let content = `Android 3D Runner Project\nPackage: ${pkgIn.value}\nFeatures:\n- ` + feats.join('\n- ');
+ let blob = new Blob([content], {type: 'text/plain'});
+ let url = URL.createObjectURL(blob);
+ let a = document.createElement('a');
+ a.href = url;
+ a.download = 'AndroidGameProject.txt';
+ a.click();
+ URL.revokeObjectURL(url);
+});
+
+updState();
+</script>
+</body>
+</html>

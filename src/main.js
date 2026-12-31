@@ -25,6 +25,10 @@ const saveBest = (n) => {
 const manager = new SceneManager(document.getElementById("app"));
 manager.addLighting();
 // The world comes from the prompt's theme; the lane, the fog and the sky follow it.
+// A probe hook for verification runs: ?preset=name picks a camera preset, and ?probe=lane,hit forces the
+// states his screenshot came from, so the frame after an impact can be captured instead of only a clean start.
+const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
+if (params.get("preset")) manager.setPreset(params.get("preset"));
 const world = new Environment(manager.scene, worldFromPrompt(new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("theme")));
 
 const player = new Player(manager.scene);
@@ -74,6 +78,8 @@ hud.showStart(reset);
 
 // For a screenshot run, or a deep link: #autostart goes straight into the game.
 if (typeof location !== "undefined" && location.hash === "#autostart") reset();
+if (params.get("probe")?.includes("lane")) setTimeout(() => player.moveLane(1), 500);
+if (params.get("probe")?.includes("hit")) setTimeout(() => hit({ x: 0, y: 1, z: 0 }), 900);
 
 let start = null;
 const onDown = (x, y) => {
@@ -107,6 +113,7 @@ manager.start((dt) => {
     return;
   }
   player.update(dt);
+  manager.follow = player.group.position;
   spawner.update(dt, coin, hit, player.group.position.x);
   world.update(dt, spawner.speed);
   particles.update(dt);

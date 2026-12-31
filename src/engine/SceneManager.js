@@ -1,5 +1,7 @@
 import * as THREE from "three";
 
+import CameraRig from "./CameraRig.js";
+
 /**
  * The renderer, the camera, the light and the frame loop. One place owns the WebGL settings, so the
  * pixel-ratio cap, the antialias flag and the fog colour cannot drift between screens.
@@ -18,8 +20,8 @@ export default class SceneManager {
     this.camera.position.set(0, 6.2, 14.5);
     this.camera.lookAt(0, 1.2, -3);
     this.cameraHome = this.camera.position.clone();
-    this.shake = 0;
-    this.pull = 0;
+    // One controller owns the camera's transform, and it rebuilds it every frame from an upright base.
+    this.rig = new CameraRig(this.camera);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     // A phone at 3x renders nine times the pixels for no visible gain and drops the frame rate. Two is
@@ -113,11 +115,15 @@ export default class SceneManager {
   }
 
   shakeNow(power) {
-    this.shake = Math.max(this.shake, power);
+    this.rig.shakeNow(power);
   }
 
   pullBack() {
-    this.pull = 1;
+    this.rig.pullBack();
+  }
+
+  setPreset(name) {
+    return this.rig.setPreset(name);
   }
 
   start(update) {
@@ -126,26 +132,9 @@ export default class SceneManager {
       this.raf = requestAnimationFrame(loop);
       const dt = Math.min(this.clock.getDelta(), 0.05);
 
-      if (this.shake > 0) {
-        this.shake = Math.max(0, this.shake - dt * 2.6);
-        this.camera.position.x = this.cameraHome.x + (Math.random() - 0.5) * this.shake * 1.4;
-        this.camera.position.y = this.cameraHome.y + (Math.random() - 0.5) * this.shake;
-      } else {
-        this.camera.position.x += (this.cameraHome.x - this.camera.position.x) * Math.min(1, dt * 8);
-        this.camera.position.y += (this.cameraHome.y - this.camera.position.y) * Math.min(1, dt * 8);
-      }
-      // Death pull-back: the camera drifts up and back while the field of view widens.
-      if (this.pull > 0) {
-        this.pull = Math.max(0, this.pull - dt * 0.9);
-        this.camera.position.z = this.cameraHome.z + (1 - this.pull) * 4.5;
-        this.camera.position.y = this.cameraHome.y + (1 - this.pull) * 3;
-        this.camera.fov = this.baseFov + (1 - this.pull) * 14;
-        this.camera.updateProjectionMatrix();
-      } else {
-        this.camera.position.z += (this.cameraHome.z - this.camera.position.z) * Math.min(1, dt * 6);
-        this.camera.fov += (this.baseFov - this.camera.fov) * Math.min(1, dt * 6);
-        this.camera.updateProjectionMatrix();
-      }
+      // The rig composes position, up-vector, lookAt and roll from scratch, so shake and the death pull
+      // cannot accumulate into a tilt. `follow` is where the player is, set by main.js each frame.
+      this.rig.update(dt, this.follow ?? { x: 0, y: 0, z: 0 });
 
       update(dt);
       this.renderer.render(this.scene, this.camera);

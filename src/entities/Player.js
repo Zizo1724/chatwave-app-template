@@ -54,6 +54,33 @@ export default class Player {
     hairBack.scale.set(1.02, 1, 1.02);
     this.group.add(hairBack);
 
+    // Eyes and brows face forward: out of sight from this camera, but the hero is a person from every
+    // angle a future camera might use.
+    const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+    const pupil = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+    const browMat = new THREE.MeshStandardMaterial({ color: HAIR, roughness: 0.8 });
+    for (const x of [-0.12, 0.12]) {
+      const white = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), eyeWhite);
+      white.position.set(x, 2.07, -0.29);
+      this.group.add(white);
+      const dark = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), pupil);
+      dark.position.set(x, 2.07, -0.33);
+      this.group.add(dark);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.022, 0.02), browMat);
+      brow.position.set(x, 2.15, -0.3);
+      brow.rotation.z = x < 0 ? 0.12 : -0.12;
+      this.group.add(brow);
+    }
+
+    // A backpack: the one detail that says "runner" from behind at a glance.
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.42, 0.18), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.7, metalness: 0.08 }));
+    pack.position.set(0, 1.46, 0.3);
+    pack.castShadow = true;
+    this.group.add(pack);
+    const packStrap = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.02), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }));
+    packStrap.position.set(0, 1.46, 0.4);
+    this.group.add(packStrap);
+
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.16, 12), skinDark);
     neck.position.y = 1.78;
     this.group.add(neck);

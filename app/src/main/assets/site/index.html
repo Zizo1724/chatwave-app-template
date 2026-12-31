@@ -1,12 +1,118 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>صانع عابث المترو</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--p:#4f46e5;--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--err:#ef4444;--ok:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px}
+.phone{width:100%;max-width:380px;background:var(--card);border-radius:36px;border:8px solid #334155;overflow:hidden;display:flex;flex-direction:bezier;flex-direction:column;box-shadow:0 20px 25px -5px rgb(0 0 0/.5);position:relative;height:720px}
+.statusBar{background:#090d16;padding:8px 16px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.screen{flex:1;overflow-y:auto;padding:16px;display:none;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:20px;margin-bottom:4px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block}
+input{width:100%;padding:10px;background:#0f172a;border:1px solid #334155;border-radius:8px;color:var(--text);font-size:14px;margin-bottom:12px}
+input:focus{outline:none;border-color:var(--p)}
+.btn{background:var(--p);color:#fff;border:none;padding:12px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;width:100%;margin-top:auto;text-align:center}
+.btn:disabled{background:#334155;color:var(--muted);cursor:not-allowed;opacity:.7}
+.hint{font-size:11px;color:var(--err);text-align:center;margin-top:6px}
+.card{background:#0f172a;padding:12px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.list{flex:1;overflow-y:auto;margin-bottom:12px}
+.codeBox{background:#090d16;padding:10px;border-radius:6px;font-family:monospace;font-size:11px;color:#38bdf8;overflow-x:auto;white-space:pre;margin-bottom:8px}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center}
+.icon{font-size:48px;margin-bottom:12px}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div class="phone">
+<div class="statusBar"><span id="clock">12:00</span><span>🔋 100%</span></div>
+<div id="s1" class="screen active">
+<div class="center">
+<div class="icon">🏃‍♂️</div>
+<h1>صانع عابث المترو</h1>
+<p class="sub">أنشئ لعبة جارية ثلاثية الأبعاد لنظام أندرويد بلغة كوتلين</p>
+</div>
+<button class="btn" onclick="go(2)">إنشاء مشروع جديد</button>
+</div>
+<div id="s2" class="screen">
+<h1>إعدادات المشروع</h1>
+<p class="sub">حدد بيانات الحزمة والتطبيق</p>
+<label>اسم التطبيق</label>
+<input id="appName" type="text" value="Metro Runner" oninput="valS2()">
+<label>معرف الحزمة (Package Name)</label>
+<input id="pkgName" type="text" value="com.game.metrorunner" oninput="valS2()">
+<button id="b2" class="btn" disabled onclick="go(3)">التالي</button>
+<div id="h2" class="hint">اسم التطبيق والحزمة مطلوبان</div>
+</div>
+<div id="s3" class="screen">
+<h1>إضافات اللعبة</h1>
+<p class="sub">اختر ميزات المحرك الرسومي</p>
+<div class="card" onclick="tog('gl')"><span>محرك OpenGL ES 3.0</span><span id="c_gl">☑️</span></div>
+<div class="card" onclick="tog('sound')"><span>مؤثرات صوتية ومرئية</span><span id="c_sound">☑️</span></div>
+<div class="card" onclick="tog('ctrl')"><span>تحكم باللمس والسحب</span><span id="c_ctrl">☑️</span></div>
+<button id="b3" class="btn" onclick="go(4)">بناء المشروع</button>
+<div id="h3" class="hint" style="display:none"></div>
+</div>
+<div id="s4" class="screen">
+<div class="center">
+<div class="icon">⚙️</div>
+<h1>جاري التجهيز...</h1>
+<p class="sub" id="pText">توليد ملفات Gradle ونظام الكوتلين...</p>
+</div>
+</div>
+<div id="s5" class="screen">
+<div class="center">
+<div class="icon">🎉</div>
+<h1>تم إنشاء المشروع بنجاح!</h1>
+<p class="sub">الكود جاهز للتحويل إلى APK عبر Android Studio</p>
+</div>
+<label>build.gradle.kts</label>
+<div class="codeBox">plugins { id("com.android.application") kotlin("android") }
+android {
+ compileSdk = 34
+ defaultConfig {
+ minSdk = 24
+ targetSdk = 34
+ }
+}</div>
+<button class="btn" onclick="alert('تم نسخ الكود وجاهز للفتح في أندرويد ستوديو!')">نسخ المشروع كاملًا</button>
+</div>
+</div>
+<script>
+setInterval(()=>document.getElementById('clock').innerText=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),1000);
+let opts={gl:true,sound:true,ctrl:true};
+function go(n){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById('s'+n).classList.add('active');
+ if(n===4){
+ setTimeout(()=>{
+ document.getElementById('pText').innerText="كتابة فئات OpenGL Renderer...";
+ setTimeout(()=>go(5),1500);
+ },1500);
+ }
+}
+function valS2(){
+ let a=document.getElementById('appName').value.trim();
+ let p=document.getElementById('pkgName').value.trim();
+ let b=document.getElementById('b2');
+ let h=document.getElementById('h2');
+ if(a&&p){
+ b.removeAttribute('disabled');
+ h.style.display='none';
+ } else {
+ b.setAttribute('disabled','true');
+ h.style.display='block';
+ h.innerText= !a && !p ? "اسم التطبيق والحزمة مطلوبان" : (!a ? "اسم التطبيق مطلوب" : "معرف الحزمة مطلوب");
+ }
+}
+function tog(k){
+ opts[k]=!opts[k];
+ document.getElementById('c_'+k).innerText=opts[k]?'☑️':'⬜';
+}
+</script>
+</body>
+</html>

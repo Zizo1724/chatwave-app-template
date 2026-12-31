@@ -1,0 +1,7 @@
+{
+  "appId": "app.wavy.phaser2d",
+  "appName": "Wavy Game",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

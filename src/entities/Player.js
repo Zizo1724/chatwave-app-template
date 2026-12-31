@@ -192,6 +192,9 @@ export default class Player {
     const targetX = this.lanes[this.lane + 1];
     const before = this.group.position.x;
     this.group.position.x += (targetX - this.group.position.x) * Math.min(1, dt * 12);
+    // The track is three lanes wide. A hard clamp here means no path - a forced position, a future lane
+    // change, a physics push - can put the runner outside the road and drag the camera with it.
+    this.group.position.x = THREE.MathUtils.clamp(this.group.position.x, -4, 4);
 
     this.velocityY += this.gravity * dt;
     this.group.position.y += this.velocityY * dt;

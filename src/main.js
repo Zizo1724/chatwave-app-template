@@ -78,6 +78,10 @@ hud.showStart(reset);
 
 // For a screenshot run, or a deep link: #autostart goes straight into the game.
 if (typeof location !== "undefined" && location.hash === "#autostart") reset();
+// A verification hook: ?x=8 pins the player's lateral position, so a frame can be rendered at a position
+// the game would normally never reach. Used to test whether an out-of-range x explains a bad camera.
+const forcedX = Number(params.get("x"));
+const pinX = Number.isFinite(forcedX) && params.get("x") !== null;
 if (params.get("probe")?.includes("lane")) setTimeout(() => player.moveLane(1), 500);
 if (params.get("probe")?.includes("hit")) setTimeout(() => hit({ x: 0, y: 1, z: 0 }), 900);
 
@@ -113,6 +117,7 @@ manager.start((dt) => {
     return;
   }
   player.update(dt);
+  if (pinX) player.group.position.x = forcedX;
   manager.follow = player.group.position;
   spawner.update(dt, coin, hit, player.group.position.x);
   world.update(dt, spawner.speed);

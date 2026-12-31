@@ -17,6 +17,17 @@ export const PRESETS = {
   side_scroller: { offset: [11.0, 3.8, 0], look: [0, 1.2, 0], fov: 52 },
 };
 
+/**
+ * How far the camera may slide sideways, and how far the player's own x may pull it.
+ *
+ * He reported «الكاميرا بتتحرك مع اتجاه اللاعب» - the camera turns when he switches lanes. The cause is the
+ * camera following the player's raw x while its look target stayed near the centre: the two disagree, the
+ * camera yaws, and the track leaves the frame. A runner camera stays on the track and lets the player move
+ * inside the frame, so the lateral follow is a small fraction and it is clamped.
+ */
+const MAX_FOLLOW = 1.2;
+const FOLLOW_SHARE = 0.25;
+
 export default class CameraRig {
   constructor(camera) {
     this.camera = camera;
@@ -63,10 +74,12 @@ export default class CameraRig {
     const shakeY = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
     const pulled = 1 - this.pull;
 
-    // The camera follows a fraction of the player's lateral position, so a lane switch reads as movement
-    // without throwing the track off centre.
-    this.target.set(px * 0.45 + p.offset[0] + shakeX, py + p.offset[1] + shakeY + pulled * 3, pz + p.offset[2] + pulled * 4.5);
-    this.lookAt.set(px * 0.3 + p.look[0], py + p.look[1], pz + p.look[2]);
+    // The camera looks down the track, always: the look target stays on the centre line whatever the player
+    // does. The lateral follow is a clamped fraction, so a lane switch shifts the frame slightly and can
+    // never turn the camera away from the road.
+    const followX = Math.max(-MAX_FOLLOW, Math.min(MAX_FOLLOW, px * FOLLOW_SHARE));
+    this.target.set(followX + p.offset[0] + shakeX, py + p.offset[1] + shakeY + pulled * 3, pz + p.offset[2] + pulled * 4.5);
+    this.lookAt.set(p.look[0], py + p.look[1], pz + p.look[2]);
 
     this.camera.position.copy(this.target);
     this.camera.up.set(0, 1, 0);

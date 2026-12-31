@@ -15,6 +15,22 @@ jobs:
       # WebView shell. One workflow serves both: the branch says which it is, and every step below is either
       # shared (publish, callback, failure report) or guarded to one route. A branch with no capacitor config
       # takes the old path exactly as before, so nothing already published can regress from this file changing.
+      - name: build id
+        # One id per dispatch, not one per branch.
+        #
+        # 2026-12-31: every rebuild of an app published to the same object path, so the link stayed the same and
+        # the file behind it changed. He downloaded a build, could not tell which one he was holding, and neither
+        # could anyone reading the link. The id is written here, once, and every later step reads this file: the
+        # object path, the versionName and the footer all come from it. Earlier builds keep their own links,
+        # because their objects are already in storage under the old ids.
+        run: |
+          set -e
+          SLUG=$(printf '%s' "${GITHUB_REF_NAME#app/}" | tr -cd 'a-z0-9')
+          PREVIOUS=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]')
+          ID="${SLUG}-$(date -u +%Y%m%d%H%M%S)-${{ github.run_number }}"
+          printf '%s' "$ID" > build-id.txt
+          echo "build id: $ID"
+          echo "previous: ${PREVIOUS:-none}"
       - name: which kind of project is this
         id: kind
         run: |

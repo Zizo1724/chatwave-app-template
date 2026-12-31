@@ -11,7 +11,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # His spec, 2026-12-31: a Capacitor project builds through npm + cap sync + gradle, not through the
+      # WebView shell. One workflow serves both: the branch says which it is, and every step below is either
+      # shared (publish, callback, failure report) or guarded to one route. A branch with no capacitor config
+      # takes the old path exactly as before, so nothing already published can regress from this file changing.
+      - name: which kind of project is this
+        id: kind
+        run: |
+          if [ -f capacitor.config.json ] || [ -f capacitor.config.ts ]; then
+            echo "kind=capacitor" >> "$GITHUB_OUTPUT"
+            echo "capacitor project: npm build, cap sync, gradle assembleDebug"
+          else
+            echo "kind=webview" >> "$GITHUB_OUTPUT"
+            echo "webview shell: the page in app/src/main/assets/site"
+          fi
       - uses: actions/setup-java@v4
+        if: steps.kind.outputs.kind != 'capacitor'
         with:
           distribution: temurin
           java-version: '17'
@@ -20,6 +35,7 @@ jobs:
           # key follows the Gradle files, so a new dependency busts it and an unchanged build reuses it.
           cache: gradle
       - name: signing material
+        if: steps.kind.outputs.kind != 'capacitor'
         env:
           STORE_B64: ${{ secrets.CHATWAVE_STORE_KEYSTORE_B64 }}
           STORE_PW: ${{ secrets.CHATWAVE_STORE_PASSWORD }}
@@ -40,6 +56,7 @@ jobs:
             echo "::warning::no store key — the APK is debug-signed and will not update over an installed one"
           fi
       - name: launcher icon
+        if: steps.kind.outputs.kind != 'capacitor'
         # The picture he sent is the icon. It arrives as logo-source.<ext> on the branch (the app writes it
         # beside the page), and this step cuts the five densities the launcher reads. The stock strip sits at
         # the bottom of his picture, so the bottom fifth is cut before the square is made; nothing of the
@@ -96,6 +113,7 @@ jobs:
           ls -l app/src/main/res/mipmap-*/ic_launcher.png
           grep -n 'android:icon' app/src/main/AndroidManifest.xml
       - name: version
+        if: steps.kind.outputs.kind != 'capacitor'
         # He asked at 1705-1706 that the app know which build it is: versionCode goes up with every build so a
         # new one installs over the old, versionName is the build id he can read out loud, and the page shows
         # it in the footer. Nothing here claims automatic updates.
@@ -117,6 +135,7 @@ jobs:
           fi
           grep -n 'versionCode\|versionName' app/build.gradle
       - name: manifest check
+        if: steps.kind.outputs.kind != 'capacitor'
         # Mazen asked at 2168 that Wavy own the manifest. The build refuses to run on a manifest that does not
         # say what the app is: a name, the launcher icon, and the package derived from the app's own name.
         run: |
@@ -128,6 +147,7 @@ jobs:
           echo "package: $P, label: $L"
           case "$P" in 'applicationId "app.wavy.'*) ;; *) echo "::error::unexpected package $P"; exit 1;; esac
       - name: build
+        if: steps.kind.outputs.kind != 'capacitor'
         run: |
           set -e
           # Kept in a file as well as the log, so a failure can quote the real compiler message instead of a
@@ -148,6 +168,70 @@ jobs:
             unzip -l wavy-app.apk
             exit 1
           fi
+      - name: node for the web build
+        if: steps.kind.outputs.kind == 'capacitor'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: java for gradle
+        if: steps.kind.outputs.kind == 'capacitor'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: build the game and sync Capacitor
+        if: steps.kind.outputs.kind == 'capacitor'
+        run: |
+          set -e
+          # npm ci needs a lockfile; a hand-made branch has none, and inventing one here would pin versions
+          # nobody chose. Both routes end with node_modules in the same place.
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          npm run build
+          test -d dist || { echo "::error::vite produced no dist/"; exit 1; }
+          if [ ! -d android ]; then npx --yes cap add android; fi
+          npx --yes cap sync android
+          # The package and version the launcher reads are the generated project's own gradle now.
+          PKG="app.wavy.$(printf '%s' "${GITHUB_REF_NAME#app/}" | tr -cd 'a-z0-9')"
+          sed -i "s/applicationId \"[^\"]*\"/applicationId \"$PKG\"/" android/app/build.gradle
+          sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          ID=$(cat build-id.txt 2>/dev/null | tr -d '[:space:]') || true
+          [ -n "$ID" ] || ID=$(date -u +%Y%m%d%H%M)
+          sed -i "s/versionName \"[^\"]*\"/versionName \"build $ID\"/" android/app/build.gradle
+          # publish reads this file to name the object; a hand-made branch may not carry one.
+          [ -f build-id.txt ] || printf '%s' "$ID" > build-id.txt
+          grep -n 'applicationId\|versionCode\|versionName' android/app/build.gradle
+      - name: launcher icon for the Capacitor app
+        if: steps.kind.outputs.kind == 'capacitor'
+        run: |
+          set -e
+          SRC="$(ls logo-source.* 2>/dev/null | head -1 || true)"
+          if [ -z "$SRC" ]; then echo "no logo-source — the Capacitor template's own icon stays"; exit 0; fi
+          if ! command -v convert >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          fi
+          W=$(identify -format "%w" "$SRC"); H=$(identify -format "%h" "$SRC")
+          SIDE=$(( W < H ? W : H ))
+          convert "$SRC" -gravity center -crop "${SIDE}x${SIDE}+0+0" +repage -background white -alpha remove \
+            -resize 512x512 -extent 512x512 /tmp/icon512.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            D="${pair%%:*}"; S="${pair##*:}"
+            mkdir -p "android/app/src/main/res/mipmap-$D"
+            convert /tmp/icon512.png -resize "${S}x${S}" "android/app/src/main/res/mipmap-$D/ic_launcher.png"
+            convert /tmp/icon512.png -resize "${S}x${S}" "android/app/src/main/res/mipmap-$D/ic_launcher_round.png"
+          done
+          ls -l android/app/src/main/res/mipmap-*/ic_launcher.png
+      - name: build the Capacitor APK
+        if: steps.kind.outputs.kind == 'capacitor'
+        run: |
+          set -e
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug 2>&1 | tee ../build.log
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk wavy-app.apk
+          ls -l wavy-app.apk
+          unzip -l wavy-app.apk | grep -c "assets/public" || true
       - name: publish
         # The APK goes to Supabase Storage, in a public bucket. GitHub's raw host answers 404 for an
         # APK even when the file is there — commit.txt beside it loads fine — so the link the person

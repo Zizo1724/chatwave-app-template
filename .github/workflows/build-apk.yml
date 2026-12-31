@@ -35,25 +35,61 @@ jobs:
           # key follows the Gradle files, so a new dependency busts it and an unchanged build reuses it.
           cache: gradle
       - name: signing material
-        if: steps.kind.outputs.kind != 'capacitor'
+        # One certificate for the whole product, on both routes.
+        #
+        # 2026-12-31, his install conflict: the two APKs I shipped him were both signed with a *different*
+        # Android Debug certificate (fingerprints 2F:20:6E… and CC:E6:40…), because the runner generates a
+        # debug key per run. Android refuses to install over a different certificate, so every build asked
+        # for an uninstall first. A build that needs an uninstall is not an update.
+        #
+        # So: the store secret when it exists, otherwise one key generated once and kept in our own private
+        # storage, downloaded by every later run. Same certificate every time, whichever route built it.
         env:
           STORE_B64: ${{ secrets.CHATWAVE_STORE_KEYSTORE_B64 }}
           STORE_PW: ${{ secrets.CHATWAVE_STORE_PASSWORD }}
           KEY_PW: ${{ secrets.CHATWAVE_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.CHATWAVE_KEY_ALIAS }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -e
+          ALIAS="${KEY_ALIAS:-wavy}"
           if [ -n "$STORE_B64" ]; then
             printf '%s' "$STORE_B64" | base64 -d > store.keystore
-            {
-              echo "storeFile=store.keystore"
-              echo "storePassword=$STORE_PW"
-              echo "keyPassword=$KEY_PW"
-              echo "keyAlias=${KEY_ALIAS:-chatwave}"
-            } > keystore.properties
+            PW="$STORE_PW"; KPW="$KEY_PW"
             echo "signed with the store key"
           else
-            echo "::warning::no store key — the APK is debug-signed and will not update over an installed one"
+            PW="wavy-release-key"; KPW="wavy-release-key"
+            if [ -n "$SUPABASE_URL" ] && [ -n "$SERVICE_KEY" ]; then
+              CODE=$(curl -s -o store.keystore -w '%{http_code}' \
+                "$SUPABASE_URL/storage/v1/object/keystores/wavy-release.jks" \
+                -H "Authorization: Bearer $SERVICE_KEY" || echo 000)
+              if [ "$CODE" != "200" ]; then
+                rm -f store.keystore
+                keytool -genkeypair -v -keystore store.keystore -alias "$ALIAS" -keyalg RSA -keysize 2048 \
+                  -validity 10000 -storepass "$PW" -keypass "$KPW" -dname "CN=Wavy, O=ChatWave, C=EG" >/dev/null
+                curl -s -o /dev/null -X POST "$SUPABASE_URL/storage/v1/bucket" \
+                  -H "Authorization: Bearer $SERVICE_KEY" -H "content-type: application/json" \
+                  -d '{"id":"keystores","name":"keystores","public":false}' || true
+                curl -s -o /dev/null -X POST "$SUPABASE_URL/storage/v1/object/keystores/wavy-release.jks" \
+                  -H "Authorization: Bearer $SERVICE_KEY" -H "x-upsert: true" \
+                  -H "content-type: application/octet-stream" --data-binary @store.keystore
+                echo "created the product key and stored it for every later build"
+              else
+                echo "reused the product key"
+              fi
+            else
+              echo "::warning::no storage credentials — this build is debug-signed and will not install over the last one"
+            fi
+          fi
+          if [ -f store.keystore ]; then
+            {
+              echo "storeFile=$(pwd)/store.keystore"
+              echo "storePassword=$PW"
+              echo "keyPassword=$KPW"
+              echo "keyAlias=$ALIAS"
+            } > keystore.properties
+            echo "keystore.properties written"
           fi
       - name: launcher icon
         if: steps.kind.outputs.kind != 'capacitor'
@@ -221,15 +257,52 @@ jobs:
             convert /tmp/icon512.png -resize "${S}x${S}" "android/app/src/main/res/mipmap-$D/ic_launcher_round.png"
           done
           ls -l android/app/src/main/res/mipmap-*/ic_launcher.png
+      - name: sign the Capacitor app with the same key
+        if: steps.kind.outputs.kind == 'capacitor'
+        # The Capacitor route used to build a debug APK, which is a different certificate on every run and
+        # can never install over the last one. The same keystore the webview route uses is written into the
+        # generated project's gradle here, so both routes ship one identity.
+        run: |
+          set -e
+          if [ ! -f keystore.properties ]; then
+            echo "::warning::no keystore — this Capacitor build is debug-signed"
+            exit 0
+          fi
+          KS=$(grep '^storeFile=' keystore.properties | cut -d= -f2-)
+          SP=$(grep '^storePassword=' keystore.properties | cut -d= -f2-)
+          KA=$(grep '^keyAlias=' keystore.properties | cut -d= -f2-)
+          KP=$(grep '^keyPassword=' keystore.properties | cut -d= -f2-)
+          cat >> android/app/build.gradle <<GRADLE
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("$KS")
+                      storePassword "$SP"
+                      keyAlias "$KA"
+                      keyPassword "$KP"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+          echo "release signing written into the Capacitor project"
       - name: build the Capacitor APK
         if: steps.kind.outputs.kind == 'capacitor'
         run: |
           set -e
           cd android
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug 2>&1 | tee ../build.log
+          if [ -f ../keystore.properties ]; then TASK=assembleRelease; APK=app-release.apk; else TASK=assembleDebug; APK=app-debug.apk; fi
+          ./gradlew --no-daemon "$TASK" 2>&1 | tee ../build.log
           cd ..
-          cp android/app/build/outputs/apk/debug/app-debug.apk wavy-app.apk
+          SRC=$(find android/app/build/outputs/apk -name "$APK" | head -1)
+          [ -n "$SRC" ] || { echo "::error::no APK at $APK"; exit 1; }
+          cp "$SRC" wavy-app.apk
           ls -l wavy-app.apk
           unzip -l wavy-app.apk | grep -c "assets/public" || true
       - name: publish

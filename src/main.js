@@ -29,6 +29,14 @@ manager.addLighting();
 // states his screenshot came from, so the frame after an impact can be captured instead of only a clean start.
 const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 if (params.get("preset")) manager.setPreset(params.get("preset"));
+// A config, the way the parametric engine will pass one: numbers from a phrase. The invariants clamp it.
+if (params.get("cam")) {
+  try {
+    manager.rig.setConfig(JSON.parse(params.get("cam")));
+  } catch {
+    console.warn("[cam] config not readable", params.get("cam"));
+  }
+}
 const world = new Environment(manager.scene, worldFromPrompt(new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("theme")));
 
 const player = new Player(manager.scene);

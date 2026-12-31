@@ -387,12 +387,28 @@ jobs:
       # `|| true` is deliberate — if this call fails, the minute tick still delivers, so a broken callback
       # can slow a link down but can never lose it.
       - name: tell the app the build is done
+        # His report tonight: the fireworks build finished, this step returned success, and no link ever reached
+        # the room. It returned success because of `|| true` - the step was never the proof, the answer was. So
+        # the answer is read now: retried while the delivery has not posted, printed, and turned into a warning
+        # on the run when nothing was delivered. The minute tick can still deliver, so this never fails a build.
         run: |
           set -e
-          curl -sS -m 20 -X POST "https://pocket-voice-moments.vercel.app/pachatapi?deliver=1" \
-            -H "content-type: application/json" \
-            -H "x-build-key: $LINK" \
-            -d '{}' || true
+          for i in 1 2 3 4; do
+            OUT=$(curl -sS -m 20 -X POST "https://pocket-voice-moments.vercel.app/pachatapi?deliver=1" \
+              -H "content-type: application/json" \
+              -H "x-build-key: $LINK" \
+              -d '{}' || echo '{"ok":false,"why":"callback unreachable"}')
+            echo "delivery attempt $i: $OUT"
+            case "$OUT" in
+              *'"posted":'[1-9]*|*'"why":"nothing pending"'*) break;;
+            esac
+            sleep 5
+          done
+          case "$OUT" in
+            *'"posted":'[1-9]*) echo "the link was posted to the room";;
+            *'"why":"nothing pending"'*) echo "nothing pending: the link was already sent with the build reply";;
+            *) echo "::warning::the callback answered without delivering: $OUT";;
+          esac
       # His rule: a build that fails says why, in the chat, at once. Before this the only signal was silence
       # until the give-up window passed, and then a line with no reason in it.
       #

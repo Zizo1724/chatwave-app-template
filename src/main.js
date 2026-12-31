@@ -23,3 +23,4 @@ const game = new Phaser.Game({
 });
 
 window.addEventListener("resize", () => game.scale.refresh());
+

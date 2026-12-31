@@ -36,7 +36,12 @@ export default class GameOverScene extends Phaser.Scene {
     saveBest(this.finalScore);
 
     this.add
-      .text(width / 2, height * 0.3, "خلصت", {
+      .rectangle(width / 2, height / 2, width * 0.86, 460, 0x0d2434, 0.96)
+      .setStrokeStyle(2, 0x38e1c4, 0.3)
+      .setOrigin(0.5);
+
+    this.add
+      .text(width / 2, height * 0.3, "انتهت الجولة", {
         fontFamily: "system-ui, sans-serif",
         fontSize: "72px",
         color: "#ff5c7a",

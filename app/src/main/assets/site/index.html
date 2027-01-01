@@ -1,12 +1,283 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ألعاب نارية</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--brand:#f59e0b;--danger:#ef4444}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#64748b;--brand:#d97706;--danger:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;overflow:hidden;transition:background .3s,color .3s}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1);z-index:10}
+h1{font-size:1.1rem;display:flex;align-items:center;gap:6px}
+.btn{background:var(--brand);color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:.9rem;cursor:pointer;transition:transform .2s ease-out,opacity .2s ease-out;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-sec{background:var(--card);color:var(--text);border:1px solid var(--muted)}
+main{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
+.ui-layer{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;width:100%;max-width:320px}
+.ui-layer > *{pointer-events:auto}
+.card{background:var(--card);padding:20px;border-radius:16px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);width:100%;display:flex;flex-direction:column;gap:14px;text-align:center;transition:transform .25s ease-out,opacity .25s ease-out}
+.score-board{position:absolute;top:16px;right:16px;z-index:2;background:var(--card);padding:6px 12px;border-radius:20px;font-weight:700;font-size:.9rem;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+.settings-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s ease-out}
+.settings-modal.active{opacity:1;pointer-events:auto}
+.settings-content{background:var(--card);width:100%;max-width:300px;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;transform:translateY(20px);transition:transform .2s ease-out}
+.settings-modal.active .settings-content{transform:translateY(0)}
+.setting-row{display:flex;justify-content:space-between;align-items:center}
+.switch{position:relative;display:inline-block;width:44px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:var(--muted);transition:.2s;border-radius:24px}
+.slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:#fff;transition:.2s;border-radius:50%}
+input:checked+.slider{background:var(--brand)}
+input:checked+.slider:before{transform:translateX(20px)}
+.hint{font-size:.75rem;color:var(--danger);margin-top:-6px}
+.hide{display:none!important}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+
+<header>
+ <h1>🎆 ألعاب نارية</h1>
+ <button class="btn btn-sec" id="settingsBtn">⚙️ الإعدادات</button>
+</header>
+
+<div class="score-board id">النقاط: <span id="score">0</span></div>
+
+<main>
+ <canvas id="fireworksCanvas"></canvas>
+ 
+ <div class="ui-layer">
+ <div class="card" id="startCard">
+ <h2>مرحباً بك!</h2>
+ <p style="color:var(--muted);font-size:.9rem">اضغط ابدأ لإطلاق الألعاب النارية والاستمتاع بالأصوات والفرقعة.</p>
+ <button class="btn" id="startBtn">🚀 ابدأ اللعبة</button>
+ </div>
+
+ <div class="card hide" id="gameCard">
+ <h3>اضغط على الشاشة</h3>
+ <p style="color:var(--muted);font-size:.85rem">أو اضغط الزر بالأسفل لإطلاق ألعاب نارية عشوائية</p>
+ <button class="btn" id="launchBtn">✨ أطلق لعبة نارية</button>
+ </div>
+ </div>
+</main>
+
+<div class="settings-modal" id="settingsModal">
+ <div class="settings-content">
+ <h3>الإعدادات</h3>
+ <div class="setting-row">
+ <span>الوضع الداكن</span>
+ <label class="switch">
+ <input type="checkbox" id="darkModeToggle">
+ <span class="slider"></span>
+ </label>
+ </div>
+ <div class="setting-row">
+ <span>الأصوات</span>
+ <label class="switch">
+ <input type="checkbox" id="soundToggle" checked>
+ <span class="slider"></span>
+ </label>
+ </div>
+ <button class="btn" id="closeSettings">إغلاق</button>
+ </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let score = 0, gameActive = false, animId = null;
+const canvas = $('fireworksCanvas'), ctx = canvas.getContext('2d');
+let particles = [], fireworks = [];
+
+function resizeCanvas(){
+ canvas.width = window.innerWidth;
+ canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+ if (!$('soundToggle').checked) return;
+ if (audioCtx.state === 'suspended') audioCtx.resume();
+ 
+ const osc = audioCtx.createOscillator();
+ const gain = audioCtx.createGain();
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+
+ if (type === 'launch') {
+ osc.type = 'sine';
+ osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+ osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.3);
+ gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+ gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+ osc.start();
+ osc.stop(audioCtx.currentTime + 0.3);
+ } else if (type === 'boom') {
+ osc.type = 'triangle';
+ osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+ osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.4);
+ gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+ gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+ osc.start();
+ osc.stop(audioCtx.currentTime + 0.4);
+ }
+}
+
+class Firework {
+ constructor(x, targetY) {
+ this.x = x;
+ this.y = canvas.height;
+ this.targetY = targetY;
+ this.speed = 12;
+ this.angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.2;
+ this.exploded = false;
+ playSound('launch');
+ }
+ update() {
+ this.y += Math.sin(this.angle) * this.speed;
+ this.x += Math.cos(this.angle) * this.speed;
+ if (this.y <= this.targetY) {
+ this.exploded = true;
+ explode(this.x, this.y);
+ }
+ }
+ draw() {
+ ctx.beginPath();
+ ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+ ctx.fillStyle = '#fff';
+ ctx.fill();
+ }
+}
+
+class Particle {
+ constructor(x, y, color) {
+ this.x = x;
+ this.y = y;
+ this.color = color;
+ const angle = Math.random() * Math.PI * 2;
+ const speed = Math.random() * 6 + 2;
+ this.vx = Math.cos(angle) * speed;
+ this.vy = Math.sin(angle) * speed;
+ this.alpha = 1;
+ this.decay = Math.random() * 0.015 + 0.015;
+ }
+ update() {
+ this.vx *= 0.96;
+ this.vy *= 0.96;
+ this.vy += 0.1;
+ this.x += this.vx;
+ this.y += this.vy;
+ this.alpha -= this.decay;
+ }
+ draw() {
+ ctx.save();
+ ctx.globalAlpha = Math.max(0, this.alpha);
+ ctx.beginPath();
+ ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+ ctx.fillStyle = this.color;
+ ctx.fill();
+ ctx.restore();
+ }
+}
+
+function explode(x, y) {
+ playSound('boom');
+ score += 10;
+ $('score').textContent = score;
+ const colors = ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
+ const color = colors[Math.floor(Math.random() * colors.length)];
+ for (let i = 0; i < 50; i++) {
+ particles.push(new Particle(x, y, color));
+ }
+}
+
+function loop() {
+ if (!gameActive) return;
+ ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ if (Math.random() < 0.03) {
+ fireworks.push(new Firework(Math.random() * canvas.width, Math.random() * (canvas.height * 0.5)));
+ }
+
+ fireworks.forEach((fw, index) => {
+ fw.update();
+ fw.draw();
+ if (fw.exploded) fireworks.splice(index, 1);
+ });
+
+ particles.forEach((p, index) => {
+ p.update();
+ p.draw();
+ if (p.alpha <= 0) particles.splice(index, 1);
+ });
+
+ animId = requestAnimationFrame(loop);
+}
+
+$('startBtn').addEventListener('click', () => {
+ $('startCard').classList.add('hide');
+ $('gameCard').classList.remove('hide');
+ gameActive = true;
+ loop();
+});
+
+$('launchBtn').addEventListener('click', () => {
+ if (!gameActive) return;
+ fireworks.push(new Firework(Math.random() * canvas.width, Math.random() * (canvas.height * 0.5)));
+});
+
+canvas.addEventListener('click', (e) => {
+ if (!gameActive) return;
+ fireworks.push(new Firework(e.clientX, e.clientY));
+});
+
+$('settingsBtn').addEventListener('click', () => $('settingsModal').classList.add('active'));
+$('closeSettings').addEventListener('click', () => $('settingsModal').classList.remove('active'));
+
+const darkToggle = $('darkModeToggle');
+darkToggle.addEventListener('change', () => {
+ if (darkToggle.checked) {
+ document.documentElement.setAttribute('data-theme', 'light');
+ localStorage.setItem('theme', 'light');
+ } else {
+ document.documentElement.removeAttribute('data-theme');
+ localStorage.setItem('theme', 'dark');
+ }
+});
+
+const soundToggle = $('soundToggle');
+soundToggle.addEventListener('change', () => {
+ localStorage.setItem('sound', soundToggle.checked);
+});
+
+function loadSettings() {
+ const savedTheme = localStorage.getItem('theme');
+ if (savedTheme === 'light') {
+ darkToggle.checked = true;
+ document.documentElement.setAttribute('data-theme', 'light');
+ }
+ const savedSound = localStorage.getItem('sound');
+ if (savedSound !== null) {
+ soundToggle.checked = savedSound === 'true';
+ }
+}
+loadSettings();
+
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) {
+ gameActive = false;
+ cancelAnimationFrame(animId);
+ } else {
+ if (!$('gameCard').classList.contains('hide')) {
+ gameActive = true;
+ loop();
+ }
+ }
+});
+</script>
+</body>
+</html>

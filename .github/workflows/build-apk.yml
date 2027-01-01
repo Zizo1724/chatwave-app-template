@@ -90,7 +90,8 @@ jobs:
               DEV=$(convert "$SRC" -gravity south -crop "${W}x${BAND}+0+0" +repage -colorspace Gray -format "%[fx:standard_deviation]" info: 2>/dev/null || echo 1)
               if awk "BEGIN{exit !($DEV < 0.06)}"; then
                 H=$(( H - BAND ))
-                convert "$SRC" -crop "${W}x${H}+0+0" +repage /tmp/icon/cropped.png
+                mkdir -p /tmp/icon
+      convert "$SRC" -crop "${W}x${H}+0+0" +repage /tmp/icon/cropped.png
                 SRC=/tmp/icon/cropped.png
                 echo "flat strip at the bottom cut (deviation $DEV)"
               else

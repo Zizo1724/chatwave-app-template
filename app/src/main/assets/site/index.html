@@ -1,12 +1,328 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VICE HORIZON</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root {
+ --bg: #0a0a12;
+ --card: #151522;
+ --text: #f0f0ff;
+ --muted: #8888aa;
+ --brand: #ff007f;
+ --brand-glow: rgba(255, 0, 127, 0.4);
+ --danger: #ff3333;
+ --cyan: #00f0ff;
+}
+[data-theme="light"] {
+ --bg: #f0f0f8;
+ --card: #ffffff;
+ --text: #101020;
+ --muted: #666688;
+ --brand: #d6006b;
+ --brand-glow: rgba(214, 0, 107, 0.3);
+ --danger: #cc0000;
+ --cyan: #0088cc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+body { background: var(--bg); color: var(--text); overflow: hidden; width: 100vw; height: 100vh; transition: background 0.3s ease; }
+#c { width: 100%; height: 100%; display: block; position: absolute; top: 0; left: 0; z-index: 1; }
+.ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
+.interactive { pointer-events: auto; }
+.screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; transition: opacity 0.25s ease-out, transform 0.25s ease-out; opacity: 1; transform: scale(1); }
+.screen.hidden { opacity: 0; transform: scale(1.05); pointer-events: none; visibility: hidden; }
+h1 { font-size: 2rem; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); margin-bottom: 8px; text-align: center; font-style: italic; }
+p.sub { color: var(--muted); margin-bottom: 24px; font-size: 0.9rem; text-align: center; }
+.card { background: var(--card); border: 1px solid var(--muted); border-radius: 12px; padding: 20px; width: 100%; max-width: 360px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); margin-bottom: 16px; }
+.btn { background: var(--brand); color: #fff; border: none; border-radius: 8px; padding: 14px; width: 100%; font-size: 1rem; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px var(--brand-glow); transition: transform 0.15s ease-out, opacity 0.15s ease-out, background 0.15s; margin-top: 8px; }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { background: var(--muted); opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.hint { font-size: 0.75rem; color: var(--danger); text-align: center; margin-top: 6px; min-height: 1rem; }
+.hud-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.badge { background: var(--card); border: 1px solid var(--muted); padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 8px; }
+.speedometer { font-size: 1.5rem; color: var(--cyan); font-family: monospace; }
+.controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 320px; margin: 0 auto; }
+.ctrl-btn { background: var(--card); border: 2px solid var(--muted); color: var(--text); border-radius: 50%; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; margin: 0 auto; cursor: pointer; transition: transform 0.1s ease-out, background 0.1s; }
+.ctrl-btn:active { background: var(--brand); transform: scale(0.9); }
+.flex-row { display: flex; gap: 10px; width: 100%; }
+.settings-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.95rem; }
+.switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--muted); transition: .2s; border-radius: 26px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .2s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--brand); }
+input:checked + .slider:before { transform: translateX(24px); }
+.minimap { width: 90px; height: 90px; border-radius: 50%; background: var(--card); border: 2px solid var(--cyan); position: relative; overflow: hidden; box-shadow: 0 0 10px rgba(0,240,255,0.3); }
+.player-dot { width: 8px; height: 8px; background: var(--brand); border-radius: 50%; position: absolute; top: 41px; left: 41px; }
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<div class="ui">
+ <div class="hud-top">
+ <div class="badge speedometer"><span id="speed">0</span> <span style="font-size:0.8rem">كم/س</span></div>
+ <div class="minimap"><div class="player-dot" id="pdot"></div></div>
+ <div class="badge interactive" id="btn-settings" style="cursor:pointer">⚙️</div>
+ </div>
+ <div class="controls interactive">
+ <div></div>
+ <div class="ctrl-btn" id="btn-up">⬆️</div>
+ <div></div>
+ <div class="ctrl-btn" id="btn-left">⬅️</div>
+ <div class="ctrl-btn" id="btn-down">⬇️</div>
+ <div class="ctrl-btn" id="btn-right">➡️</div>
+ </div>
+</div>
+
+<div class="screen interactive" id="screen-main">
+ <h1>VICE HORIZON</h1>
+ <p class="sub">أفق النيون: شوارع الغضب</p>
+ <div class="card">
+ <div style="margin-bottom:12px">
+ <label style="font-size:0.85rem; color:var(--muted)">اختر اسم السائق:</label>
+ <input type="text" id="username" placeholder="اكتب اسمك هنا..." style="width:100%; padding:10px; margin-top:6px; background:var(--bg); border:1px solid var(--muted); color:var(--text); border-radius:6px; outline:none;" value="فهد">
+ </div>
+ <button class="btn" id="btn-start" disabled>ابدأ اللعبة</button>
+ <div class="hint" id="hint-start">أدخل اسم السائق للمتابعة</div>
+ </div>
+ <button class="btn" id="btn-open-settings" style="max-width:360px; background:var(--card); border:1px solid var(--muted); color:var(--text);">الإعدادات</button>
+</div>
+
+<div class="screen interactive hidden" id="screen-settings">
+ <h1>الإعدادات</h1>
+ <p class="sub">تخصيص تجربة اللعب</p>
+ <div class="card">
+ <div class="settings-row">
+ <span>الوضع الداكن</span>
+ <label class="switch"><input type="checkbox" id="set-theme"><span class="slider"></span></label>
+ </div>
+ <div class="settings-row">
+ <span>المؤثرات البصرية</span>
+ <label class="switch"><input type="checkbox" id="set-fx" checked><span class="slider"></span></label>
+ </div>
+ <div class="settings-row">
+ <span>جودة الرسومات</span>
+ <label class="switch"><input type="checkbox" id="set-hq" checked><span class="slider"></span></label>
+ </div>
+ <button class="btn" id="btn-close-settings">عودة</button>
+ </div>
+</div>
+
+<script>
+const S = {
+ theme: localStorage.getItem('vh_theme') || 'dark',
+ fx: localStorage.getItem('vh_fx') !== 'false',
+ hq: localStorage.getItem('vh_hq') !== 'false',
+ name: localStorage.getItem('vh_name') || 'فهد'
+};
+
+document.documentElement.setAttribute('data-theme', S.theme);
+document.getElementById('set-theme').checked = S.theme === 'dark';
+document.getElementById('set-fx').checked = S.fx;
+document.getElementById('set-hq').checked = S.hq;
+document.getElementById('username').value = S.name;
+
+const $ = id => document.getElementById(id);
+const screens = {
+ main: $('screen-main'),
+ settings: $('screen-settings')
+};
+
+function checkStart() {
+ const val = $('username').value.trim();
+ const btn = $('btn-start');
+ const hint = $('hint-start');
+ if(val.length > 0) {
+ btn.disabled = false;
+ hint.textContent = '';
+ } else {
+ btn.disabled = true;
+ hint.textContent = 'أدخل اسم السائق للمتابعة';
+ }
+}
+$('username').addEventListener('input', e => {
+ S.name = e.target.value;
+ localStorage.setItem('vh_name', S.name);
+ checkStart();
+});
+checkStart();
+
+$('btn-settings').onclick = () => screens.settings.classList.remove('hidden');
+$('btn-open-settings').onclick = () => screens.settings.classList.remove('hidden');
+$('btn-close-settings').onclick = () => screens.settings.classList.add('hidden');
+
+$('set-theme').onchange = e => {
+ S.theme = e.target.checked ? 'dark' : 'light';
+ document.documentElement.setAttribute('data-theme', S.theme);
+ localStorage.setItem('vh_theme', S.theme);
+};
+$('set-fx').onchange = e => {
+ S.fx = e.target.checked;
+ localStorage.setItem('vh_fx', S.fx);
+};
+$('set-hq').onchange = e => {
+ S.hq = e.target.checked;
+ localStorage.setItem('vh_hq', S.hq);
+ renderer.setPixelRatio(S.hq ? Math.min(window.devicePixelRatio, 2) : 1);
+};
+
+$('btn-start').onclick = () => {
+ screens.main.classList.add('hidden');
+ initGame();
+};
+
+let gameRunning = false;
+let animId = null;
+
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: S.hq });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(S.hq ? Math.min(window.devicePixelRatio, 2) : 1);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(S.theme === 'dark' ? 0x0a0a12 : 0xf0f0f8);
+scene.fog = new THREE.FogExp2(scene.background, 0.015);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0xff007f, 0.8);
+dirLight.position.set(20, 40, 20);
+scene.add(dirLight);
+
+const planeGeo = new THREE.PlaneGeometry(400, 400);
+const planeMat = new THREE.MeshStandardMaterial({ color: 0x11111a, roughness: 0.8 });
+const plane = new THREE.Mesh(planeGeo, planeMat);
+plane.rotation.x = -Math.PI / 2;
+scene.add(plane);
+
+const grid = new THREE.GridHelper(400, 80, 0xff007f, 0x222233);
+grid.position.y = 0.01;
+scene.add(grid);
+
+const buildingGeo = new THREE.BoxGeometry(10, 1, 10);
+const buildingMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.5 });
+for(let i = -15; i <= 15; i += 5) {
+ for(let j = -15; j <= 15; j += 5) {
+ if(Math.abs(i) < 4 && Math.abs(j) < 4) continue;
+ const h = 10 + Math.random() * 30;
+ const b = new THREE.Mesh(buildingGeo, buildingMat);
+ b.scale.set(1, h, 1);
+ b.position.set(i * 10, h / 2, j * 10);
+ scene.add(b);
+ }
+}
+
+const carGroup = new THREE.Group();
+const carBodyMat = new THREE.MeshStandardMaterial({ color: 0xff007f, metalness: 0.8, roughness: 0.2 });
+const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.6, 3.8), carBodyMat);
+carBody.position.y = 0.4;
+carGroup.add(carBody);
+const carTop = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 2), carBodyMat);
+carTop.position.set(0, 0.85, -0.2);
+carGroup.add(carTop);
+scene.add(carGroup);
+
+let car = {
+ pos: new THREE.Vector3(0, 0, 10),
+ angle: 0,
+ speed: 0,
+ maxSpeed: 0.8,
+ accel: 0.02,
+ brake: 0.04,
+ friction: 0.015,
+ turnSpeed: 0.03
+};
+
+let keys = { up: false, down: false, left: false, right: false };
+
+$('btn-up').onmousedown = $('btn-up').ontouchstart = () => keys.up = true;
+$('btn-up').onmouseup = $('btn-up').ontouchend = () => keys.up = false;
+$('btn-down').onmousedown = $('btn-down').ontouchstart = () => keys.down = true;
+$('btn-down').onmouseup = $('btn-down').ontouchend = () => keys.down = false;
+$('btn-left').onmousedown = $('btn-left').ontouchstart = () => keys.left = true;
+$('btn-left').onmouseup = $('btn-left').ontouchend = () => keys.left = false;
+$('btn-right').onmousedown = $('btn-right').ontouchstart = () => keys.right = true;
+$('btn-right').onmouseup = $('btn-right').ontouchend = () => keys.right = false;
+
+window.addEventListener('keydown', e => {
+ if(e.key === 'ArrowUp' || e.key === 'w') keys.up = true;
+ if(e.key === 'ArrowDown' || e.key === 's') keys.down = true;
+ if(e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+ if(e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+});
+window.addEventListener('keyup', e => {
+ if(e.key === 'ArrowUp' || e.key === 'w') keys.up = false;
+ if(e.key === 'ArrowDown' || e.key === 's') keys.down = false;
+ if(e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+ if(e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+});
+
+function updateGame() {
+ if(!gameRunning) return;
+
+ if(keys.up) car.speed = Math.min(car.speed + car.accel, car.maxSpeed);
+ else if(keys.down) car.speed = Math.max(car.speed - car.brake, -car.maxSpeed / 2);
+ else {
+ if(car.speed > 0) car.speed = Math.max(0, car.speed - car.friction);
+ else if(car.speed < 0) car.speed = Math.min(0, car.speed + car.friction);
+ }
+
+ if(Math.abs(car.speed) > 0.01) {
+ if(keys.left) car.angle += car.turnSpeed * (car.speed > 0 ? 1 : -1);
+ if(keys.right) car.angle -= car.turnSpeed * (car.speed > 0 ? 1 : -1);
+ }
+
+ car.pos.x += Math.sin(car.angle) * car.speed;
+ car.pos.z += Math.cos(car.angle) * car.speed;
+
+ carGroup.position.copy(car.pos);
+ carGroup.rotation.y = car.angle;
+
+ let targetCamPos = new THREE.Vector3(
+ car.pos.x - Math.sin(car.angle) * 8,
+ car.pos.y + 4,
+ car.pos.z - Math.cos(car.angle) * 8
+ );
+ camera.position.lerp(targetCamPos, 0.1);
+ camera.lookAt(car.pos.clone().add(new THREE.Vector3(0, 1, 0)));
+
+ $('speed').textContent = Math.round(Math.abs(car.speed) * 120);
+ 
+ let pdot = $('pdot');
+ pdot.style.transform = `translate(${(car.pos.x * 0.5)}px, ${(car.pos.z * 0.5)}px) rotate(${car.angle}rad)`;
+
+ renderer.render(scene, camera);
+ animId = requestAnimationFrame(updateGame);
+}
+
+function initGame() {
+ gameRunning = true;
+ cancelAnimationFrame(animId);
+ animId = requestAnimationFrame(updateGame);
+}
+
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) {
+ gameRunning = false;
+ cancelAnimationFrame(animId);
+ } else {
+ if(!screens.main.classList.contains('hidden')) return;
+ gameRunning = true;
+ animId = requestAnimationFrame(updateGame);
+ }
+});
+
+window.addEventListener('resize', () => {
+ camera.aspect = window.innerWidth / window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</body>
+</html>

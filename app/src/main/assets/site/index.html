@@ -2,282 +2,428 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>VICE HORIZON: NEON STREETS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مدينة الجريمة ثلاثية الأبعاد</title>
 <style>
-:root{
- --bg:#0c071e;
- --card:#1a103c;
- --text:#f0e6ff;
- --muted:#a08cb0;
- --brand:#ff2a85;
- --danger:#ff3333;
- --cyan:#00f0ff;
- --gold:#ffd700;
+:root {
+ --bg: #0d1117;
+ --card: #161b22;
+ --text: #f0f6fc;
+ --muted: #8b949e;
+ --brand: #ff7b72;
+ --danger: #f85149;
+ --accent: #58a6ff;
 }
-[data-theme="light"]{
- --bg:#f0eaf8;
- --card:#ffffff;
- --text:#2b1947;
- --muted:#6b5880;
- --brand:#d90368;
- --danger:#c9184a;
- --cyan:#0077b6;
- --gold:#b5830d;
+[data-theme="light"] {
+ --bg: #f0f2f5;
+ --card: #ffffff;
+ --text: #24292f;
+ --muted: #57606a;
+ --brand: #cf222e;
+ --danger: #da3633;
+ --accent: #0969da;
 }
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body,html{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
-canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0;z-index:1}
-.ui{position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
-.interactive{pointer-events:auto}
-.screen{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:10;padding:24px;transition:opacity .25s ease-out,transform .25s ease-out;opacity:1}
-.screen.hidden{opacity:0;transform:scale(1.05);pointer-events:none}
-.card{background:var(--card);border:2px solid var(--brand);border-radius:16px;padding:24px;width:100%;max-width:400px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:16px}
-h1{font-size:28px;text-align:center;color:var(--brand);text-shadow:0 0 10px var(--brand);letter-spacing:1px}
-p{color:var(--muted);font-size:14px;text-align:center;line-height:1.4}
-.btn{background:var(--brand);color:#fff;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s ease-out,opacity .15s ease-out,background .15s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 15px rgba(255,42,133,.4)}
-.btn:active{transform:scale(0.96)}
-.btn:disabled{background:var(--muted)!important;opacity:.5;cursor:not-allowed;box-shadow:none}
-.hint{font-size:12px;color:var(--danger);text-align:center;min-height:16px;transition:opacity .15s ease-out}
-.hud-top{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
-.hud-box{background:rgba(26,16,60,0.85);backdrop-filter:blur(5px);border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 10px rgba(0,240,255,.2)}
-.stat-val{font-size:20px;font-weight:800;color:var(--cyan);font-family:monospace}
-.stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase}
-.minimap{width:90px;height:90px;border-radius:50%;border:2px solid var(--brand);background:rgba(0,0,0,0.5);position:relative;overflow:hidden}
-.player-dot{position:absolute;top:50%;left:50%;width:8px;height:8px;background:var(--gold);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 6px var(--gold)}
-.hud-bottom{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin-bottom:20px}
-.controls-group{display:flex;gap:12px}
-.ctrl-btn{width:64px;height:64px;border-radius:50%;background:rgba(26,16,60,0.85);border:2px solid var(--brand);color:var(--text);font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;backdrop-filter:blur(5px);box-shadow:0 4px 15px rgba(0,0,0,.3);transition:transform .1s ease-out}
-.ctrl-btn:active{transform:scale(0.9);background:var(--brand);color:#fff}
-.steering{display:flex;gap:10px}
-.settings-row{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.2);padding:10px 14px;border-radius:8px}
-.switch{position:relative;display:inline-block;width:50px;height:26px}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;inset:0;background-color:var(--muted);transition:.3s;border-radius:26px}
-.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
-input:checked+.slider{background-color:var(--brand)}
-input:checked+.slider:before{transform:translateX(24px)}
-.toggle-settings{position:absolute;top:16px;right:16px;background:var(--card);border:1px solid var(--cyan);color:var(--text);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); overflow: hidden; width: 100vw; height: 100vh; position: fixed; }
+#canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+.screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--bg); transition: opacity 0.25s ease-out, transform 0.25s ease-out; opacity: 1; transform: scale(1); }
+.screen.hidden { opacity: 0; transform: scale(0.95); pointer-events: none; }
+.card { background: var(--card); padding: 24px; border-radius: 16px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 16px; text-align: center; }
+h1 { font-size: 2rem; color: var(--brand); text-shadow: 0 2px 10px rgba(255,123,114,0.3); }
+p { color: var(--muted); font-size: 0.95rem; }
+.btn { background: var(--accent); color: white; border: none; padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: transform 0.15s ease-out, opacity 0.15s ease-out; width: 100%; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { background: var(--muted); opacity: 0.6; cursor: not-allowed; }
+.hint { font-size: 0.8rem; color: var(--danger); margin-top: -8px; min-height: 1.2em; }
+.settings-grid { display: flex; flex-direction: column; gap: 12px; text-align: right; }
+.setting-item { display: flex; justify-content: space-between; align-items: center; background: rgba(128,128,128,0.1); padding: 10px 14px; border-radius: 8px; }
+.switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--muted); transition: 0.2s ease-out; border-radius: 28px; }
+.slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: 0.2s ease-out; border-radius: 50%; }
+input:checked + .slider { background-color: var(--accent); }
+input:checked + .slider:before { transform: translateX(22px); }
+#hud { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+.hud-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.hud-box { background: var(--card); padding: 10px 16px; border-radius: 12px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.2); pointer-events: auto; display: flex; gap: 15px; }
+.controls-layer { position: absolute; bottom: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 6; }
+.joystick-base { width: 120px; height: 120px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; position: relative; pointer-events: auto; touch-action: none; }
+.joystick-knob { width: 50px; height: 50px; background: var(--accent); border-radius: 50%; position: absolute; top: 35px; left: 35px; transition: transform 0.05s linear; pointer-events: none; }
+.action-buttons { display: flex; gap: 15px; pointer-events: auto; }
+.action-btn { width: 65px; height: 65px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); color: var(--text); font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+.action-btn:active { transform: scale(0.9); background: var(--accent); color: white; }
+.char-select { display: flex; gap: 10px; justify-content: center; margin: 10px 0; }
+.char-card { flex: 1; background: rgba(128,128,128,0.1); border: 2px solid transparent; border-radius: 10px; padding: 10px; cursor: pointer; transition: 0.2s; }
+.char-card.selected { border-color: var(--accent); background: rgba(88, 166, 255, 0.1); }
+.time-picker { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.time-col { display: flex; flex-direction: column; gap: 5px; max-height: 100px; overflow-y: auto; background: rgba(128,128,128,0.1); border-radius: 8px; padding: 5px; width: 60px; }
+.time-val { padding: 5px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.time-val.active { background: var(--accent); color: white; }
 </style>
 </head>
 <body>
 
-<div id="main-menu" class="screen interactive">
- <div class="card">
- <h1>VICE HORIZON</h1>
- <p>أدخل اسم السائق للبدء في شوارع النيون المفتوحة</p>
- <div style="display:flex;flex-direction:column;gap:8px">
- <input type="text" id="username-input" placeholder="اسم السائق..." style="background:rgba(0,0,0,0.2);border:1px solid var(--muted);padding:12px;border-radius:8px;color:var(--text);font-size:16px;outline:none;text-align:center">
- <div id="name-hint" class="hint">الرجاء إدخال اسم السائق أولاً</div>
- </div>
- <button id="start-btn" class="btn" disabled>🚀 ابدأ الرحلة</button>
- <button id="menu-settings-btn" class="btn" style="background:transparent;border:1px solid var(--cyan);color:var(--cyan);box-shadow:none">⚙️ الإعدادات</button>
- </div>
-</div>
+<div id="canvas-container"></div>
 
-<div id="settings-screen" class="screen hidden interactive">
+<div id="menu-screen" class="screen">
  <div class="card">
- <h1>الإعدادات</h1>
- <div class="settings-row">
+ <h1>مدينة الجريمة</h1>
+ <p>اختر شخصيتك واضبط الإعدادات لبدء المغامرة</p>
+ 
+ <div class="char-select">
+ <div class="char-card selected" onclick="setChar(0)">🏃‍♂️<br><small>سريع</small></div>
+ <div class="char-card" onclick="setChar(1)">🚗<br><small>سائق</small></div>
+ <div class="char-card" onclick="setChar(2)">💪<br><small>قوي</small></div>
+ </div>
+
+ <div style="text-align: right;">
+ <label style="font-size: 0.85rem; color: var(--muted);">وقت الوصول المطلوب:</label>
+ <div class="time-picker">
+ <div class="time-col" id="hours-col"></div>
+ <span>:</span>
+ <div class="time-col" id="mins-col"></div>
+ </div>
+ </div>
+
+ <div class="settings-grid">
+ <div class="setting-item">
  <span>الوضع الداكن</span>
- <label class="switch"><input type="checkbox" id="theme-toggle" checked><span class="slider"></span></label>
+ <label class="switch"><input type="checkbox" id="darkModeToggle" checked onchange="toggleTheme()"><span class="slider"></span></label>
  </div>
- <div class="settings-row">
- <span>المؤثرات البصرية</span>
- <label class="switch"><input type="checkbox" id="fx-toggle" checked><span class="slider"></span></label>
+ <div class="setting-item">
+ <span>تأثيرات عالية</span>
+ <label class="switch"><input type="checkbox" id="fxToggle" checked onchange="saveSettings()"><span class="slider"></span></label>
  </div>
- <button id="close-settings-btn" class="btn">حفظ وعودة</button>
+ </div>
+
+ <button id="start-btn" class="btn" onclick="startGame()">ابدأ اللعبة</button>
+ <div id="start-hint" class="hint"></div>
  </div>
 </div>
 
-<div class="ui">
+<div id="hud" style="display: none;">
  <div class="hud-top">
  <div class="hud-box">
- <span class="stat-lbl">السرعة</span>
- <span id="speed-val" class="stat-val">0 كم/س</span>
+ <span>⭐ <span id="score-val">0</span></span>
+ <span>❤️ <span id="hp-val">100</span></span>
  </div>
- <div class="minimap">
- <div class="player-dot" id="player-dot"></div>
+ <div class="hud-box" onclick="pauseGame()" style="cursor: pointer;">⏸️</div>
  </div>
- <div class="hud-box" style="align-items:flex-end">
- <span class="stat-lbl">النقود</span>
- <span id="money-val" class="stat-val">$0</span>
- </div>
- </div>
- 
- <button class="toggle-settings interactive" id="hud-settings-btn">⚙️</button>
+</div>
 
- <div class="hud-bottom">
- <div class="controls-group">
- <div class="ctrl-btn interactive" id="btn-left">◀</div>
- <div class="ctrl-btn interactive" id="btn-right">▶</div>
+<div id="controls" class="controls-layer" style="display: none;">
+ <div class="joystick-base" id="joystick">
+ <div class="joystick-knob" id="knob"></div>
  </div>
- <div class="controls-group">
- <div class="ctrl-btn interactive" id="btn-brake" style="border-color:var(--danger)">🛑</div>
- <div class="ctrl-btn interactive" id="btn-gas">⚡</div>
+ <div class="action-buttons">
+ <div class="action-btn" id="btn-action" onclick="playerAction()">🚗</div>
+ <div class="action-btn" id="btn-jump" onclick="playerJump()">⬆️</div>
  </div>
+</div>
+
+<div id="pause-screen" class="screen hidden" style="background: rgba(0,0,0,0.8);">
+ <div class="card">
+ <h2>اللعبة متوقفة</h2>
+ <button class="btn" onclick="resumeGame()">استئناف</button>
+ <button class="btn" style="background: var(--danger);" onclick="exitGame()">خروج للقائمة</button>
  </div>
 </div>
 
 <script>
-const SCRIPT_LOADED = true;
-
-const loadSettings = () => {
- const settings = JSON.parse(localStorage.getItem('vh_settings') || '{"dark":true,"fx":true}');
- document.getElementById('theme-toggle').checked = settings.dark;
- document.getElementById('fx-toggle').checked = settings.fx;
- document.documentElement.setAttribute('data-theme', settings.dark ? 'dark' : 'light');
+let state = {
+ char: 0,
+ hour: 12,
+ min: 0,
+ dark: true,
+ fx: true,
+ started: false,
+ paused: false,
+ score: 0,
+ hp: 100,
+ inCar: false
 };
-const saveSettings = () => {
- const settings = {
- dark: document.getElementById('theme-toggle').checked,
- fx: document.getElementById('fx-toggle').checked
- };
- localStorage.setItem('vh_settings', JSON.stringify(settings));
- document.documentElement.setAttribute('data-theme', settings.dark ? 'dark' : 'light');
-};
-loadSettings();
-
-const userInput = document.getElementById('username-input');
-const startBtn = document.getElementById('start-btn');
-const nameHint = document.getElementById('name-hint');
-
-const validateForm = () => {
- const val = userInput.value.trim();
- if(val.length > 0) {
- startBtn.disabled = false;
- nameHint.style.opacity = '0';
- } else {
- startBtn.disabled = true;
- nameHint.style.opacity = '1';
- nameHint.textContent = 'الرجاء إدخال اسم السائق أولاً';
- }
-};
-userInput.addEventListener('input', validateForm);
-validateForm();
-
-const mainMenu = document.getElementById('main-menu');
-const settingsScreen = document.getElementById('settings-screen');
-
-document.getElementById('menu-settings-btn').addEventListener('click', () => settingsScreen.classList.remove('hidden'));
-document.getElementById('hud-settings-btn').addEventListener('click', () => settingsScreen.classList.add('hidden') || settingsScreen.classList.remove('hidden'));
-document.getElementById('close-settings-btn').addEventListener('click', () => {
- saveSettings();
- settingsScreen.classList.add('hidden');
-});
-document.getElementById('theme-toggle').addEventListener('change', saveSettings);
-document.getElementById('fx-toggle').addEventListener('change', saveSettings);
-
-let gameStarted = false;
-startBtn.addEventListener('click', () => {
- if(userInput.value.trim().length === 0) return;
- gameStarted = true;
- mainMenu.classList.add('hidden');
- initEngine();
-});
 
 let animId = null;
-let isPaused = false;
+let lastTime = 0;
 
-document.addEventListener('visibilitychange', () => {
- if(document.hidden) {
- isPaused = true;
- if(animId) cancelAnimationFrame(animId);
- } else {
- isPaused = false;
- if(gameStarted) {
- lastTime = performance.now();
- loop();
+function initTimePicker() {
+ let hCol = document.getElementById('hours-col');
+ let mCol = document.getElementById('mins-col');
+ for(let i=0; i<24; i++) {
+ let div = document.createElement('div');
+ div.className = `time-val ${i===12?'active':''}`;
+ div.innerText = i.toString().padStart(2,'0');
+ div.onclick = () => {
+ document.querySelectorAll('#hours-col .time-val').forEach(el=>el.classList.remove('active'));
+ div.classList.add('active');
+ state.hour = i;
+ validateForm();
+ };
+ hCol.appendChild(div);
  }
+ for(let i=0; i<60; i+=15) {
+ let div = document.createElement('div');
+ div.className = `time-val ${i===0?'active':''}`;
+ div.innerText = i.toString().padStart(2,'0');
+ div.onclick = () => {
+ document.querySelectorAll('#mins-col .time-val').forEach(el=>el.classList.remove('active'));
+ div.classList.add('active');
+ state.min = i;
+ validateForm();
+ };
+ mCol.appendChild(div);
+ }
+}
+
+function setChar(idx) {
+ state.char = idx;
+ document.querySelectorAll('.char-card').forEach((el, i) => {
+ if(i === idx) el.classList.add('selected');
+ else el.classList.remove('selected');
+ });
+ validateForm();
+}
+
+function validateForm() {
+ let btn = document.getElementById('start-btn');
+ let hint = document.getElementById('start-hint');
+ btn.disabled = false;
+ hint.innerText = '';
+}
+
+function toggleTheme() {
+ state.dark = document.getElementById('darkModeToggle').checked;
+ document.documentElement.setAttribute('data-theme', state.dark ? 'dark' : 'light');
+ localStorage.setItem('settings', JSON.stringify(state));
+}
+
+function saveSettings() {
+ state.fx = document.getElementById('fxToggle').checked;
+ localStorage.setItem('settings', JSON.stringify(state));
+}
+
+function loadSettings() {
+ let saved = localStorage.getItem('settings');
+ if(saved) {
+ try {
+ let parsed = JSON.parse(saved);
+ state.dark = parsed.dark ?? true;
+ state.fx = parsed.fx ?? true;
+ document.getElementById('darkModeToggle').checked = state.dark;
+ document.getElementById('fxToggle').checked = state.fx;
+ document.documentElement.setAttribute('data-theme', state.dark ? 'dark' : 'light');
+ } catch(e){}
+ }
+}
+
+function startGame() {
+ state.started = true;
+ document.getElementById('menu-screen').classList.add('hidden');
+ document.getElementById('hud').style.display = 'flex';
+ document.getElementById('controls').style.display = 'flex';
+ initEngine();
+ startLoop();
+}
+
+function pauseGame() {
+ state.paused = true;
+ document.getElementById('pause-screen').classList.remove('hidden');
+}
+
+function resumeGame() {
+ state.paused = false;
+ document.getElementById('pause-screen').classList.add('hidden');
+}
+
+function exitGame() {
+ state.started = false;
+ state.paused = false;
+ document.getElementById('pause-screen').classList.add('hidden');
+ document.getElementById('hud').style.display = 'none';
+ document.getElementById('controls').style.display = 'none';
+ document.getElementById('menu-screen').classList.remove('hidden');
+ if(animId) cancelAnimationFrame(animId);
+}
+
+function playerJump() {
+ if(!state.inCar) playerVelY = 0.2;
+}
+
+function playerAction() {
+ state.inCar = !state.inCar;
+ document.getElementById('btn-action').innerText = state.inCar ? '🏃‍♂️' : '🚗';
+}
+
+let scene, camera, renderer;
+let playerMesh, carMesh, buildings = [];
+let playerVelY = 0;
+let moveX = 0, moveZ = 0;
+
+function initEngine() {
+ if(renderer) return;
+ 
+ scene = new THREE.Scene();
+ scene.background = new THREE.Color(state.dark ? 0x0d1117 : 0xf0f2f5);
+ scene.fog = new THREE.FogExp2(scene.background, 0.015);
+
+ camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+ 
+ renderer = new THREE.WebGLRenderer({ antialias: state.fx });
+ renderer.setSize(window.innerWidth, window.innerHeight);
+ renderer.shadowMap.enabled = state.fx;
+ document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+ let ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+ scene.add(ambientLight);
+
+ let dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+ dirLight.position.set(50, 100, 50);
+ dirLight.castShadow = state.fx;
+ scene.add(dirLight);
+
+ let floorGeo = new THREE.PlaneGeometry(500, 500);
+ let floorMat = new THREE.MeshStandardMaterial({ color: state.dark ? 0x161b22 : 0xe1e4e8 });
+ let floor = new THREE.Mesh(floorGeo, floorMat);
+ floor.rotation.x = -Math.PI / 2;
+ floor.receiveShadow = true;
+ scene.add(floor);
+
+ let geomBox = new THREE.BoxGeometry(1, 1, 1);
+ for(let i=0; i<60; i++) {
+ let h = 10 + Math.random() * 30;
+ let mat = new THREE.MeshStandardMaterial({ color: Math.random() * 0xffffff });
+ let b = new THREE.Mesh(geomBox, mat);
+ let x = (Math.random() - 0.5) * 400;
+ let z = (Math.random() - 0.5) * 400;
+ if(Math.abs(x) < 20 && Math.abs(z) < 20) x += 40;
+ b.scale.set(10 + Math.random()*15, h, 10 + Math.random()*15);
+ b.position.set(x, h/2, z);
+ b.castShadow = true;
+ b.receiveShadow = true;
+ scene.add(b);
+ buildings.push(b);
+ }
+
+ let pMat = new THREE.MeshStandardMaterial({ color: 0xff7b72 });
+ playerMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), pMat);
+ playerMesh.position.set(0, 1, 0);
+ playerMesh.castShadow = true;
+ scene.add(playerMesh);
+
+ let cMat = new THREE.MeshStandardMaterial({ color: 0x58a6ff });
+ carMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 4), cMat);
+ carMesh.position.set(5, 0.5, 0);
+ carMesh.castShadow = true;
+ scene.add(carMesh);
+
+ setupJoystick();
+ window.addEventListener('resize', onWindowResize);
+}
+
+function onWindowResize() {
+ if(!camera || !renderer) return;
+ camera.aspect = window.innerWidth / window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function setupJoystick() {
+ let joystick = document.getElementById('joystick');
+ let knob = document.getElementById('knob');
+ let active = false;
+ let center = { x: 0, y: 0 };
+
+ joystick.addEventListener('pointerdown', (e) => {
+ active = true;
+ let rect = joystick.getBoundingClientRect();
+ center.x = rect.left + rect.width / 2;
+ center.y = rect.top + rect.height / 2;
+ updateStick(e.clientX, e.clientY);
+ });
+
+ window.addEventListener('pointermove', (e) => {
+ if(!active) return;
+ updateStick(e.clientX, e.clientY);
+ });
+
+ window.addEventListener('pointerup', () => {
+ if(!active) return;
+ active = false;
+ moveX = 0;
+ moveZ = 0;
+ knob.style.transform = `translate(0px, 0px)`;
+ });
+
+ function updateStick(x, y) {
+ let dx = x - center.x;
+ let dy = y - center.y;
+ let dist = Math.sqrt(dx*dx + dy*dy);
+ let maxDist = 40;
+ if(dist > maxDist) {
+ dx = (dx / dist) * maxDist;
+ dy = (dy / dist) * maxDist;
+ }
+ knob.style.transform = `translate(${dx}px, ${dy}px)`;
+ moveX = dx / maxDist;
+ moveZ = dy / maxDist;
+ }
+}
+
+function startLoop() {
+ function loop(time) {
+ if(document.hidden || state.paused || !state.started) {
+ animId = requestAnimationFrame(loop);
+ return;
+ }
+ 
+ let dt = (time - lastTime) / 1000;
+ lastTime = time;
+ if(dt > 0.1) dt = 0.016;
+
+ if(!state.inCar) {
+ playerMesh.position.x += moveX * 10 * dt;
+ playerMesh.position.z += moveZ * 10 * dt;
+ playerVelY -= 9.8 * dt;
+ playerMesh.position.y += playerVelY * dt;
+ if(playerMesh.position.y < 1) {
+ playerMesh.position.y = 1;
+ playerVelY = 0;
+ }
+ if(Math.abs(moveX) > 0.1 || Math.abs(moveZ) > 0.1) {
+ playerMesh.rotation.y = Math.atan2(moveX, moveZ);
+ }
+ camera.position.set(playerMesh.position.x - moveX * 5, playerMesh.position.y + 4, playerMesh.position.z - moveZ * 5 + 8);
+ camera.lookAt(playerMesh.position);
+ } else {
+ carMesh.position.x += moveX * 20 * dt;
+ carMesh.position.z += moveZ * 20 * dt;
+ if(Math.abs(moveX) > 0.1 || Math.abs(moveZ) > 0.1) {
+ carMesh.rotation.y = Math.atan2(moveX, moveZ);
+ }
+ camera.position.set(carMesh.position.x, carMesh.position.y + 6, carMesh.position.z + 12);
+ camera.lookAt(carMesh.position);
+ }
+
+ renderer.render(scene, camera);
+ animId = requestAnimationFrame(loop);
+ }
+ animId = requestAnimationFrame(loop);
+}
+
+document.addEventListener("visibilitychange", () => {
+ if(document.hidden && animId) {
+ cancelAnimationFrame(animId);
+ } else if(!document.hidden && state.started && !state.paused) {
+ lastTime = performance.now();
+ startLoop();
  }
 });
 
-let lastTime = performance.now();
-const speedEl = document.getElementById('speed-val');
-const moneyEl = document.getElementById('money-val');
-const playerDot = document.getElementById('player-dot');
-
-let keys = {left:false, right:false, gas:false, brake:false};
-
-const bindTouch = (id, key) => {
- const el = document.getElementById(id);
- el.addEventListener('touchstart', (e)=>{e.preventDefault(); keys[key]=true;});
- el.addEventListener('touchend', (e)=>{e.preventDefault(); keys[key]=false;});
- el.addEventListener('mousedown', (e)=>{e.preventDefault(); keys[key]=true;});
- el.addEventListener('mouseup', (e)=>{e.preventDefault(); keys[key]=false;});
+window.onload = () => {
+ initTimePicker();
+ loadSettings();
+ validateForm();
 };
-bindTouch('btn-left', 'left');
-bindTouch('btn-right', 'right');
-bindTouch('btn-gas', 'gas');
-bindTouch('btn-brake', 'brake');
-
-let carX = 0, carZ = 0, carAngle = 0, carSpeed = 0, money = 0;
-
-function initEngine() {
- const canvas = document.createElement('canvas');
- document.body.appendChild(canvas);
- const ctx = canvas.getContext('2d');
- 
- function resize() {
- canvas.width = window.innerWidth;
- canvas.height = window.innerHeight;
- }
- window.addEventListener('resize', resize);
- resize();
-
- function loop() {
- if(isPaused || !gameStarted) return;
- 
- const now = performance.now();
- const dt = Math.min((now - lastTime) / 1000, 0.1);
- lastTime = now;
-
- if(keys.gas) carSpeed = Math.min(carSpeed + 20 * dt, 40);
- else if(keys.brake) carSpeed = Math.max(carSpeed - 30 * dt, -10);
- else carSpeed *= Math.pow(0.5, dt);
-
- if(keys.left) carAngle += 1.5 * dt * (carSpeed/20);
- if(keys.right) carAngle -= 1.5 * dt * (carSpeed/20);
-
- carX += Math.sin(carAngle) * carSpeed * dt * 5;
- carZ += Math.cos(carAngle) * carSpeed * dt * 5;
-
- speedEl.textContent = Math.round(Math.abs(carSpeed) * 3.6) + ' كم/س';
- moneyEl.textContent = '$' + Math.floor(money);
- 
- playerDot.style.transform = `translate(-50%, -50%) rotate(${carAngle * 57.3}deg)`;
-
- ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg');
- ctx.fillRect(0, 0, canvas.width, canvas.height);
-
- const w = canvas.width, h = canvas.height;
- ctx.save();
- ctx.translate(w/2, h/2 + 50);
- ctx.rotate(-carAngle);
-
- ctx.fillStyle = '#150f29';
- ctx.fillRect(-2000, -2000, 4000, 4000);
-
- ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--cyan');
- ctx.lineWidth = 4;
- ctx.beginPath();
- for(let i = -10; i <= 10; i++) {
- ctx.moveTo(i * 100, -2000); ctx.lineTo(i * 100, 2000);
- ctx.moveTo(-2000, i * 100); ctx.lineTo(2000, i * 100);
- }
- ctx.stroke();
-
- ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--brand');
- ctx.fillRect(-15, -25, 30, 50);
- ctx.fillStyle = '#00f0ff';
- ctx.fillRect(-12, -20, 24, 10);
-
- ctx.restore();
-
- animId = requestAnimationFrame(loop);
- }
- loop();
-}
 </script>
 </body>
 </html>

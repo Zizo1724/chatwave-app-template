@@ -2,415 +2,271 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>VICE HORIZON: NEON STREETS</title>
 <style>
-:root {
- --bg: #09090b;
- --card: #18181b;
- --text: #f4f4f5;
- --muted: #a1a1aa;
- --brand: #ec4899;
- --brand-glow: rgba(236, 72, 153, 0.4);
- --danger: #ef4444;
- --radius: 16px;
-}
-[data-theme="light"] {
- --bg: #f4f4f5;
- --card: #ffffff;
- --text: #09090b;
- --muted: #71717a;
- --brand: #db2777;
- --brand-glow: rgba(219, 39, 119, 0.3);
- --danger: #dc2626;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg); color: var(--text); overflow: hidden; width: 100vw; height: 100vh; position: fixed; }
-canvas { display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
-.ui-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
-.interactive { pointer-events: auto; }
-.screen { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; z-index: 20; transition: opacity 0.25s ease-out, transform 0.25s ease-out; opacity: 1; }
-.screen.hidden { opacity: 0; transform: scale(0.98); pointer-events: none; display: none; }
-.glass { background: var(--card); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-h1 { font-size: 1.8rem; font-weight: 800; text-align: center; margin-bottom: 4px; color: var(--brand); text-shadow: 0 0 15px var(--brand-glow); }
-.subtitle { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
-.group { margin-bottom: 16px; }
-label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-input[type="text"] { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: var(--bg); color: var(--text); font-size: 1rem; outline: none; transition: border-color 0.2s ease-out; }
-input[type="text"]:focus { border-color: var(--brand); }
-.btn { width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--brand); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; transition: transform 0.15s ease-out, opacity 0.15s ease-out, box-shadow 0.15s ease-out; box-shadow: 0 4px 12px var(--brand-glow); }
-.btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
-.hint { font-size: 0.75px; color: var(--danger); text-align: center; margin-top: 6px; min-height: 14px; }
-.row { display: flex; gap: 10px; }
-.icon-btn { background: var(--card); border: 1px solid rgba(255,255,255,0.1); color: var(--text); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; pointer-events: auto; }
-.hud-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-.hud-card { background: var(--card); border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; }
-.controls { display: flex; justify-content: space-between; width: 100%; padding-bottom: 20px; }
-.ctrl-group { display: flex; gap: 12px; }
-.ctrl-btn { width: 64px; height: 64px; border-radius: 50%; background: var(--card); border: 2px solid var(--brand); color: var(--text); font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; user-select: none; box-shadow: 0 4px 12px var(--brand-glow); }
-.ctrl-btn:active { background: var(--brand); color: #fff; transform: scale(0.95); }
-.toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
-.switch { position: relative; display: inline-block; width: 48px; height: 26px; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--muted); transition: 0.2s ease-out; border-radius: 26px; }
-.slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: 0.2s ease-out; border-radius: 50%; }
-input:checked + .slider { background-color: var(--brand); }
-input:checked + .slider:before { transform: translateX(22px); }
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 100; display: flex; justify-content: center; align-items: center; padding: 24px; transition: opacity 0.2s ease-out; opacity: 0; pointer-events: none; }
-.modal.active { opacity: 1; pointer-events: auto; }
+:root{--bg:#09090b;--card:#18181b;--text:#f4f4f5;--muted:#a1a1aa;--brand:#ec4899;--danger:#ef4444;--accent:#06b6d4}
+[data-theme="light"]{--bg:#f4f4f5;--card:#ffffff;--text:#09090b;--muted:#71717a;--brand:#db2777;--danger:#dc2626;--accent:#0891b2}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body,html{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+#canvas-container{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:10;background:rgba(9,9,11,.8);backdrop-filter:blur(8px);transition:opacity .25s ease-out,transform .25s ease-out;opacity:1}
+.screen.hidden{opacity:0;pointer-events:none;transform:scale(1.05)}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.1);padding:24px;border-radius:20px;width:90%;max-width:380px;box-shadow:0 20px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;text-align:center;background:linear-gradient(45deg,var(--brand),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;letter-spacing:1px}
+.input-group{display:flex;flex-direction:column;gap:6px}
+label{font-size:12px;color:var(--muted)}
+input[type="text"]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--muted);background:var(--bg);color:var(--text);font-size:16px;outline:none;transition:border .2s}
+input[type="text"]:focus{border-color:var(--brand)}
+.btn{width:100%;padding:14px;border-radius:12px;border:none;background:var(--brand);color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:transform .2s ease-out,opacity .2s ease-out,background .2s;box-shadow:0 4px 12px rgba(236,72,153,.3)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{background:var(--muted);opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.hint{font-size:11px;color:var(--danger);text-align:center;min-height:16px}
+.row{display:flex;gap:10px}
+.settings-btn{position:absolute;top:20px;right:20px;z-index:20;background:var(--card);border:1px solid rgba(255,255,255,.1);color:var(--text);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .2s ease-out}
+.settings-btn:active{transform:scale(.9)}
+.switch-row{display:flex;justify-content:space-between;align-items:center}
+.switch{position:relative;display:inline-block;width:50px;height:28px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--muted);transition:.3s;border-radius:28px}
+.slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
+input:checked+.slider{background-color:var(--brand)}
+input:checked+.slider:before{transform:translateX(22px)}
+#hud{position:absolute;top:20px;left:20px;z-index:5;display:flex;gap:15px;pointer-events:none;opacity:0;transition:opacity .3s}
+#hud.active{opacity:1}
+.hud-badge{background:rgba(0,0,0,.6);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.1);padding:8px 14px;border-radius:10px;font-size:14px;font-weight:700;color:#fff}
+#controls{position:absolute;bottom:30px;left:0;width:100%;z-index:5;display:flex;justify-content:space-between;padding:0 30px;pointer-events:none;opacity:0;transition:opacity .3s}
+#controls.active{opacity:1}
+.ctrl-group{display:flex;gap:15px;pointer-events:auto}
+.control-btn{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;user-select:none;cursor:pointer;transition:background .1s,transform .1s}
+.control-btn:active{background:rgba(255,255,255,.3);transform:scale(.95)}
 </style>
 </head>
 <body>
+<div id="canvas-container"></div>
+<button class="settings-btn" id="open-settings">⚙️</button>
 
-<canvas id="canvas"></canvas>
-
-<div class="ui-layer">
- <div class="hud-top">
- <div class="hud-card interactive" id="scoreDisplay">🪙 0</div>
- <div class="row">
- <button class="icon-btn interactive" id="settingsBtn">⚙️</button>
- <button class="icon-btn interactive" id="pauseBtn">⏸️</button>
- </div>
- </div>
- <div class="controls">
- <div class="ctrl-group">
- <div class="ctrl-btn" id="leftBtn">◀</div>
- <div class="ctrl-btn" id="rightBtn">▶</div>
- </div>
- <div class="ctrl-group">
- <div class="ctrl-btn" id="gasBtn">🚀</div>
- </div>
- </div>
-</div>
-
-<div class="screen" id="menuScreen">
- <div class="glass">
+<div class="screen" id="entry-screen">
+ <div class="card">
  <h1>VICE HORIZON</h1>
- <div class="subtitle">NEON STREETS</div>
- <div class="group">
+ <div class="input-group">
  <label>اسم السائق</label>
- <input type="text" id="playerName" placeholder="اكتب اسمك هنا..." maxlength="12">
+ <input type="text" id="player-name" placeholder="أدخل اسمك...">
  </div>
- <button class="btn" id="startBtn" disabled>انطلاق</button>
- <div class="hint" id="startHint">الرجاء إدخال اسم السائق أولاً</div>
+ <button class="btn" id="start-btn" disabled>ابدأ القيادة</button>
+ <div class="hint" id="name-hint">أدخل اسم السائق للبدء</div>
  </div>
 </div>
 
-<div class="modal" id="settingsModal">
- <div class="glass">
+<div class="screen hidden" id="settings-screen">
+ <div class="card">
  <h1>الإعدادات</h1>
- <div class="subtitle">تخصيص اللعبة</div>
- <div class="toggle-row">
- <span>الوضع الليلي / النهاري</span>
- <label class="switch"><input type="checkbox" id="themeToggle"><span class="slider"></span></label>
+ <div class="switch-row">
+ <span>الوضع الداكن</span>
+ <label class="switch"><input type="checkbox" id="theme-switch" checked><span class="slider"></span></label>
  </div>
- <div class="toggle-row">
- <span>المؤثرات الصوتية</span>
- <label class="switch"><input type="checkbox" id="audioToggle" checked><span class="slider"></span></label>
+ <div class="switch-row">
+ <span>مؤثرات نيون</span>
+ <label class="switch"><input type="checkbox" id="neon-switch" checked><span class="slider"></span></label>
  </div>
- <div style="margin-top: 20px;">
- <button class="btn" id="closeSettings">إغلاق</button>
- </div>
+ <button class="btn" id="close-settings">عودة</button>
  </div>
 </div>
 
-<div class="modal" id="pauseModal">
- <div class="glass">
- <h1>اللعبة متوقفة</h1>
- <div class="subtitle">خذ استراحة قصيرة</div>
- <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
- <button class="btn" id="resumeBtn">استئناف</button>
- <button class="btn" id="restartBtn" style="background: var(--card); border: 1px solid rgba(255,255,255,0.1);">إعادة تشغيل</button>
+<div id="hud">
+ <div class="hud-badge" id="score-hud">النقاط: 0</div>
+ <div class="hud-badge" id="speed-hud">السرعة: 0 كم/س</div>
+</div>
+
+<div id="controls">
+ <div class="ctrl-group">
+ <div class="control-btn" id="btn-left">◀</div>
+ <div class="control-btn" id="btn-right">▶</div>
  </div>
+ <div class="ctrl-group">
+ <div class="control-btn" id="btn-boost">🚀</div>
  </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const S = {
- name: localStorage.getItem('vh_name') || '',
- theme: localStorage.getItem('vh_theme') || 'dark',
- audio: localStorage.getItem('vh_audio') !== 'false',
- score: 0,
- speed: 0,
- maxSpeed: 0.8,
- pos: 0,
- active: false,
- paused: false,
- steer: 0,
- gas: false
-};
+let scene, camera, renderer, car, cityGroup = [];
+let gameActive = false, score = 0, speed = 0, isBoosting = false;
+let moveLeft = false, moveRight = false;
+let animId = null, clock = new THREE.Clock();
 
-const el = id => document.getElementById(id);
-const $ = {
- canvas: el('canvas'),
- menu: el('menuScreen'),
- nameInput: el('playerName'),
- startBtn: el('startBtn'),
- startHint: el('startHint'),
- settingsBtn: el('settingsBtn'),
- pauseBtn: el('pauseBtn'),
- settingsModal: el('settingsModal'),
- pauseModal: el('pauseModal'),
- closeSettings: el('closeSettings'),
- resumeBtn: el('resumeBtn'),
- restartBtn: el('restartBtn'),
- themeToggle: el('themeToggle'),
- audioToggle: el('audioToggle'),
- scoreDisplay: el('scoreDisplay'),
- leftBtn: el('leftBtn'),
- rightBtn: el('rightBtn'),
- gasBtn: el('gasBtn')
-};
+const nameInput = document.getElementById('player-name');
+const startBtn = document.getElementById('start-btn');
+const nameHint = document.getElementById('name-hint');
+const entryScreen = document.getElementById('entry-screen');
+const settingsScreen = document.getElementById('settings-screen');
+const openSettings = document.getElementById('open-settings');
+const closeSettings = document.getElementById('close-settings');
+const themeSwitch = document.getElementById('theme-switch');
+const neonSwitch = document.getElementById('neon-switch');
+const hud = document.getElementById('hud');
+const controls = document.getElementById('controls');
+const scoreHud = document.getElementById('score-hud');
+const speedHud = document.getElementById('speed-hud');
 
-function initTheme() {
- document.documentElement.setAttribute('data-theme', S.theme);
- el('themeToggle').checked = S.theme === 'light';
- el('audioToggle').checked = S.audio;
- if(S.name) {
- $.nameInput.value = S.name;
- validateMenu();
- }
+function initSettings() {
+ const isDark = localStorage.getItem('vh_dark') !== 'false';
+ const hasNeon = localStorage.getItem('vh_neon') !== 'false';
+ themeSwitch.checked = isDark;
+ neonSwitch.checked = hasNeon;
+ document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 }
-initTheme();
 
-function validateMenu() {
- const val = $.nameInput.value.trim();
+themeSwitch.addEventListener('change', () => {
+ const isDark = themeSwitch.checked;
+ localStorage.setItem('vh_dark', isDark);
+ document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+});
+
+neonSwitch.addEventListener('change', () => {
+ localStorage.setItem('vh_neon', neonSwitch.checked);
+});
+
+initSettings();
+
+nameInput.addEventListener('input', () => {
+ const val = nameInput.value.trim();
  if(val.length > 0) {
- $.startBtn.disabled = false;
- $.startHint.textContent = '';
+ startBtn.disabled = false;
+ nameHint.textContent = '';
  } else {
- $.startBtn.disabled = true;
- $.startHint.textContent = 'الرجاء إدخال اسم السائق أولاً';
+ startBtn.disabled = true;
+ nameHint.textContent = 'أدخل اسم السائق للبدء';
+ }
+});
+
+openSettings.addEventListener('click', () => settingsScreen.classList.remove('hidden'));
+closeSettings.addEventListener('click', () => settingsScreen.classList.add('hidden'));
+
+function init3D() {
+ scene = new THREE.Scene();
+ scene.fog = new THREE.FogExp2(0x09090b, 0.015);
+
+ camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+ camera.position.set(0, 5, 10);
+
+ renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+ renderer.setSize(window.innerWidth, window.innerHeight);
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+ document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+ const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+ scene.add(ambientLight);
+
+ const dirLight = new THREE.DirectionalLight(0x06b6d4, 1);
+ dirLight.position.set(10, 20, 10);
+ scene.add(dirLight);
+
+ const roadGeo = new THREE.PlaneGeometry(30, 1000);
+ const roadMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.8 });
+ const road = new THREE.Mesh(roadGeo, roadMat);
+ road.rotation.x = -Math.PI / 2;
+ scene.add(road);
+
+ const carGeo = new THREE.BoxGeometry(1.6, 0.8, 3);
+ const carMat = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.3, metalness: 0.8 });
+ car = new THREE.Mesh(carGeo, carMat);
+ car.position.set(0, 0.4, 0);
+ scene.add(car);
+
+ for(let i = -50; i < 50; i += 10) {
+ createBuilding(-8, i);
+ createBuilding(8, i);
  }
 }
 
-$.nameInput.addEventListener('input', e => {
- S.name = e.target.value.trim();
- localStorage.setItem('vh_name', S.name);
- validateMenu();
-});
-
-$.themeToggle.addEventListener('change', e => {
- S.theme = e.target.checked ? 'light' : 'dark';
- localStorage.setItem('vh_theme', S.theme);
- document.documentElement.setAttribute('data-theme', S.theme);
- updateSceneTheme();
-});
-
-$.audioToggle.addEventListener('change', e => {
- S.audio = e.target.checked;
- localStorage.setItem('vh_audio', S.audio);
-});
-
-$.settingsBtn.addEventListener('click', () => $.settingsModal.classList.add('active'));
-$.closeSettings.addEventListener('click', () => $.settingsModal.classList.remove('active'));
-
-$.pauseBtn.addEventListener('click', () => {
- if(!S.active) return;
- S.paused = true;
- $.pauseModal.classList.add('active');
-});
-
-$.resumeBtn.addEventListener('click', () => {
- S.paused = false;
- $.pauseModal.classList.remove('active');
-});
-
-$.restartBtn.addEventListener('click', () => {
- $.pauseModal.classList.remove('active');
- resetGame();
-});
-
-$.startBtn.addEventListener('click', () => {
- $.menu.classList.add('hidden');
- S.active = true;
- S.score = 0;
- updateScore();
-});
-
-function bindHold(elem, onDown, onUp) {
- elem.addEventListener('pointerdown', e => { e.preventDefault(); onDown(); });
- elem.addEventListener('pointerup', e => { e.preventDefault(); onUp(); });
- elem.addEventListener('pointerleave', e => { e.preventDefault(); onUp(); });
+function createBuilding(x, z) {
+ const h = 5 + Math.random() * 15;
+ const bGeo = new THREE.BoxGeometry(4, h, 4);
+ const bMat = new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.5 });
+ const b = new THREE.Mesh(bGeo, bMat);
+ b.position.set(x, h/2, z);
+ scene.add(b);
+ cityGroup.push(b);
 }
 
-bindHold($.leftBtn, () => S.steer = -1, () => { if(S.steer === -1) S.steer = 0; });
-bindHold($.rightBtn, () => S.steer = 1, () => { if(S.steer === 1) S.steer = 0; });
-bindHold($.gasBtn, () => S.gas = true, () => S.gas = false);
+init3D();
 
-window.addEventListener('keydown', e => {
- if(!S.active || S.paused) return;
- if(e.key === 'ArrowLeft' || e.key === 'a') S.steer = -1;
- if(e.key === 'ArrowRight' || e.key === 'd') S.steer = 1;
- if(e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') S.gas = true;
+startBtn.addEventListener('click', () => {
+ entryScreen.classList.add('hidden');
+ hud.classList.add('active');
+ controls.classList.add('active');
+ gameActive = true;
+ score = 0;
+ speed = 40;
 });
 
-window.addEventListener('keyup', e => {
- if(e.key === 'ArrowLeft' || e.key === 'a' && S.steer === -1) S.steer = 0;
- if(e.key === 'ArrowRight' || e.key === 'd' && S.steer === 1) S.steer = 0;
- if(e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') S.gas = false;
-});
+document.getElementById('btn-left').addEventListener('touchstart', () => moveLeft = true);
+document.getElementById('btn-left').addEventListener('touchend', () => moveLeft = false);
+document.getElementById('btn-right').addEventListener('touchstart', () => moveRight = true);
+document.getElementById('btn-right').addEventListener('touchend', () => moveRight = false);
+document.getElementById('btn-boost').addEventListener('touchstart', () => isBoosting = true);
+document.getElementById('btn-boost').addEventListener('touchend', () => isBoosting = false);
 
-let W = window.innerWidth;
-let H = window.innerHeight;
-const ctx = $.canvas.getContext('2d');
-function resize() {
- W = $.canvas.width = window.innerWidth;
- H = $.canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
+document.getElementById('btn-left').addEventListener('mousedown', () => moveLeft = true);
+document.getElementById('btn-left').addEventListener('mouseup', () => moveLeft = false);
+document.getElementById('btn-right').addEventListener('mousedown', () => moveRight = true);
+document.getElementById('btn-right').addEventListener('mouseup', () => moveRight = false);
+document.getElementById('btn-boost').addEventListener('mousedown', () => isBoosting = true);
+document.getElementById('btn-boost').addEventListener('mouseup', () => isBoosting = false);
 
-let cityBlocks = [];
-for(let i=0; i<30; i++) {
- cityBlocks.push({
- z: i * 40 - 200,
- x: -30,
- w: 20,
- h: 30 + Math.random() * 50
- });
- cityBlocks.push({
- z: i * 40 - 200,
- x: 10,
- w: 20,
- h: 30 + Math.random() * 50
- });
-}
-
-let playerX = 0;
-let carAngle = 0;
-
-function updateSceneTheme() {}
-
-function resetGame() {
- S.score = 0;
- S.speed = 0;
- playerX = 0;
- S.paused = false;
- updateScore();
-}
-
-function updateScore() {
- $.scoreDisplay.textContent = `🪙 ${Math.floor(S.score)}`;
-}
-
-let lastTime = 0;
-let animId = null;
-
-function loop(time) {
- if(!lastTime) lastTime = time;
- const dt = Math.min((time - lastTime) / 1000, 0.1);
- lastTime = time;
-
+function animate() {
  if(!document.hidden) {
- ctx.clearRect(0, 0, W, H);
+ animId = requestAnimationFrame(animate);
  
- const isLight = S.theme === 'light';
- ctx.fillStyle = isLight ? '#e4e4e7' : '#050507';
- ctx.fillRect(0, 0, W, H);
-
- if(S.active && !S.paused) {
- if(S.gas) S.speed = Math.min(S.speed + dt * 0.5, S.maxSpeed);
- else S.speed = Math.max(S.speed - dt * 0.8, 0.1);
-
- playerX += S.steer * dt * 8;
- playerX = Math.max(-6, Math.min(6, playerX));
+ const delta = clock.getDelta();
  
- S.score += S.speed * 10;
- updateScore();
+ if(gameActive) {
+ let targetSpeed = isBoosting ? 120 : 60;
+ speed += (targetSpeed - speed) * 0.05;
+ score += Math.floor(speed * 0.1 * delta);
+ 
+ scoreHud.textContent = `النقاط: ${score}`;
+ speedHud.textContent = `السرعة: ${Math.floor(speed)} كم/س`;
+
+ if(moveLeft && car.position.x > -6) car.position.x -= 8 * delta;
+ if(moveRight && car.position.x < 6) car.position.x += 8 * delta;
+
+ camera.position.x = car.position.x * 0.5;
+ camera.lookAt(car.position.x, car.position.y, car.position.z - 5);
+
+ cityGroup.forEach(b => {
+ b.position.z += speed * 0.1 * delta;
+ if(b.position.z > 20) b.position.z = -80;
+ });
+ } else {
+ car.rotation.y += 0.01;
+ camera.position.x = Math.sin(car.rotation.y) * 12;
+ camera.position.z = Math.cos(car.rotation.y) * 12;
+ camera.position.y = 6;
+ camera.lookAt(0, 0, 0);
  }
 
- const fov = 300;
- const cx = W / 2;
- const cy = H / 2 + 50;
-
- ctx.fillStyle = isLight ? '#cbd5e1' : '#121218';
- ctx.beginPath();
- ctx.moveTo(cx, cy);
- ctx.lineTo(cx - W, H);
- ctx.lineTo(cx + W, H);
- ctx.fill();
-
- ctx.strokeStyle = isLight ? '#94a3b8' : '#27272a';
- ctx.lineWidth = 2;
- ctx.beginPath();
- ctx.moveTo(cx, cy);
- ctx.lineTo(cx - W * 0.8, H);
- ctx.stroke();
- ctx.beginPath();
- ctx.moveTo(cx, cy);
- ctx.lineTo(cx + W * 0.8, H);
- ctx.stroke();
-
- ctx.fillStyle = isLight ? '#94a3b8' : '#18181b';
- ctx.beginPath();
- ctx.moveTo(cx - 150, cy);
- ctx.lineTo(cx + 150, cy);
- ctx.lineTo(cx + W * 0.4, H);
- ctx.lineTo(cx - W * 0.4, H);
- ctx.fill();
-
- ctx.strokeStyle = isLight ? '#ffffff' : '#ec4899';
- ctx.lineWidth = 3;
- ctx.setLineDash([20, 20]);
- ctx.beginPath();
- ctx.moveTo(cx, cy);
- ctx.lineTo(cx, H);
- ctx.stroke();
- ctx.setLineDash([]);
-
- if(S.active && !S.paused) {
- for(let block of cityBlocks) {
- block.z -= S.speed * 40;
- if(block.z < -200) block.z += 1200;
-
- let scale = fov / (fov + block.z);
- let bx = cx + (block.x + playerX * 0.2) * scale * 50;
- let by = cy - block.h * scale * 30;
- let bw = block.w * scale * 50;
- let bh = block.h * scale * 30;
-
- if(block.z > 0) {
- ctx.fillStyle = isLight ? '#cbd5e1' : '#18181b';
- ctx.fillRect(bx, by, bw, bh);
- ctx.strokeStyle = isLight ? '#94a3b8' : '#ec4899';
- ctx.lineWidth = 1;
- ctx.strokeRect(bx, by, bw, bh);
+ renderer.render(scene, camera);
  }
- }
- }
-
- let carW = 120;
- let carH = 70;
- let carX = cx + playerX * 40 - carW / 2;
- let carY = H - 120;
-
- ctx.fillStyle = isLight ? '#db2777' : '#ec4899';
- ctx.beginPath();
- ctx.roundRect(carX, carY, carW, carH, [16]);
- ctx.fill();
-
- ctx.fillStyle = isLight ? '#ffffff' : '#09090b';
- ctx.fillRect(carX + 15, carY + 10, carW - 30, 25);
-
- ctx.fillStyle = '#38bdf8';
- ctx.fillRect(carX + 20, carY + 15, carW - 40, 15);
- }
-
- animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('visibilitychange', () => {
  if(document.hidden) {
- cancelAnimationFrame(animId);
+ if(animId) cancelAnimationFrame(animId);
  } else {
- lastTime = 0;
- animId = requestAnimationFrame(loop);
+ clock.start();
+ animate();
  }
 });
 
-animId = requestAnimationFrame(loop);
+window.addEventListener('resize', () => {
+ camera.aspect = window.innerWidth / window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+animate();
 </script>
 </body>
 </html>

@@ -1,12 +1,246 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+:root {
+ --bg: #f8fafc;
+ --card: #ffffff;
+ --text: #0f172a;
+ --muted: #64748b;
+ --brand: #2563eb;
+ --danger: #dc2626;
+ --border: #e2e8f0;
+ --radius: 12px;
+}
+[data-theme="dark"] {
+ --bg: #090d16;
+ --card: #111827;
+ --text: #f9fafb;
+ --muted: #9ca3af;
+ --brand: #3b82f6;
+ --danger: #ef4444;
+ --border: #1f2937;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: background 0.3s ease-out, color 0.3s ease-out; }
+header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--card); border-bottom: 1px solid var(--border); }
+h1 { font-size: 1.25rem; font-weight: 700; }
+.icon-btn { background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text); padding: 8px; border-radius: 50%; transition: transform 0.2s ease-out, opacity 0.2s ease-out; }
+.icon-btn:active { transform: scale(0.9); }
+main { flex: 1; padding: 16px; max-width: 600px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: transform 0.2s ease-out, opacity 0.2s ease-out; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.stat-box { background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+.stat-val { font-size: 1.5rem; font-weight: 700; color: var(--brand); margin-top: 4px; }
+.btn { background: var(--brand); color: #fff; border: none; padding: 12px 20px; border-radius: var(--radius); font-weight: 600; font-size: 1rem; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s ease-out, opacity 0.2s ease-out; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; background: var(--muted); }
+.hint { font-size: 0.8rem; color: var(--danger); margin-top: 6px; text-align: center; }
+.input-group { display: flex; gap: 8px; margin-top: 12px; }
+input[type="text"] { flex: 1; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1rem; outline: none; }
+input[type="text"]:focus { border-color: var(--brand); }
+.list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 200px; overflow-y: auto; }
+.list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.time-picker { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
+.time-picker select { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1rem; }
+.switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+.switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--muted); transition: 0.2s ease-out; border-radius: 24px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: 0.2s ease-out; border-radius: 50%; }
+input:checked + .slider { background-color: var(--brand); }
+input:checked + .slider:before { transform: translateX(20px); }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease-out; z-index: 10; }
+.modal.active { opacity: 1; pointer-events: auto; }
+.modal-content { background: var(--card); width: 100%; max-width: 400px; border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 16px; transform: scale(0.95); transition: transform 0.2s ease-out; }
+.modal.active .modal-content { transform: scale(1); }
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+
+<header>
+ <h1>📊 لوحة التحكم</h1>
+ <button class="icon-btn" id="settingsBtn">⚙️</button>
+</header>
+
+<main>
+ <div class="card">
+ <div class="stats-grid">
+ <div class="stat-box">
+ <div style="font-size:0.85rem;color:var(--muted)">المهام المكتملة</div>
+ <div class="stat-val" id="doneCount">٠</div>
+ </div>
+ <div class="stat-box">
+ <div style="font-size:0.85rem;color:var(--muted)">النشاط الحالي</div>
+ <div class="stat-val" id="actStatus">متوقف</div>
+ </div>
+ </div>
+ </div>
+
+ <div class="card">
+ <h3 style="font-size:1rem;margin-bottom:8px">👥 أعضاء الفريق</h3>
+ <div class="input-group">
+ <input type="text" id="nameInput" placeholder="أدخل اسم العضو...">
+ <button class="btn" id="addBtn" style="width: auto;">إضافة</button>
+ </div>
+ <div class="list" id="nameList"></div>
+ </div>
+
+ <div class="card">
+ <h3 style="font-size:1rem;margin-bottom:8px">⏰ وقت التشغيل</h3>
+ <div class="time-picker">
+ <select id="hourSelect"></select>
+ <select id="minSelect"></select>
+ </div>
+ <button class="btn" id="startBtn" disabled>ابدأ التشغيل</button>
+ <div class="hint" id="startHint">أضف عضوين على الأقل لتفعيل الزر</div>
+ </div>
+</main>
+
+<div class="modal" id="settingsModal">
+ <div class="modal-content">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+ <h3>الإعدادات</h3>
+ <button class="icon-btn" id="closeModal">✕</button>
+ </div>
+ <div class="switch-row">
+ <span>الوضع الداكن</span>
+ <label class="switch">
+ <input type="checkbox" id="darkThemeSwitch">
+ <span class="slider"></span>
+ </label>
+ </div>
+ <div class="switch-row">
+ <span>الإشعارات الفورية</span>
+ <label class="switch">
+ <input type="checkbox" id="notifSwitch">
+ <span class="slider"></span>
+ </label>
+ </div>
+ <div class="switch-row">
+ <span>وضع التوفير</span>
+ <label class="switch">
+ <input type="checkbox" id="saveSwitch">
+ <span class="slider"></span>
+ </label>
+ </div>
+ </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let state = {
+ names: [],
+ dark: localStorage.getItem('dark') === 'true',
+ notif: localStorage.getItem('notif') === 'true',
+ save: localStorage.getItem('save') === 'true',
+ running: false,
+ timer: null
+};
+
+function initTimePicker() {
+ for(let i=0; i<24; i++) {
+ let opt = document.createElement('option');
+ opt.value = i;
+ opt.textContent = i < 10 ? '٠' + i : i;
+ $('hourSelect').appendChild(opt);
+ }
+ for(let i=0; i<60; i+=5) {
+ let opt = document.createElement('option');
+ opt.value = i;
+ opt.textContent = i < 10 ? '٠' + i : i;
+ $('minSelect').appendChild(opt);
+ }
+}
+
+function applyTheme() {
+ if (state.dark) {
+ document.documentElement.setAttribute('data-theme', 'dark');
+ $('darkThemeSwitch').checked = true;
+ } else {
+ document.documentElement.removeAttribute('data-theme');
+ $('darkThemeSwitch').checked = false;
+ }
+ $('notifSwitch').checked = state.notif;
+ $('saveSwitch').checked = state.save;
+}
+
+function updateUI() {
+ let list = $('nameList');
+ list.innerHTML = '';
+ state.names.forEach((name, index) => {
+ let item = document.createElement('div');
+ item.className = 'list-item';
+ item.innerHTML = `<span>👤 ${name}</span><button class="icon-btn" onclick="removeName(${index})" style="font-size:1rem;padding:2px">🗑️</button>`;
+ list.appendChild(item);
+ });
+
+ let valid = state.names.length >= 2;
+ $('startBtn').disabled = !valid;
+ $('startHint.style.display') = valid ? 'none' : 'block';
+ $('startHint').textContent = valid ? '' : 'أضف عضوين على الأقل لتفعيل الزر';
+ $('doneCount').textContent = state.names.length * 5;
+}
+
+window.removeName = function(index) {
+ state.names.splice(index, 1);
+ updateUI();
+};
+
+$('addBtn').addEventListener('click', () => {
+ let val = $('nameInput').value.trim();
+ if(val) {
+ state.names.push(val);
+ $('nameInput').value = '';
+ updateUI();
+ }
+});
+
+$('nameInput').addEventListener('input', () => {
+ // Clear any potential input errors if needed
+});
+
+$('startBtn').addEventListener('click', () => {
+ state.running = !state.running;
+ $('actStatus').textContent = state.running ? 'يعمل' : 'متوقف';
+ $('startBtn').textContent = state.running ? 'إيقاف التشغيل' : 'ابدأ التشغيل';
+ $('startBtn').style.background = state.running ? 'var(--danger)' : 'var(--brand)';
+});
+
+$('settingsBtn').addEventListener('click', () => $('settingsModal').classList.add('active'));
+$('closeModal').addEventListener('click', () => $('settingsModal').classList.remove('active'));
+
+$('darkThemeSwitch').addEventListener('change', (e) => {
+ state.dark = e.target.checked;
+ localStorage.setItem('dark', state.dark);
+ applyTheme();
+});
+
+$('notifSwitch').addEventListener('change', (e) => {
+ state.notif = e.target.checked;
+ localStorage.setItem('notif', state.notif);
+});
+
+$('saveSwitch').addEventListener('change', (e) => {
+ state.save = e.target.checked;
+ localStorage.setItem('save', state.save);
+});
+
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) {
+ if (state.timer) clearInterval(state.timer);
+ } else {
+ // Resume tasks if needed
+ }
+});
+
+initTimePicker();
+applyTheme();
+updateUI();
+</script>
+</body>
+</html>

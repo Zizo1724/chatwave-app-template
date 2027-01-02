@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <application android:supportsRtl="true"
         android:allowBackup="true"
         android:label="لعبة الجري"
         android:theme="@android:style/Theme.NoTitleBar">
-        <activity android:screenOrientation="portrait"
+        <activity android:screenOrientation="fullSensor"
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">

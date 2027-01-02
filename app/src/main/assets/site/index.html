@@ -1,12 +1,120 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wavy App</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>لعبة الجري</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:32px;background:#0f1115;color:#f2f4f8;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-  h1{font-size:22px;margin:0 0 8px}
-  p{color:#9aa4b2;margin:0}
+  html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#e8eefc;touch-action:manipulation}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+  canvas{flex:1;width:100%;display:block}
+  #hud{position:absolute;top:10px;inset-inline-start:12px;font-size:15px;opacity:.85}
+  #over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,10,24,.82);text-align:center;padding:24px}
+  #over h1{margin:0 0 8px;font-size:22px}
+  #over p{margin:4px 0;opacity:.85}
+  button{margin-top:14px;padding:12px 22px;border:0;border-radius:14px;background:#3b82f6;color:#fff;font-size:16px}
+  .hide{display:none!important}
 </style>
-<h1>التطبيق جاهز</h1>
-<p>الصفحة دي هي اللي ويفي كتبها. عدّل assets/site/index.html وحطّ موقعك.</p>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="hud">النقاط: <span id="score">0</span></div>
+  <div id="over">
+    <div>
+      <h1>لعبة الجري</h1>
+      <p>دوس في أي حاجة عشان تنط</p>
+      <p>اتجنب العوائق واجري أطول مسافة</p>
+      <button id="go">ابدأ</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const c = document.getElementById('c'), x = c.getContext('2d');
+  const scoreEl = document.getElementById('score'), over = document.getElementById('over'), go = document.getElementById('go');
+  let W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 2);
+  const fit = () => { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr,0,0,dpr,0,0); };
+  addEventListener('resize', fit); fit();
+
+  const G = 2100, GROUND = 74;
+  let runner, pipes, t, score, best = 0, alive = false, speed = 330, spawn = 0, raf = 0;
+
+  const reset = () => {
+    runner = { y: 0, v: 0, onGround: true };
+    pipes = []; t = 0; score = 0; speed = 330; spawn = 0.9; alive = true;
+    scoreEl.textContent = '0';
+  };
+  const jump = () => { if (!alive) return; if (runner.onGround) { runner.v = -760; runner.onGround = false; } };
+
+  const start = () => { reset(); over.classList.add('hide'); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
+  go.onclick = start;
+  addEventListener('pointerdown', () => { if (alive) jump(); });
+  addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); alive ? jump() : start(); } });
+
+  function step(dt) {
+    t += dt;
+    speed = 330 + Math.min(360, t * 9);
+    runner.v += G * dt;
+    runner.y += runner.v * dt;
+    if (runner.y >= 0) { runner.y = 0; runner.v = 0; runner.onGround = true; }
+    spawn -= dt;
+    if (spawn <= 0) {
+      const h = 26 + Math.random() * 30;
+      pipes.push({ x: W + 40, w: 22 + Math.random() * 16, h });
+      spawn = Math.max(0.55, 1.15 - t * 0.012) + Math.random() * 0.5;
+    }
+    for (const p of pipes) p.x -= speed * dt;
+    pipes = pipes.filter((p) => p.x + p.w > -10);
+    score = Math.max(score, Math.floor(t * 10));
+    scoreEl.textContent = String(score);
+    const feet = H - GROUND;
+    const head = feet + runner.y - 34;
+    for (const p of pipes) {
+      const hit = p.x < 92 && p.x + p.w > 56 && head + 34 > feet - p.h;
+      if (hit) return false;
+    }
+    return true;
+  }
+
+  function draw() {
+    x.clearRect(0, 0, W, H);
+    const sky = x.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#101a35'); sky.addColorStop(1, '#0b1020');
+    x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    const gy = H - GROUND;
+    x.fillStyle = '#16233f'; x.fillRect(0, gy, W, GROUND);
+    x.strokeStyle = '#2b3f66'; x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke();
+    for (let i = 0; i < 6; i++) {
+      const sx = ((i * 160 - (t * speed) % 160) + W) % (W + 160);
+      x.fillStyle = 'rgba(120,160,255,.10)';
+      x.fillRect(sx, gy - 90 - (i % 3) * 30, 70, 3);
+    }
+    x.fillStyle = '#f97316';
+    for (const p of pipes) x.fillRect(p.x, gy - p.h, p.w, p.h);
+    const ry = gy + runner.y;
+    x.fillStyle = '#60a5fa'; x.fillRect(60, ry - 34, 30, 34);
+    x.fillStyle = '#dbeafe'; x.fillRect(74, ry - 30, 8, 8);
+  }
+
+  let last = 0;
+  function loop(now) {
+    if (!last) last = now;
+    const dt = Math.min(0.033, (now - last) / 1000); last = now;
+    const ok = step(dt);
+    draw();
+    if (!ok) {
+      alive = false;
+      best = Math.max(best, score);
+      over.querySelector('h1').textContent = 'خلصت — ' + score + ' نقطة';
+      over.querySelector('p').textContent = 'أحسن نتيجة: ' + best;
+      go.textContent = 'تاني'; over.classList.remove('hide');
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
